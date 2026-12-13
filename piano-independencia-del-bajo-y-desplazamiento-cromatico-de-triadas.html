@@ -1,0 +1,3180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Piano: independencia del bajo y desplazamiento cromático de tríadas — by Rubén Sbarsky</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS — PALETA OFICIAL TERRACOTA Y EXPRESO
+       ========================================================================== */
+    :root {
+      --color-pastel: #FFD7D9;
+      --color-salmon: #F99490;
+      --color-terracotta: #DD6450;
+      --color-sienna: #A74926;
+      --color-espresso: #603218;
+      --color-mahogany: #7D361C;
+      --color-clay: #C4553B;
+      --color-rust: #843B1F;
+      --color-cocoa-muted: #7C462A;
+      --color-trail-green: #10B981;
+
+      /* Modo Claro por defecto con alto contraste y legibilidad */
+      --bg-app: #FFF8F7;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #FFECEE;
+      --bg-nav: rgba(255, 255, 255, 0.94);
+      --border-default: #FFD7D9;
+      --border-strong: #F99490;
+      --text-primary: #603218;
+      --text-secondary: #7C462A;
+      --text-accent: #A74926;
+      --shadow-card: 0 6px 20px rgba(96, 50, 24, 0.08);
+      --base-font-size: 16px;
+    }
+
+    html.dark {
+      --bg-app: #1F1008;
+      --bg-card: #2D170C;
+      --bg-subtle: #1F1008;
+      --bg-nav: rgba(31, 16, 8, 0.94);
+      --border-default: #4D2815;
+      --border-strong: #843B1F;
+      --text-primary: #FFF1F0;
+      --text-secondary: #F8DDDC;
+      --text-accent: #F99490;
+      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ==========================================================================
+       2. RESET Y BASE MOBILE-FIRST (OPTIMIZADO GALAXY A02s 360px)
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: var(--base-font-size);
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.65;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    ::selection {
+      background-color: var(--color-pastel);
+      color: var(--color-espresso);
+    }
+
+    /* ==========================================================================
+       3. BARRA SUPERIOR FIJA, PROGRESO Y NAVEGACIÓN DE PESTAÑAS
+       ========================================================================== */
+    .top-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: var(--bg-nav);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-default);
+      box-shadow: 0 2px 12px rgba(96, 50, 24, 0.08);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: var(--bg-subtle);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #A74926 0%, #DD6450 50%, #F99490 100%);
+      transition: width 0.2s ease;
+    }
+
+    .header-utility-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 10px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .brand-mini-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-primary);
+    }
+
+    .utility-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .util-btn {
+      min-width: 36px;
+      min-height: 36px;
+      padding: 4px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .util-btn:hover, .util-btn:focus-visible {
+      background: var(--color-sienna);
+      color: #FFFFFF;
+      border-color: var(--color-sienna);
+      outline: 2px solid var(--color-terracotta);
+      outline-offset: 1px;
+    }
+
+    .search-bar-wrap {
+      display: none;
+      padding: 6px 10px 8px;
+      max-width: 1200px;
+      margin: 0 auto;
+      border-top: 1px dashed var(--border-default);
+    }
+
+    .search-bar-wrap.open {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1;
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+    }
+
+    .search-results-box {
+      display: none;
+      max-height: 240px;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-default);
+      padding: 8px 10px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .search-results-box.open {
+      display: block;
+    }
+
+    .search-hit {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      margin-bottom: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .search-hit strong {
+      color: var(--text-accent);
+    }
+
+    /* Barra de navegación de pestañas (Chips) */
+    .tab-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px 8px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .tab-nav::-webkit-scrollbar {
+      height: 4px;
+    }
+
+    .tab-nav::-webkit-scrollbar-thumb {
+      background: var(--color-salmon);
+      border-radius: 4px;
+    }
+
+    .chip {
+      flex-shrink: 0;
+      min-height: 42px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .chip:hover {
+      background: var(--color-pastel);
+      color: var(--color-espresso);
+      border-color: var(--color-terracotta);
+    }
+
+    .chip.active {
+      background: var(--color-sienna);
+      color: #FFFFFF;
+      border-color: var(--color-sienna);
+      box-shadow: 0 3px 10px rgba(167, 73, 38, 0.35);
+    }
+
+    .chip:focus-visible {
+      outline: 2px solid var(--color-terracotta);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       4. PANEL LATERAL DESLIZABLE — ÍNDICE SANDWICH (#dr)
+       ========================================================================== */
+    #dr {
+      position: fixed;
+      top: 102px;
+      left: 0;
+      bottom: 0;
+      width: min(330px, 88vw);
+      background: #1F1008;
+      border-right: 1px solid #4D2815;
+      transform: translateX(-105%);
+      transition: transform 0.25s ease;
+      z-index: 45;
+      overflow-y: auto;
+      padding: 12px;
+      box-shadow: 6px 0 24px rgba(0, 0, 0, 0.5);
+    }
+
+    #dr.o {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px 12px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #4D2815;
+      color: #FFD7D9;
+      font-weight: 800;
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    #dr a {
+      display: flex;
+      align-items: center;
+      padding: 11px 12px;
+      margin-bottom: 4px;
+      border-radius: 10px;
+      color: #FFF1F0;
+      cursor: pointer;
+      min-height: 44px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    #dr a:hover, #dr a:focus-visible {
+      background: rgba(255, 215, 217, 0.12);
+      color: #FFD7D9;
+      outline: 2px solid #F99490;
+    }
+
+    #dr a.on {
+      background: rgba(221, 100, 80, 0.28);
+      color: #FFD7D9;
+      border-left: 4px solid #DD6450;
+    }
+
+    /* ==========================================================================
+       5. CONTENEDOR PRINCIPAL Y PESTAÑAS
+       ========================================================================== */
+    .main-container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 118px 12px 90px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadePanel 0.25s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadePanel {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       6. HERO CARD, TÍTULO CON LOGO INTEGRADO Y SVG ANIMADO
+       ========================================================================== */
+    .hero-banner {
+      background: linear-gradient(135deg, #603218 0%, #7D361C 50%, #A74926 100%);
+      color: #FFF1F0;
+      border-radius: 20px;
+      padding: 20px 16px;
+      margin-bottom: 20px;
+      border: 1px solid #843B1F;
+      box-shadow: 0 12px 30px rgba(96, 50, 24, 0.25);
+    }
+
+    .hero-title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .hero-logo-box {
+      flex-shrink: 0;
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      background: #071224;
+      border: 1.5px solid #38bdf8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    }
+
+    .hero-banner h1 {
+      margin: 0;
+      font-size: 1.32rem;
+      line-height: 1.25;
+      color: #FFFFFF;
+      font-weight: 800;
+    }
+
+    .hero-subtitle {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+      color: #FFD7D9;
+    }
+
+    .svg-hero-stage {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 4 / 5;
+      margin: 14px auto;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #1F1008;
+      border: 2px solid #F99490;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .svg-hero-stage svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .svg-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .hero-action-btn {
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid #FFD7D9;
+      background: rgba(255, 215, 217, 0.16);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .hero-action-btn:hover {
+      background: #FFD7D9;
+      color: #603218;
+    }
+
+    .hero-action-btn.primary {
+      background: #DD6450;
+      border-color: #FFD7D9;
+      color: #FFFFFF;
+    }
+
+    .hero-action-btn.primary:hover {
+      background: #603218;
+    }
+
+    /* ==========================================================================
+       7. TARJETAS, ETIQUETAS EPISTEMOLÓGICAS Y TIPOGRAFÍA
+       ========================================================================== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      margin-bottom: 12px;
+      font-size: 1.25rem;
+      color: var(--text-accent);
+      border-bottom: 2px solid var(--border-default);
+      padding-bottom: 8px;
+    }
+
+    .card h3 {
+      margin-top: 16px;
+      margin-bottom: 8px;
+      font-size: 1.05rem;
+      color: var(--text-primary);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+
+    .badge-trans {
+      background: #A74926;
+      color: #FFFFFF;
+    }
+
+    .badge-anal {
+      background: #FFD7D9;
+      color: #603218;
+      border: 1px solid #DD6450;
+    }
+
+    .badge-amp {
+      background: #603218;
+      color: #FFD7D9;
+    }
+
+    .callout {
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--color-terracotta);
+      padding: 12px 14px;
+      border-radius: 0 12px 12px 0;
+      margin: 12px 0;
+    }
+
+    .criterion-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--color-terracotta);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-top: 10px;
+      font-size: 0.92rem;
+    }
+
+    /* ==========================================================================
+       8. TABLAS RESPONSIVE SIN DESBORDAMIENTO EN 360px
+       ========================================================================== */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 12px;
+      border: 1px solid var(--border-default);
+      margin: 12px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      min-width: 310px;
+    }
+
+    th {
+      background: var(--color-sienna);
+      color: #FFFFFF;
+      text-align: left;
+      padding: 10px 10px;
+      font-weight: 700;
+    }
+
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-default);
+      vertical-align: top;
+    }
+
+    tr:nth-child(even) td {
+      background: var(--bg-subtle);
+    }
+
+    /* ==========================================================================
+       9. PIANO INTERACTIVO Y EXPLORADOR DE POSICIONES
+       ========================================================================== */
+    .pos-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 600px) {
+      .pos-selector-grid {
+        grid-template-columns: repeat(9, 1fr);
+      }
+    }
+
+    .pos-pill {
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pos-pill.active {
+      background: var(--color-sienna);
+      color: #FFFFFF;
+      border-color: var(--color-espresso);
+    }
+
+    .keyboard-visual {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 12px;
+      background: #1F1008;
+      border-radius: 14px;
+      border: 1px solid #4D2815;
+      margin: 12px 0;
+      justify-content: center;
+    }
+
+    .key-badge {
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      text-align: center;
+      min-width: 44px;
+    }
+
+    .key-white {
+      background: #FFFFFF;
+      color: #603218;
+      border: 2px solid #FFD7D9;
+    }
+
+    .key-black {
+      background: #2D170C;
+      color: #FFD7D9;
+      border: 2px solid #DD6450;
+    }
+
+    .key-bass {
+      background: #DD6450;
+      color: #FFFFFF;
+      border: 2px solid #FFD7D9;
+    }
+
+    /* ==========================================================================
+       10. ACORDEONES DE LAS 33 PREGUNTAS (Q&A) — PLEGADAS POR DEFECTO
+       ========================================================================== */
+    .qa-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .qa-btn {
+      flex: 1;
+      min-width: 145px;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--color-sienna);
+      background: var(--color-sienna);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .qa-btn.secondary {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .qa-btn:hover {
+      background: var(--color-espresso);
+      color: #FFFFFF;
+    }
+
+    .qa-item {
+      border: 1px solid var(--border-default);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      background: var(--bg-card);
+      overflow: hidden;
+    }
+
+    .qa-question {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 14px;
+      background: var(--bg-subtle);
+      border: none;
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .qa-question:hover {
+      background: var(--color-pastel);
+      color: var(--color-espresso);
+    }
+
+    .qa-indicator {
+      flex-shrink: 0;
+      font-weight: 900;
+      font-size: 1.1rem;
+      color: var(--color-sienna);
+    }
+
+    .qa-answer {
+      display: none;
+      padding: 12px 14px;
+      border-top: 1px solid var(--border-default);
+      font-size: 0.92rem;
+    }
+
+    .qa-item.open .qa-answer {
+      display: block;
+    }
+
+    /* ==========================================================================
+       11. CHECKLIST INTERACTIVO CON LOCALSTORAGE Y METRÓNOMO WEB AUDIO
+       ========================================================================== */
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      margin-bottom: 8px;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--color-sienna);
+      flex-shrink: 0;
+    }
+
+    .metronome-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      margin: 12px 0;
+    }
+
+    /* ==========================================================================
+       12. BOTONES DE COPIAR Y ENLACES EXTERNOS ("ABRIR ENLACE EN NUEVA VENTANA")
+       ========================================================================== */
+    .source-card {
+      border: 1px solid var(--border-default);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: var(--bg-subtle);
+    }
+
+    .url-text {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      word-break: break-all;
+      background: var(--bg-card);
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-default);
+      margin: 6px 0 8px;
+      color: var(--text-accent);
+    }
+
+    .btn-row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .action-link-btn, .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--color-sienna);
+      transition: all 0.2s ease;
+    }
+
+    .action-link-btn {
+      background: var(--color-sienna);
+      color: #FFFFFF;
+    }
+
+    .action-link-btn:hover {
+      background: var(--color-espresso);
+    }
+
+    .copy-btn {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    .copy-btn:hover {
+      background: var(--color-pastel);
+      color: var(--color-espresso);
+    }
+
+    /* ==========================================================================
+       13. PIE DE PESTAÑA: NAVEGACIÓN ANTERIOR / SIGUIENTE Y FIRMA OBLIGATORIA
+       ========================================================================== */
+    .tab-footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 2px solid var(--border-default);
+    }
+
+    .nav-step-btn {
+      flex: 1;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--color-sienna);
+      background: var(--color-sienna);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .nav-step-btn.prev {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    .nav-step-btn:hover {
+      background: var(--color-espresso);
+      color: #FFFFFF;
+    }
+
+    .author-signature-block {
+      margin-top: 22px;
+      padding: 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #603218 0%, #7D361C 100%);
+      color: #FFD7D9;
+      text-align: center;
+      border: 1px solid #843B1F;
+      letter-spacing: 0.08em;
+    }
+
+    .author-signature-block .sig-name {
+      display: block;
+      font-size: 1rem;
+      font-weight: 900;
+      color: #FFFFFF;
+    }
+
+    .author-signature-block .sig-motto {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: #F99490;
+    }
+
+    /* ==========================================================================
+       14. BOTONES FLOTANTES ARRASTRABLES (INICIO Y ARRIBA)
+       ========================================================================== */
+    .floating-fab {
+      position: fixed;
+      z-index: 38;
+      min-width: 52px;
+      min-height: 48px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 2px solid #FFD7D9;
+      background: #A74926;
+      color: #FFFFFF;
+      font-size: 0.76rem;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .floating-fab:active {
+      cursor: grabbing;
+      background: #603218;
+    }
+
+    #fabHome {
+      bottom: 74px;
+      right: 12px;
+    }
+
+    #fabTop {
+      bottom: 18px;
+      right: 12px;
+      background: #603218;
+    }
+
+    /* Toast de notificación no intrusivo */
+    .toast-banner {
+      position: fixed;
+      bottom: 132px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1F1008;
+      color: #FFD7D9;
+      border: 1px solid #DD6450;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      z-index: 60;
+      display: none;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast-banner.show {
+      display: block;
+    }
+
+    /* ==========================================================================
+       15. ANIMACIONES SVG HERO MULTICAPA Y ACCESIBILIDAD REDUCED-MOTION
+       ========================================================================== */
+    @keyframes pulseAura {
+      0%, 100% { transform: scale(1); opacity: 0.72; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+
+    @keyframes floatNotes {
+      0% { transform: translateY(0px); opacity: 0.85; }
+      50% { transform: translateY(-9px); opacity: 1; }
+      100% { transform: translateY(0px); opacity: 0.85; }
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -120; }
+    }
+
+    @keyframes keyHighlight {
+      0%, 100% { fill: #FFD7D9; }
+      50% { fill: #DD6450; }
+    }
+
+    @keyframes bassStep {
+      0%, 100% { transform: translateX(0px); }
+      25% { transform: translateX(26px); }
+      50% { transform: translateX(14px); }
+      75% { transform: translateX(40px); }
+    }
+
+    .svg-anim-aura {
+      transform-origin: center;
+      animation: pulseAura 4.5s ease-in-out infinite;
+    }
+
+    .svg-anim-float {
+      animation: floatNotes 3.6s ease-in-out infinite;
+    }
+
+    .svg-anim-flow {
+      stroke-dasharray: 10 6;
+      animation: dashFlow 5s linear infinite;
+    }
+
+    .svg-anim-key {
+      animation: keyHighlight 2.8s ease-in-out infinite;
+    }
+
+    .svg-anim-bass {
+      animation: bassStep 6s ease-in-out infinite;
+    }
+
+    .svg-paused * {
+      animation-play-state: paused !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .svg-anim-aura,
+      .svg-anim-float,
+      .svg-anim-flow,
+      .svg-anim-key,
+      .svg-anim-bass {
+        animation: none !important;
+      }
+    }
+
+    /* ==========================================================================
+       16. HOJA DE ESTILOS DE IMPRESIÓN (A4 VERTICAL, FONDO BLANCO, TODO VISIBLE)
+       ========================================================================== */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 14mm 12mm;
+      }
+
+      body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        font-size: 11pt !important;
+      }
+
+      .top-header, #dr, .floating-fab, .tab-footer-nav, .svg-controls-row, .qa-toolbar, .toast-banner, .metronome-box {
+        display: none !important;
+      }
+
+      .main-container {
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+
+      .tab-panel {
+        display: block !important;
+        margin-bottom: 18pt !important;
+      }
+
+      .card, .hero-banner, .callout, .source-card, .author-signature-block {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        border: 1px solid #888888 !important;
+        box-shadow: none !important;
+      }
+
+      .hero-banner h1, .hero-subtitle, .card h2, .card h3, .author-signature-block .sig-name, .author-signature-block .sig-motto {
+        color: #000000 !important;
+      }
+
+      .qa-answer {
+        display: block !important;
+      }
+
+      .table-wrap {
+        overflow: visible !important;
+      }
+
+      table {
+        font-size: 9pt !important;
+      }
+
+      th {
+        background: #EAEAEA !important;
+        color: #000000 !important;
+      }
+
+      .svg-hero-stage {
+        max-width: 260px !important;
+        border: 1px solid #000000 !important;
+        background: #1F1008 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       PLANTILLA SVG ÚNICA REUTILIZABLE (OCULTA EN EL DOM Y EXTRAÍDA POR JS)
+       ======================================================================== -->
+  <template id="heroSvgTemplate">
+    <svg viewBox="0 0 400 500" width="100%" height="100%" role="img" aria-label="Ilustración vectorial animada: teclado de piano con línea de bajo independiente en tonos terracota y desplazamiento cromático de tríadas superiores en disposición 5-1-3-5">
+      <defs>
+        <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#1F1008" />
+          <stop offset="55%" stop-color="#603218" />
+          <stop offset="100%" stop-color="#2D170C" />
+        </linearGradient>
+        <linearGradient id="accentBeam" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#A74926" />
+          <stop offset="50%" stop-color="#DD6450" />
+          <stop offset="100%" stop-color="#FFD7D9" />
+        </linearGradient>
+        <radialGradient id="coreGlow" cx="50%" cy="42%" r="45%">
+          <stop offset="0%" stop-color="#F99490" stop-opacity="0.45" />
+          <stop offset="70%" stop-color="#DD6450" stop-opacity="0.12" />
+          <stop offset="100%" stop-color="#1F1008" stop-opacity="0" />
+        </radialGradient>
+        <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="3.5" result="blur" />
+          <feComposite in="SourceGraphic" in2="blur" operator="over" />
+        </filter>
+      </defs>
+
+      <!-- Fondo arquitectónico cálido -->
+      <rect width="400" height="500" fill="url(#bgGrad)" />
+      <circle cx="200" cy="210" r="165" fill="url(#coreGlow)" class="svg-anim-aura" />
+
+      <!-- Ondas armónicas y pentagrama abstracto -->
+      <g stroke="#F99490" stroke-opacity="0.24" stroke-width="1.2" fill="none">
+        <line x1="24" y1="88" x2="376" y2="88" />
+        <line x1="24" y1="104" x2="376" y2="104" />
+        <line x1="24" y1="120" x2="376" y2="120" />
+        <line x1="24" y1="136" x2="376" y2="136" />
+        <line x1="24" y1="152" x2="376" y2="152" />
+      </g>
+
+      <!-- Escalera cromática ascendente (+1, +2) de tríadas 5-1-3-5 -->
+      <g class="svg-anim-float">
+        <path d="M 48 250 L 92 232 L 136 205 L 180 186 L 224 158 L 268 139 L 312 112 L 352 94"
+              fill="none" stroke="url(#accentBeam)" stroke-width="4" stroke-linecap="round" class="svg-anim-flow" />
+
+        <!-- Nodos de las 8 tríadas superiores -->
+        <g filter="url(#softGlow)">
+          <circle cx="48" cy="250" r="7" fill="#FFD7D9" />
+          <circle cx="92" cy="232" r="7" fill="#F99490" />
+          <circle cx="136" cy="205" r="7" fill="#FFD7D9" />
+          <circle cx="180" cy="186" r="7" fill="#F99490" />
+          <circle cx="224" cy="158" r="7" fill="#FFD7D9" />
+          <circle cx="268" cy="139" r="7" fill="#F99490" />
+          <circle cx="312" cy="112" r="7" fill="#FFD7D9" />
+          <circle cx="352" cy="94" r="9" fill="#DD6450" stroke="#FFD7D9" stroke-width="2" />
+        </g>
+
+        <!-- Etiquetas musicales de las capas -->
+        <text x="36" y="64" fill="#FFD7D9" font-family="sans-serif" font-size="13" font-weight="800" letter-spacing="1.5">MD: TRÍADAS 5–1–3–5 (+1 / +2)</text>
+        <text x="40" y="274" fill="#F99490" font-family="monospace" font-size="12" font-weight="700">Bb</text>
+        <text x="86" y="255" fill="#FFD7D9" font-family="monospace" font-size="12" font-weight="700">B</text>
+        <text x="126" y="228" fill="#F99490" font-family="monospace" font-size="12" font-weight="700">Db</text>
+        <text x="174" y="209" fill="#FFD7D9" font-family="monospace" font-size="12" font-weight="700">D</text>
+        <text x="218" y="181" fill="#F99490" font-family="monospace" font-size="12" font-weight="700">E</text>
+        <text x="262" y="162" fill="#FFD7D9" font-family="monospace" font-size="12" font-weight="700">F</text>
+        <text x="306" y="135" fill="#F99490" font-family="monospace" font-size="12" font-weight="700">G</text>
+        <text x="342" y="118" fill="#FFFFFF" font-family="monospace" font-size="12" font-weight="800">Ab → Cmaj7</text>
+      </g>
+
+      <!-- Línea independiente de bajo (+5, -2) -->
+      <g>
+        <path d="M 48 316 L 110 292 L 152 308 L 214 282 L 256 300 L 318 274 L 352 292"
+              fill="none" stroke="#DD6450" stroke-width="3" stroke-dasharray="6 4" class="svg-anim-flow" />
+        <rect x="40" y="305" width="46" height="22" rx="6" fill="#A74926" stroke="#FFD7D9" stroke-width="1.2" class="svg-anim-bass" />
+        <text x="63" y="320" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-size="11" font-weight="800">MI +5/-2</text>
+        <text x="36" y="346" fill="#F99490" font-family="sans-serif" font-size="12" font-weight="700">BAJO: C · F · Eb · Ab · F# · B · A · D · C</text>
+      </g>
+
+      <!-- Teclado de piano estilizado inferior -->
+      <g transform="translate(28, 365)">
+        <rect x="0" y="0" width="344" height="106" rx="10" fill="#2D170C" stroke="#F99490" stroke-width="1.5" />
+        <!-- 7 teclas blancas -->
+        <rect x="10" y="10" width="44" height="86" rx="4" fill="#FFF8F7" stroke="#603218" stroke-width="1.5" />
+        <rect x="56" y="10" width="44" height="86" rx="4" fill="#FFF8F7" stroke="#603218" stroke-width="1.5" />
+        <rect x="102" y="10" width="44" height="86" rx="4" fill="#FFD7D9" stroke="#603218" stroke-width="1.5" class="svg-anim-key" />
+        <rect x="148" y="10" width="44" height="86" rx="4" fill="#FFF8F7" stroke="#603218" stroke-width="1.5" />
+        <rect x="194" y="10" width="44" height="86" rx="4" fill="#FFF8F7" stroke="#603218" stroke-width="1.5" />
+        <rect x="240" y="10" width="44" height="86" rx="4" fill="#FFD7D9" stroke="#603218" stroke-width="1.5" class="svg-anim-key" />
+        <rect x="286" y="10" width="48" height="86" rx="4" fill="#FFF8F7" stroke="#603218" stroke-width="1.5" />
+        <!-- 5 teclas negras -->
+        <rect x="41" y="10" width="26" height="52" rx="3" fill="#1F1008" stroke="#DD6450" stroke-width="1.2" />
+        <rect x="87" y="10" width="26" height="52" rx="3" fill="#1F1008" stroke="#DD6450" stroke-width="1.2" />
+        <rect x="179" y="10" width="26" height="52" rx="3" fill="#1F1008" stroke="#DD6450" stroke-width="1.2" />
+        <rect x="225" y="10" width="26" height="52" rx="3" fill="#1F1008" stroke="#DD6450" stroke-width="1.2" />
+        <rect x="271" y="10" width="26" height="52" rx="3" fill="#DD6450" stroke="#FFD7D9" stroke-width="1.2" />
+      </g>
+    </svg>
+  </template>
+
+  <!-- ========================================================================
+       CABECERA FIJA SUPERIOR + LOGO INTEGRADO SVG + ÍNDICE SANDWICH + CHIPS
+       ======================================================================== -->
+  <header class="top-header" id="topHeader">
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="header-utility-row">
+      <div class="brand-mini" id="brandGoHome" title="Ir a INICIO">
+        <!-- Logo tutoriales IA integrado en SVG (tamaño pequeño en barra fija) -->
+        <svg width="34" height="34" viewBox="0 0 64 64" aria-label="Logo Tutoriales IA" role="img">
+          <defs>
+            <linearGradient id="logoShieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="100%" stop-color="#818cf8" />
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="14" fill="#071224" />
+          <path d="M32 6 C44 6 54 11 54 19 V31 C54 44 43 53 32 58 C21 53 10 44 10 31 V19 C10 11 20 6 32 6 Z"
+                fill="none" stroke="url(#logoShieldGrad)" stroke-width="3" />
+          <path d="M30 16 C23 16 19 21 19 27 C19 33 23 38 30 38" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M34 16 C41 16 45 21 45 27 C45 33 41 38 34 38" fill="none" stroke="#a855f7" stroke-width="2.5" stroke-dasharray="3 3" />
+          <polygon points="29,22 29,32 38,27" fill="#38bdf8" />
+          <text x="32" y="51" text-anchor="middle" fill="#38bdf8" font-family="sans-serif" font-size="10" font-weight="900">IA</text>
+        </svg>
+        <span class="brand-mini-title">Piano: Bajo y Tríadas</span>
+      </div>
+
+      <div class="utility-controls">
+        <button type="button" class="util-btn" id="btnSearchToggle" aria-label="Buscar en el tutorial" title="Buscar">🔍</button>
+        <button type="button" class="util-btn" id="btnFontDec" aria-label="Reducir tamaño de letra" title="Letra más pequeña">A−</button>
+        <button type="button" class="util-btn" id="btnFontInc" aria-label="Aumentar tamaño de letra" title="Letra más grande">A+</button>
+        <button type="button" class="util-btn" id="btnThemeToggle" aria-label="Cambiar entre tema claro y oscuro" title="Tema claro/oscuro">🌓</button>
+        <button type="button" class="util-btn" id="btnPrint" aria-label="Imprimir o guardar como PDF" title="Imprimir / PDF">🖨️</button>
+      </div>
+    </div>
+
+    <!-- Buscador interno desplegable -->
+    <div class="search-bar-wrap" id="searchBarWrap">
+      <input type="search" id="searchInput" class="search-input" placeholder="Buscar notas, posiciones, grados, errores..." aria-label="Término de búsqueda" />
+      <button type="button" class="util-btn" id="btnSearchClear" aria-label="Cerrar búsqueda">✕</button>
+    </div>
+    <div class="search-results-box" id="searchResultsBox" role="region" aria-live="polite"></div>
+
+    <!-- Barra de navegación con botón Índice Sandwich + Pestañas temáticas -->
+    <nav class="tab-nav" id="mainTabNav" aria-label="Secciones del tutorial">
+      <button type="button" class="chip" id="mb" aria-label="Abrir índice" aria-expanded="false">☰ Índice</button>
+      <button type="button" class="chip active" data-tab="0">Inicio</button>
+      <button type="button" class="chip" data-tab="1">Notas y Cifrados</button>
+      <button type="button" class="chip" data-tab="2">Tríadas 5–1–3–5</button>
+      <button type="button" class="chip" data-tab="3">Las 9 Posiciones</button>
+      <button type="button" class="chip" data-tab="4">Cromatismo y Grados</button>
+      <button type="button" class="chip" data-tab="5">Dos Manos y Cmaj7</button>
+      <button type="button" class="chip" data-tab="6">Método y Escucha</button>
+      <button type="button" class="chip" data-tab="7">10 Casos Prácticos</button>
+      <button type="button" class="chip" data-tab="8">10 Proyectos</button>
+      <button type="button" class="chip" data-tab="9">33 Preguntas (Q&amp;A)</button>
+      <button type="button" class="chip" data-tab="10">Errores</button>
+      <button type="button" class="chip" data-tab="11">Glosario</button>
+      <button type="button" class="chip" data-tab="12">Fuentes</button>
+      <button type="button" class="chip" data-tab="13">Créditos</button>
+    </nav>
+  </header>
+
+  <!-- Panel lateral del índice sandwich -->
+  <aside id="dr" aria-label="Índice general del tutorial">
+    <div class="drawer-header">
+      <span>Índice del Tutorial</span>
+      <button type="button" class="util-btn" id="btnCloseDrawer" aria-label="Cerrar índice">✕</button>
+    </div>
+    <div id="drList"></div>
+  </aside>
+
+  <!-- ========================================================================
+       CONTENIDO PRINCIPAL DE PESTAÑAS (100% DEL MATERIAL + INTERACTIVIDAD)
+       ======================================================================== -->
+  <main class="main-container" id="mainContainer">
+
+    <!-- ======================================================================
+         PESTAÑA 0: INICIO
+         ====================================================================== -->
+    <section class="tab-panel active" data-t="Inicio" data-idx="0">
+      <div class="hero-banner">
+        <div class="hero-title-row">
+          <div class="hero-logo-box">
+            <!-- Logo tutoriales IA integrado en SVG a la izquierda del título principal -->
+            <svg width="44" height="44" viewBox="0 0 64 64" aria-label="Logo Tutoriales IA" role="img">
+              <defs>
+                <linearGradient id="heroLogoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="100%" stop-color="#c084fc" />
+                </linearGradient>
+              </defs>
+              <path d="M32 5 C45 5 55 10 55 19 V31 C55 45 44 54 32 59 C20 54 9 45 9 31 V19 C9 10 19 5 32 5 Z"
+                    fill="none" stroke="url(#heroLogoGrad)" stroke-width="3.2" />
+              <path d="M30 15 C22 15 18 20 18 27 C18 34 22 39 30 39" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" />
+              <path d="M34 15 C42 15 46 20 46 27 C46 34 42 39 34 39" fill="none" stroke="#a855f7" stroke-width="2.6" stroke-dasharray="3 3" />
+              <polygon points="28,21 28,33 39,27" fill="#38bdf8" />
+              <text x="32" y="52" text-anchor="middle" fill="#38bdf8" font-family="sans-serif" font-size="11" font-weight="900">IA</text>
+            </svg>
+          </div>
+          <div>
+            <h1>Piano: independencia del bajo y desplazamiento cromático de tríadas by Rubén Sbarsky</h1>
+            <p class="hero-subtitle">Guía paso a paso, sin necesidad de profesor · Nueve posiciones, cifrados slash y tríadas en 5–1–3–5</p>
+          </div>
+        </div>
+
+        <!-- Contenedor del SVG Hero Animado (instancia 1) -->
+        <div class="svg-hero-stage" id="svgHeroHome" data-svg-slot="home"></div>
+
+        <div class="svg-controls-row">
+          <button type="button" class="hero-action-btn primary" id="ix">☰ Ver índice</button>
+          <button type="button" class="hero-action-btn" id="btnToggleAnimHome">⏸ Pausar animación</button>
+        </div>
+      </div>
+
+      <article class="card">
+        <h2>Cómo leer este documento</h2>
+        <p>Este documento enseña, paso a paso y sin necesidad de profesor, un ejercicio de piano de nueve posiciones. La mano izquierda toca una línea de bajo. La mano derecha toca tríadas mayores que suben por semitonos y tonos alternos. Las dos manos siguen caminos distintos, y de ahí sale el interés del ejercicio.</p>
+        <p>Para separar lo que viene dado de lo que se añade, el texto usa tres etiquetas:</p>
+        <ul>
+          <li><span class="badge badge-trans">[Transcripción]</span> dato de la transcripción musical facilitada. No se modifica.</li>
+          <li><span class="badge badge-anal">[Análisis]</span> observación que se deduce de la transcripción con un cálculo que puedes repetir tú mismo, pero que la transcripción no menciona.</li>
+          <li><span class="badge badge-amp">[Ampliación]</span> ejercicio o idea nueva de este tutorial. No forma parte de la transcripción.</li>
+        </ul>
+        <div class="callout">
+          <strong>Nota de rigor documental:</strong> La transcripción procede de un vídeo. De ese vídeo solo se conocen las notas transcritas. Nada de lo que se explica aquí se atribuye a su autor: ni los motivos de sus elecciones ni su método.
+        </div>
+
+        <h3>Convenciones de lectura</h3>
+        <ul>
+          <li>Las notas se escriben en cifrado americano: <strong>C, D, E, F, G, A, B</strong>. El sostenido se escribe <code>#</code> y el bemol <code>b</code> (por ejemplo <code>F#</code> y <code>Bb</code>).</li>
+          <li><strong>MD</strong> es la mano derecha y <strong>MI</strong> la mano izquierda.</li>
+          <li>Una <strong>posición</strong> es cada pareja de bajo (MI) y notas de la MD. Hay nueve.</li>
+          <li>Para fijar el registro se usa la numeración de octavas: <strong>C4</strong> es el Do central, <strong>C5</strong> es el Do una octava más arriba y <strong>C3</strong> el Do una octava más abajo.</li>
+          <li>Los números de grado se escriben en romanos (I, II, III...) tomando C mayor como referencia. Los números de dedo se escriben con la palabra «dedo».</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h2>Tabla maestra de la transcripción</h2>
+        <p><span class="badge badge-trans">[Transcripción]</span> Esta es la fuente única de todas las notas del tutorial.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Posición</th>
+                <th>Cifrado</th>
+                <th>Bajo (MI)</th>
+                <th>Mano derecha (MD)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td><strong>Bb/C</strong></td><td>C</td><td>F–Bb–D–F</td></tr>
+              <tr><td>2</td><td><strong>B/F</strong></td><td>F</td><td>F#–B–D#–F#</td></tr>
+              <tr><td>3</td><td><strong>Db/Eb</strong></td><td>Eb</td><td>Ab–Db–F–Ab</td></tr>
+              <tr><td>4</td><td><strong>D/Ab</strong></td><td>Ab (G# enarmónico)</td><td>A–D–F#–A</td></tr>
+              <tr><td>5</td><td><strong>E/F#</strong></td><td>F#</td><td>B–E–G#–B</td></tr>
+              <tr><td>6</td><td><strong>F/B</strong></td><td>B</td><td>C–F–A–C</td></tr>
+              <tr><td>7</td><td><strong>G/A</strong></td><td>A</td><td>D–G–B–D</td></tr>
+              <tr><td>8</td><td><strong>Ab/D</strong></td><td>D</td><td>Eb–Ab–C–Eb</td></tr>
+              <tr><td>9</td><td><strong>C</strong></td><td>C</td><td>E–G–B–E</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>La transcripción no indica octavas, ritmo, duración, tempo ni digitación. Todo eso queda abierto, y cuando este tutorial propone algo al respecto lo dice.</p>
+      </article>
+
+      <article class="card">
+        <h2>A. Introducción y objetivos</h2>
+        <h3>Qué se va a aprender</h3>
+        <p>Vas a tocar una secuencia de nueve posiciones con las dos manos a la vez. La MD toca cuatro notas en cada posición y siempre con la misma forma: una tríada mayor colocada de manera que empieza por su quinta. Esa forma se desplaza hacia arriba un semitono, luego un tono, luego un semitono, y así sucesivamente. La MI toca una sola nota en cada posición, y esa nota no pertenece a la tríada de la derecha. La secuencia termina en una posición distinta, donde las dos manos juntas forman un <strong>Cmaj7</strong>.</p>
+
+        <h3>Qué habilidades desarrolla</h3>
+        <ol>
+          <li><strong>Independencia de manos.</strong> La MD sube siempre; la MI alterna salto hacia arriba y paso hacia abajo. Cada mano sigue su propia lógica.</li>
+          <li><strong>Lectura de cifrados slash.</strong> Aprendes a distinguir la tríada del bajo cuando el bajo no pertenece a ella.</li>
+          <li><strong>Dominio de las tríadas mayores</strong> en las doce notas, incluidas las que llevan sostenidos y bemoles.</li>
+          <li><strong>Orientación cromática en el teclado:</strong> saber, sin pensar, dónde queda un semitono o un tono.</li>
+          <li><strong>Escucha por capas.</strong> Distinguir a la vez la línea grave y las tríadas superiores.</li>
+          <li><strong>Transporte y creación.</strong> Al entender el procedimiento puedes aplicarlo a otras tonalidades y a tus propias ideas.</li>
+        </ol>
+
+        <h3>Conocimientos previos y cómo usar el tutorial</h3>
+        <p>No se necesita teoría. Sí necesitas poder pulsar una tecla con cada mano y reconocer teclas blancas y negras. Todo lo demás se explica antes de usarse. Un detalle físico: la forma de la MD abarca una octava exacta entre el primer y el último dedo, lo que puede resultar incómodo con manos pequeñas. En la pestaña <em>Método y Escucha</em> (apartado N) hay una variante que lo evita.</p>
+        <p>Léelo en orden la primera vez. Cada ejercicio termina con un <strong>criterio verificable</strong>: una condición medible que decide si avanzas o repites.</p>
+
+        <h3>Cómo comprobar el progreso (5 metas verificables)</h3>
+        <div id="homeChecklist">
+          <label class="check-row"><input type="checkbox" data-check="goal1" /> <span>1. Decir los nueve bajos en orden sin mirar: C, F, Eb, Ab, F#, B, A, D, C.</span></label>
+          <label class="check-row"><input type="checkbox" data-check="goal2" /> <span>2. Decir las ocho fundamentales de la MD: Bb, B, Db, D, E, F, G, Ab.</span></label>
+          <label class="check-row"><input type="checkbox" data-check="goal3" /> <span>3. Construir cada una de las ocho tríadas en la disposición 5–1–3–5.</span></label>
+          <label class="check-row"><input type="checkbox" data-check="goal4" /> <span>4. Tocar la secuencia completa con las dos manos, a pulso constante, sin errores.</span></label>
+          <label class="check-row"><input type="checkbox" data-check="goal5" /> <span>5. Explicar por qué la última posición es Cmaj7 y no una novena tríada mayor.</span></label>
+        </div>
+      </article>
+    </section>
+
+    <!-- ======================================================================
+         PESTAÑA 1: NOTAS Y CIFRADOS
+         ====================================================================== -->
+    <section class="tab-panel" data-t="Notas y Cifrados" data-idx="1">
+      <article class="card">
+        <h2>B. Nombres de las notas y orientación en el teclado</h2>
+        <h3>Cifrado americano y nombres españoles</h3>
+        <p>El cifrado americano nombra las notas con letras. Equivale a los nombres españoles así:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Cifrado americano</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>A</th><th>B</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Nombre español</strong></td><td>Do</td><td>Re</td><td>Mi</td><td>Fa</td><td>Sol</td><td>La</td><td>Si</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Semitonos, tonos, sostenidos y bemoles</h3>
+        <ul>
+          <li>Un <strong>semitono</strong> es la distancia entre dos teclas contiguas, sean blancas o negras. Es la distancia más pequeña del teclado.</li>
+          <li>Un <strong>tono</strong> equivale a dos semitonos. Entre una tecla y la que queda dos pasos a su derecha hay un tono.</li>
+          <li>Un <strong>sostenido</strong> (<code>#</code>) sube la nota un semitono. Un <strong>bemol</strong> (<code>b</code>) la baja un semitono.</li>
+          <li>Entre <strong>E y F</strong> no hay tecla negra, y tampoco entre <strong>B y C</strong>. Esos dos pares de teclas blancas están a un semitono. Los demás pares de teclas blancas contiguas (C–D, D–E, F–G, G–A, A–B) están a un tono, con una negra en medio.</li>
+        </ul>
+
+        <h3>Las doce notas que se repiten en cada octava</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Semitonos desde C</th><th>Nombre(s) en cifrado americano</th><th>Nombre español</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>0</td><td>C</td><td>Do</td></tr>
+              <tr><td>1</td><td>C# o Db</td><td>Do sostenido o Re bemol</td></tr>
+              <tr><td>2</td><td>D</td><td>Re</td></tr>
+              <tr><td>3</td><td>D# o Eb</td><td>Re sostenido o Mi bemol</td></tr>
+              <tr><td>4</td><td>E</td><td>Mi</td></tr>
+              <tr><td>5</td><td>F</td><td>Fa</td></tr>
+              <tr><td>6</td><td>F# o Gb</td><td>Fa sostenido o Sol bemol</td></tr>
+              <tr><td>7</td><td>G</td><td>Sol</td></tr>
+              <tr><td>8</td><td>G# o Ab</td><td>Sol sostenido o La bemol</td></tr>
+              <tr><td>9</td><td>A</td><td>La</td></tr>
+              <tr><td>10</td><td>A# o Bb</td><td>La sostenido o Si bemol</td></tr>
+              <tr><td>11</td><td>B</td><td>Si</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Notas enarmónicas</h3>
+        <p>Dos notas son <strong>enarmónicas</strong> cuando se escriben con nombres distintos pero suenan igual, porque son la misma tecla. <code>G#</code> y <code>Ab</code> son la misma tecla en un teclado temperado; <code>C#</code> y <code>Db</code> también. Que haya dos nombres importa porque, al leer, cada tríada se deletrea con letras distintas. La tríada de B mayor se escribe <code>B–D#–F#</code>, con D# y no con Eb, aunque se pulse la misma tecla.</p>
+
+        <h3>Intervalos que se usarán</h3>
+        <p>Un <strong>intervalo</strong> es la distancia entre dos notas. Se mide aquí en semitonos y se nombra con la abreviatura habitual:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Semitonos</th><th>Nombre</th><th>Abreviatura</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>segunda menor</td><td>m2</td></tr>
+              <tr><td>2</td><td>segunda mayor</td><td>M2</td></tr>
+              <tr><td>3</td><td>tercera menor</td><td>m3</td></tr>
+              <tr><td>4</td><td>tercera mayor</td><td>M3</td></tr>
+              <tr><td>5</td><td>cuarta justa</td><td>P4</td></tr>
+              <tr><td>6</td><td>tritono (cuarta aumentada o quinta disminuida)</td><td>A4 / d5</td></tr>
+              <tr><td>7</td><td>quinta justa</td><td>P5</td></tr>
+              <tr><td>8</td><td>sexta menor</td><td>m6</td></tr>
+              <tr><td>9</td><td>sexta mayor</td><td>M6</td></tr>
+              <tr><td>10</td><td>séptima menor</td><td>m7</td></tr>
+              <tr><td>11</td><td>séptima mayor</td><td>M7</td></tr>
+              <tr><td>12</td><td>octava justa</td><td>P8</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Cómo localizar las notas en el teclado</h3>
+        <ol>
+          <li>Las teclas negras forman grupos alternos de <strong>dos</strong> y de <strong>tres</strong>.</li>
+          <li><strong>C</strong> es la tecla blanca situada justo a la izquierda de un grupo de dos negras. Desde ahí, las blancas siguen D, E, F, G, A, B en orden hacia la derecha.</li>
+          <li><strong>F</strong> es la tecla blanca situada justo a la izquierda de un grupo de tres negras.</li>
+          <li>Una tecla negra se nombra a partir de la blanca vecina: la negra a la derecha de F es F# (o Gb), la negra a la izquierda de B es Bb (o A#).</li>
+          <li>El Do más cercano al centro del teclado es <strong>C4</strong>, el Do central.</li>
+        </ol>
+        <div class="callout">
+          <strong>Sugerencia de registro (no figura en la transcripción):</strong> Una colocación cómoda es empezar la MD en F4 (posición 1: F4–Bb4–D5–F5). Con ese comienzo la MD sube de forma continua hasta la posición 9, cuya nota más grave es E5. Para el bajo, usa la zona entre C2 y C3. Si prefieres un registro más grave para la MD, empieza en F3.
+        </div>
+        <div class="criterion-box">
+          <strong>Ejercicio B1:</strong> Sin mirar el documento, pulsa en el teclado las doce notas de una octava empezando por C, diciendo cada nombre en voz alta, primero con sostenidos y luego con bemoles. <em>Criterio:</em> dos pasadas seguidas sin error.
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>C. Lectura de cifrados slash</h2>
+        <h3>Qué significa cada parte</h3>
+        <p>Un cifrado slash tiene la forma <code>X/Y</code>:</p>
+        <ul>
+          <li><strong>Antes de la barra (X):</strong> el acorde. En las posiciones 1 a 8 es siempre una tríada mayor, y su letra es la fundamental. En <code>Bb/C</code>, la tríada es Bb mayor.</li>
+          <li><strong>Después de la barra (Y):</strong> la nota más grave que suena, el <strong>bajo</strong>. En <code>Bb/C</code>, el bajo es C.</li>
+        </ul>
+        <p>Se lee «Bb sobre C» o «Bb con C en el bajo». El orden importa: <code>Bb/C</code> y <code>C/Bb</code> son cosas distintas.</p>
+
+        <h3>Inversión frente a bajo independiente</h3>
+        <ol>
+          <li><strong>Inversión.</strong> El bajo es una nota de la propia tríada. <code>C/E</code> es una tríada de C mayor (C–E–G) con E, su tercera, en el bajo. <code>C/G</code> tiene G, la quinta, en el bajo.</li>
+          <li><strong>Bajo independiente.</strong> El bajo no pertenece a la tríada. <code>C/D</code> es la tríada C–E–G con una D abajo, y D no está en C mayor. Este es el caso que importa aquí.</li>
+        </ol>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Cifrado</th><th>Notas de la tríada</th><th>Bajo</th><th>¿Bajo dentro de la tríada?</th><th>Tipo</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>C/E</td><td>C–E–G</td><td>E</td><td>Sí (tercera)</td><td>Inversión</td></tr>
+              <tr><td>C/G</td><td>C–E–G</td><td>G</td><td>Sí (quinta)</td><td>Inversión</td></tr>
+              <tr><td>C/D</td><td>C–E–G</td><td>D</td><td>No</td><td>Bajo independiente</td></tr>
+              <tr><td>Bb/C</td><td>Bb–D–F</td><td>C</td><td>No</td><td>Bajo independiente (posición 1)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p><span class="badge badge-anal">[Análisis]</span> En las posiciones 1 a 8 el bajo nunca pertenece a la tríada de la derecha. Se comprueba mirando cada pareja: C no está en Bb–D–F, F no está en B–D#–F#, Eb no está en Db–F–Ab, Ab no está en D–F#–A, F# no está en E–G#–B, B no está en F–A–C, A no está en G–B–D y D no está en Ab–C–Eb. Las ocho posiciones son, por tanto, de bajo independiente.</p>
+
+        <h3>Errores habituales de interpretación</h3>
+        <ul>
+          <li>Leer <code>Bb/C</code> como «Bb o C» y tocar una sola de las dos cosas. La barra no es una alternativa.</li>
+          <li>Invertir el orden y tocar el bajo Bb con una tríada de C. Es <code>C/Bb</code>, otra cosa.</li>
+          <li>Suponer que la nota del bajo es la fundamental de todo el conjunto.</li>
+          <li>Creer que en un cifrado slash la MD tiene que tocar la tríada en posición fundamental. La transcripción exige la disposición 5–1–3–5.</li>
+          <li>Pensar que el slash siempre indica una inversión. Solo lo es cuando el bajo es nota de la tríada.</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- ======================================================================
+         PESTAÑA 2: TRÍADAS 5-1-3-5
+         ====================================================================== -->
+    <section class="tab-panel" data-t="Tríadas 5–1–3–5" data-idx="2">
+      <article class="card">
+        <h2>D. Construcción de tríadas</h2>
+        <h3>Las piezas y los cuatro tipos de tríada</h3>
+        <p>Una <strong>tríada</strong> es un acorde de tres notas apiladas por terceras: <strong>Fundamental</strong> (da nombre), <strong>Tercera</strong> (mayor: 4 semitonos; menor: 3) y <strong>Quinta</strong> (justa: 7 semitonos; disminuida: 6; aumentada: 8).</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Tipo</th><th>Tercera</th><th>Quinta</th><th>Semitonos entre notas</th><th>Ejemplo con notas reales</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Mayor</td><td>mayor (4)</td><td>justa (7)</td><td>4 + 3</td><td>C–E–G</td></tr>
+              <tr><td>Menor</td><td>menor (3)</td><td>justa (7)</td><td>3 + 4</td><td>C–Eb–G</td></tr>
+              <tr><td>Disminuida</td><td>menor (3)</td><td>disminuida (6)</td><td>3 + 3</td><td>C–Eb–Gb</td></tr>
+              <tr><td>Aumentada</td><td>mayor (4)</td><td>aumentada (8)</td><td>4 + 4</td><td>C–E–G#</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Cómo construir una tríada mayor, paso a paso</h3>
+        <ol>
+          <li>Escribe la fundamental. Ejemplo: <strong>Bb</strong>.</li>
+          <li>Cuenta 4 semitonos hacia arriba. Desde Bb: B, Db, D. Cuatro semitonos caen en <strong>D</strong> (tercera mayor).</li>
+          <li>Cuenta 3 semitonos más: Eb, E, F. Caen en <strong>F</strong> (quinta justa, a 7 semitonos de Bb).</li>
+          <li>Resultado: <strong>Bb–D–F</strong>.</li>
+          <li>Comprueba la ortografía: las tres notas usan letras alternas (B, D, F: una letra sí, otra no).</li>
+        </ol>
+
+        <h3>Las ocho tríadas del ejercicio</h3>
+        <p><span class="badge badge-anal">[Análisis]</span> Aplicando el procedimiento a cada fundamental de la transcripción:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Tríada</th><th>Fundamental</th><th>Tercera mayor</th><th>Quinta justa</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Bb mayor</td><td>Bb</td><td>D</td><td>F</td></tr>
+              <tr><td>B mayor</td><td>B</td><td>D#</td><td>F#</td></tr>
+              <tr><td>Db mayor</td><td>Db</td><td>F</td><td>Ab</td></tr>
+              <tr><td>D mayor</td><td>D</td><td>F#</td><td>A</td></tr>
+              <tr><td>E mayor</td><td>E</td><td>G#</td><td>B</td></tr>
+              <tr><td>F mayor</td><td>F</td><td>A</td><td>C</td></tr>
+              <tr><td>G mayor</td><td>G</td><td>B</td><td>D</td></tr>
+              <tr><td>Ab mayor</td><td>Ab</td><td>C</td><td>Eb</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>La B mayor lleva <code>D#</code> y no <code>Eb</code> porque las letras de la tríada son B, D y F: cada letra aparece una vez y la alteración va sobre ella. Del mismo modo, la E mayor lleva <code>G#</code> (y no Ab) y la D mayor lleva <code>F#</code> (y no Gb).</p>
+        <div class="criterion-box">
+          <strong>Ejercicio D1:</strong> Tapa la tabla y construye de memoria las ocho tríadas, diciendo fundamental, tercera y quinta. <em>Criterio:</em> las ocho correctas dos veces seguidas.
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>E. La disposición 5–1–3–5</h2>
+        <p><span class="badge badge-trans">[Transcripción]</span> En las posiciones 1 a 8, la MD toca siempre cuatro notas con este orden, de la más grave a la más aguda:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Número</th><th>Nota de la tríada</th><th>Ejemplo con Bb mayor</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>5</strong></td><td>La quinta (la más grave de la mano)</td><td>F</td></tr>
+              <tr><td><strong>1</strong></td><td>La fundamental</td><td>Bb</td></tr>
+              <tr><td><strong>3</strong></td><td>La tercera mayor</td><td>D</td></tr>
+              <tr><td><strong>5</strong></td><td>La quinta, una octava más arriba que la primera</td><td>F</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Para Bb mayor (Bb–D–F), la MD toca <strong>F–Bb–D–F</strong>. Los números 5, 1 y 3 son <strong>grados del acorde</strong>: no tienen nada que ver con los números de los dedos.</p>
+
+        <h3>Por qué se empieza por la quinta y qué cambia</h3>
+        <p><span class="badge badge-anal">[Análisis]</span> La transcripción no explica por qué se eligió esta disposición, así que aquí solo se describe lo que produce:</p>
+        <ul>
+          <li>Empezar por la quinta equivale a poner la tríada en <strong>segunda inversión</strong>.</li>
+          <li>La quinta se duplica en la octava superior: la primera y la última nota de la MD están exactamente a una octava (12 semitonos).</li>
+          <li>La forma de la mano es siempre la misma: <strong>5, 4 y 3 semitonos</strong> (cuarta justa, tercera mayor, tercera menor). Basta mover la mano entera para pasar de una tríada a la siguiente.</li>
+          <li>Duplicar la quinta evita duplicar la tercera (que define el modo mayor o menor).</li>
+        </ul>
+
+        <h3>Mapa visual de teclas blancas (bl) y negras (ng)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Posición</th><th>Notas MD</th><th>Teclas</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>F–Bb–D–F</td><td>bl–ng–bl–bl</td></tr>
+              <tr><td>2</td><td>F#–B–D#–F#</td><td>ng–bl–ng–ng</td></tr>
+              <tr><td>3</td><td>Ab–Db–F–Ab</td><td>ng–ng–bl–ng</td></tr>
+              <tr><td>4</td><td>A–D–F#–A</td><td>bl–bl–ng–bl</td></tr>
+              <tr><td>5</td><td>B–E–G#–B</td><td>bl–bl–ng–bl</td></tr>
+              <tr><td>6</td><td>C–F–A–C</td><td>bl–bl–bl–bl</td></tr>
+              <tr><td>7</td><td>D–G–B–D</td><td>bl–bl–bl–bl</td></tr>
+              <tr><td>8</td><td>Eb–Ab–C–Eb</td><td>ng–ng–bl–ng</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Grados del acorde frente a dedos</h3>
+        <p><strong>Digitación sugerida (no figura en la transcripción):</strong> Para la MD, pulgar en la nota grave y meñique en la aguda: dedos <strong>1–2–3–5</strong>. Si el hueco entre la tercera y la quinta superior se hace incómodo, prueba <strong>1–2–4–5</strong>. Elige una digitación y mantenla en las ocho tríadas.</p>
+        <div class="criterion-box">
+          <strong>Ejercicio E1:</strong> Para cada una de las ocho tríadas, di los números de grado (5–1–3–5), las notas reales y los semitonos entre ellas, y tócalas. <em>Criterio:</em> las ocho, en orden, sin consultar y sin error, dos veces seguidas.
+        </div>
+      </article>
+    </section>
+
+    <!-- ======================================================================
+         PESTAÑA 3: LAS 9 POSICIONES
+         ====================================================================== -->
+    <section class="tab-panel" data-t="Las 9 Posiciones" data-idx="3">
+      <article class="card">
+        <h2>F. Análisis individual de las nueve posiciones</h2>
+        <p>Los datos de los puntos 1 a 3 son la <span class="badge badge-trans">[Transcripción]</span>; el resto es <span class="badge badge-anal">[Análisis]</span>. Los intervalos se dan <strong>reducidos a la octava</strong>.</p>
+
+        <!-- Explorador Interactivo de las 9 Posiciones -->
+        <h3>Explorador interactivo de posición</h3>
+        <div class="pos-selector-grid" id="posSelectorGrid"></div>
+        <div class="callout" id="posInteractiveDetail"></div>
+
+        <h3>Resumen comparativo de las nueve posiciones</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Pos.</th>
+                <th>Cifrado</th>
+                <th>Bajo</th>
+                <th>MD</th>
+                <th>Tríada superior</th>
+                <th>Bajo respecto a fund.</th>
+                <th>Bajo → nota grave MD</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>Bb/C</td><td>C</td><td>F–Bb–D–F</td><td>Bb mayor</td><td>segunda mayor encima</td><td>P4</td></tr>
+              <tr><td>2</td><td>B/F</td><td>F</td><td>F#–B–D#–F#</td><td>B mayor</td><td>tritono</td><td>m2</td></tr>
+              <tr><td>3</td><td>Db/Eb</td><td>Eb</td><td>Ab–Db–F–Ab</td><td>Db mayor</td><td>segunda mayor encima</td><td>P4</td></tr>
+              <tr><td>4</td><td>D/Ab</td><td>Ab</td><td>A–D–F#–A</td><td>D mayor</td><td>tritono</td><td>m2</td></tr>
+              <tr><td>5</td><td>E/F#</td><td>F#</td><td>B–E–G#–B</td><td>E mayor</td><td>segunda mayor encima</td><td>P4</td></tr>
+              <tr><td>6</td><td>F/B</td><td>B</td><td>C–F–A–C</td><td>F mayor</td><td>tritono</td><td>m2</td></tr>
+              <tr><td>7</td><td>G/A</td><td>A</td><td>D–G–B–D</td><td>G mayor</td><td>segunda mayor encima</td><td>P4</td></tr>
+              <tr><td>8</td><td>Ab/D</td><td>D</td><td>Eb–Ab–C–Eb</td><td>Ab mayor</td><td>tritono</td><td>m2</td></tr>
+              <tr><td>9</td><td>C</td><td>C</td><td>E–G–B–E</td><td>E menor</td><td>C es fundamental (Cmaj7)</td><td>M3</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- Detalle completo de las 9 posiciones (10 preguntas por posición) -->
+      <article class="card" id="f1">
+        <h3>Posición 1: Bb/C</h3>
+        <ol>
+          <li><strong>Cifrado:</strong> Bb/C (tríada de Bb mayor sobre un bajo C).</li>
+          <li><strong>Bajo:</strong> C.</li>
+          <li><strong>MD:</strong> F–Bb–D–F.</li>
+          <li><strong>Tríada superior:</strong> Bb mayor.</li>
+          <li><strong>Fundamental, tercera y quinta:</strong> Bb, D y F.</li>
+          <li><strong>Por qué empieza por F:</strong> F es la quinta de Bb mayor, y la disposición 5–1–3–5 exige abrir por la quinta. La última F es la misma nota una octava más arriba.</li>
+          <li><strong>Bajo y tríada:</strong> C no pertenece a Bb mayor. Está un tono por encima de la fundamental Bb. Entre el bajo C y la F más grave de la MD hay una cuarta justa.</li>
+          <li><strong>Grados (C mayor):</strong> Bb = bVII; el bajo C = I.</li>
+          <li><strong>Qué escuchar:</strong> toca primero C solo, luego la tríada sola y luego las dos juntas. El oído capta una base (C) y una tríada distinta encima.</li>
+          <li><strong>Cómo practicarla:</strong> MI sola (C), MD sola (F–Bb–D–F), y después juntas, pulsando todo a la vez muy despacio. Teclas de la MD: <code>bl–ng–bl–bl</code>.</li>
+        </ol>
+      </article>
+
+      <article class="card" id="f2">
+        <h3>Posición 2: B/F</h3>
+        <ol>
+          <li><strong>Cifrado:</strong> B/F (tríada de B mayor sobre un bajo F).</li>
+          <li><strong>Bajo:</strong> F.</li>
+          <li><strong>MD:</strong> F#–B–D#–F#.</li>
+          <li><strong>Tríada superior:</strong> B mayor.</li>
+          <li><strong>Fundamental, tercera y quinta:</strong> B, D# y F#.</li>
+          <li><strong>Por qué empieza por F#:</strong> F# es la quinta de B mayor.</li>
+          <li><strong>Bajo y tríada:</strong> F no pertenece a B mayor. Está a un tritono (6 semitonos) de la fundamental B. Entre el bajo F y la F# más grave de la MD hay un semitono.</li>
+          <li><strong>Grados:</strong> B = VII; el bajo F = IV.</li>
+          <li><strong>Qué escuchar:</strong> el bajo F natural convive con la F# de la MD, dos notas con la misma letra y un semitono de diferencia. Ese roce es parte del carácter de la posición.</li>
+          <li><strong>Cómo practicarla:</strong> presta atención a la trampa de lectura: la MI pulsa una tecla blanca (F) y la MD una negra (F#, dos veces). Teclas de la MD: <code>ng–bl–ng–ng</code>.</li>
+        </ol>
+      </article>
+
+      <article class="card" id="f3">
+        <h3>Posición 3: Db/Eb</h3>
+        <ol>
+          <li><strong>Cifrado:</strong> Db/Eb (tríada de Db mayor sobre un bajo Eb).</li>
+          <li><strong>Bajo:</strong> Eb.</li>
+          <li><strong>MD:</strong> Ab–Db–F–Ab.</li>
+          <li><strong>Tríada superior:</strong> Db mayor.</li>
+          <li><strong>Fundamental, tercera y quinta:</strong> Db, F y Ab.</li>
+          <li><strong>Por qué empieza por Ab:</strong> es la quinta de Db mayor.</li>
+          <li><strong>Bajo y tríada:</strong> Eb no pertenece a Db mayor. Está un tono por encima de la fundamental Db, igual que en la posición 1. Entre Eb y la Ab más grave de la MD hay una cuarta justa.</li>
+          <li><strong>Grados:</strong> Db = bII; el bajo Eb = bIII.</li>
+          <li><strong>Qué escuchar:</strong> la misma relación que en la posición 1 (bajo un tono por encima de la fundamental), pero en otras notas.</li>
+          <li><strong>Cómo practicarla:</strong> tres de las cuatro notas de la MD son teclas negras (Ab, Db, Ab); solo la F es blanca. Teclas: <code>ng–ng–bl–ng</code>. Ensaya la forma de la mano fuera del teclado antes de pulsar.</li>
+        </ol>
+      </article>
+
+      <article class="card" id="f4">
+        <h3>Posición 4: D/Ab</h3>
+        <ol>
+          <li><strong>Cifrado:</strong> D/Ab (tríada de D mayor sobre un bajo Ab).</li>
+          <li><strong>Bajo:</strong> Ab. En la transcripción puede aparecer anotado como G#.</li>
+          <li><strong>MD:</strong> A–D–F#–A.</li>
+          <li><strong>Tríada superior:</strong> D mayor.</li>
+          <li><strong>Fundamental, tercera y quinta:</strong> D, F# y A.</li>
+          <li><strong>Por qué empieza por A:</strong> es la quinta de D mayor.</li>
+          <li><strong>Bajo y tríada:</strong> Ab no pertenece a D mayor y está a un tritono de la fundamental D. Entre el bajo Ab y la A más grave de la MD hay un semitono.</li>
+          <li><strong>Grados:</strong> D = II; el bajo Ab = bVI.</li>
+          <li><strong>Qué escuchar:</strong> el bajo Ab queda a un semitono por debajo de la A de la MD, un roce parecido al de la posición 2.</li>
+          <li><strong>Cómo practicarla:</strong> G# y Ab son la misma tecla. La trampa de lectura aquí es confundir Ab (bajo) con A (MD): son notas distintas, a un semitono. Teclas de la MD: <code>bl–bl–ng–bl</code>.</li>
+        </ol>
+      </article>
+
+      <article class="card" id="f5">
+        <h3>Posición 5: E/F#</h3>
+        <ol>
+          <li><strong>Cifrado:</strong> E/F# (tríada de E mayor sobre un bajo F#).</li>
+          <li><strong>Bajo:</strong> F#.</li>
+          <li><strong>MD:</strong> B–E–G#–B.</li>
+          <li><strong>Tríada superior:</strong> E mayor.</li>
+          <li><strong>Fundamental, tercera y quinta:</strong> E, G# y B.</li>
+          <li><strong>Por qué empieza por B:</strong> es la quinta de E mayor.</li>
+          <li><strong>Bajo y tríada:</strong> F# no pertenece a E mayor y está un tono por encima de la fundamental E. Entre F# y la B más grave de la MD hay una cuarta justa.</li>
+          <li><strong>Grados:</strong> E = III; el bajo F# = #IV (también puede entenderse como bV).</li>
+          <li><strong>Qué escuchar:</strong> vuelve la relación de las posiciones impares: bajo un tono por encima de la fundamental, tríada que arranca una cuarta más arriba que el bajo.</li>
+          <li><strong>Cómo practicarla:</strong> la tercera de la tríada es G#, y no hay que confundirla con el Ab del bajo de la posición 4. Teclas de la MD: <code>bl–bl–ng–bl</code>.</li>
+        </ol>
+      </article>
+
+      <article class="card" id="f6">
+        <h3>Posición 6: F/B</h3>
+        <ol>
+          <li><strong>Cifrado:</strong> F/B (tríada de F mayor sobre un bajo B).</li>
+          <li><strong>Bajo:</strong> B.</li>
+          <li><strong>MD:</strong> C–F–A–C.</li>
+          <li><strong>Tríada superior:</strong> F mayor.</li>
+          <li><strong>Fundamental, tercera y quinta:</strong> F, A y C.</li>
+          <li><strong>Por qué empieza por C:</strong> es la quinta de F mayor.</li>
+          <li><strong>Bajo y tríada:</strong> B no pertenece a F mayor y está a un tritono de F. Entre el bajo B y la C más grave de la MD hay un semitono.</li>
+          <li><strong>Grados:</strong> F = IV; el bajo B = VII.</li>
+          <li><strong>Qué escuchar:</strong> el tritono entre B y F divide la octava por la mitad, y el bajo B choca con C. Todas son teclas blancas, pero no es un acorde de C mayor.</li>
+          <li><strong>Cómo practicarla:</strong> la MD pulsa solo teclas blancas (<code>bl–bl–bl–bl</code>). Asegúrate de que el bajo es B natural y no Bb.</li>
+        </ol>
+      </article>
+
+      <article class="card" id="f7">
+        <h3>Posición 7: G/A</h3>
+        <ol>
+          <li><strong>Cifrado:</strong> G/A (tríada de G mayor sobre un bajo A).</li>
+          <li><strong>Bajo:</strong> A.</li>
+          <li><strong>MD:</strong> D–G–B–D.</li>
+          <li><strong>Tríada superior:</strong> G mayor.</li>
+          <li><strong>Fundamental, tercera y quinta:</strong> G, B y D.</li>
+          <li><strong>Por qué empieza por D:</strong> es la quinta de G mayor.</li>
+          <li><strong>Bajo y tríada:</strong> A no pertenece a G mayor y está un tono por encima de G. Entre A y la D más grave de la MD hay una cuarta justa.</li>
+          <li><strong>Grados:</strong> G = V; el bajo A = VI.</li>
+          <li><strong>Qué escuchar:</strong> cuarta vez que aparece la relación de posiciones impares; reconocerla a oído es un buen autotest.</li>
+          <li><strong>Cómo practicarla:</strong> teclas todas blancas en las dos manos. Úsala como respiro antes de la posición 8.</li>
+        </ol>
+      </article>
+
+      <article class="card" id="f8">
+        <h3>Posición 8: Ab/D</h3>
+        <ol>
+          <li><strong>Cifrado:</strong> Ab/D (tríada de Ab mayor sobre un bajo D).</li>
+          <li><strong>Bajo:</strong> D.</li>
+          <li><strong>MD:</strong> Eb–Ab–C–Eb.</li>
+          <li><strong>Tríada superior:</strong> Ab mayor.</li>
+          <li><strong>Fundamental, tercera y quinta:</strong> Ab, C y Eb.</li>
+          <li><strong>Por qué empieza por Eb:</strong> es la quinta de Ab mayor.</li>
+          <li><strong>Bajo y tríada:</strong> D no pertenece a Ab mayor y está a un tritono de la fundamental Ab. Entre D y la Eb más grave de la MD hay un semitono.</li>
+          <li><strong>Grados:</strong> Ab = bVI; el bajo D = II.</li>
+          <li><strong>Qué escuchar:</strong> es la última tríada mayor de la serie. Si continuara +2 llegaría a Bb, pero pasa a la posición 9.</li>
+          <li><strong>Cómo practicarla:</strong> teclas <code>ng–ng–bl–ng</code>. Practica el paso de la 8 a la 9, el más delicado del ejercicio.</li>
+        </ol>
+      </article>
+
+      <article class="card" id="f9">
+        <h3>Posición 9: C (Cmaj7 en conjunto)</h3>
+        <ol>
+          <li><strong>Cifrado:</strong> C. La transcripción escribe <code>C</code>, pero las notas forman un Cmaj7. Un cifrado slash coherente sería <code>Em/C</code>.</li>
+          <li><strong>Bajo:</strong> C.</li>
+          <li><strong>MD:</strong> E–G–B–E.</li>
+          <li><strong>Tríada superior:</strong> E menor (E–G–B). <strong>No</strong> es una tríada mayor del patrón anterior.</li>
+          <li><strong>Fundamental, tercera y quinta de la tríada de la MD:</strong> E, G y B. La nota duplicada es <strong>E</strong>, la fundamental.</li>
+          <li><strong>Por qué empieza por E:</strong> aquí la disposición es <strong>1–3–5–1</strong> (3, 4 y 5 semitonos), la forma inversa en espejo de 5, 4, 3.</li>
+          <li><strong>Bajo y tríada:</strong> las dos manos juntas forman un solo acorde: C–E–G–B. El bajo C está una tercera mayor por debajo de la E más grave.</li>
+          <li><strong>Grados:</strong> C = I; E = III; el conjunto es Imaj7. Em es el acorde diatónico del tercer grado de C mayor.</li>
+          <li><strong>Qué escuchar:</strong> único momento en el que los dos planos coinciden en un solo acorde.</li>
+          <li><strong>Cómo practicarla:</strong> teclas <code>bl–bl–bl–bl</code>. Transición 8 → 9 en la MD: cada nota se mueve un semitono (Eb → E, Ab → G, C → B, Eb → E).</li>
+        </ol>
+      </article>
+    </section>
+
+    <!-- ======================================================================
+         PESTAÑA 4: CROMATISMO Y GRADOS
+         ====================================================================== -->
+    <section class="tab-panel" data-t="Cromatismo y Grados" data-idx="4">
+      <article class="card">
+        <h2>G. Movimiento cromático</h2>
+        <p><span class="badge badge-trans">[Transcripción]</span> Las fundamentales de las ocho tríadas superiores son <strong>Bb, B, Db, D, E, F, G y Ab</strong>. <span class="badge badge-anal">[Análisis]</span> Medidas en semitonos desde la anterior:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Posición</th><th>Fundamental</th><th>Desplazamiento desde anterior</th><th>Semitonos acumulados desde Bb</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>Bb</td><td>—</td><td>0</td></tr>
+              <tr><td>2</td><td>B</td><td>+1 (semitono)</td><td>1</td></tr>
+              <tr><td>3</td><td>Db</td><td>+2 (tono)</td><td>3</td></tr>
+              <tr><td>4</td><td>D</td><td>+1</td><td>4</td></tr>
+              <tr><td>5</td><td>E</td><td>+2</td><td>6</td></tr>
+              <tr><td>6</td><td>F</td><td>+1</td><td>7</td></tr>
+              <tr><td>7</td><td>G</td><td>+2</td><td>9</td></tr>
+              <tr><td>8</td><td>Ab</td><td>+1</td><td>10</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>El patrón de desplazamientos es <strong>+1, +2, +1, +2, +1, +2, +1</strong>: semitono y tono alternados, empezando y acabando por semitono (10 semitonos entre Bb y Ab). En sentido estricto una línea cromática avanza solo por semitonos; esta alterna semitonos y tonos usando notas ajenas a una escala diatónica.</p>
+
+        <h3>Por qué el patrón es +1, +2</h3>
+        <p><span class="badge badge-anal">[Análisis]</span> Si repites la alternancia después de Ab (+2), llegas a Bb: las ocho fundamentales forman la escala octatónica «semitono-tono» (en jazz, escala disminuida). Cada dos pasos (+1 y +2) se avanza 3 semitonos (una tercera menor): las impares (Bb, Db, E, G) y las pares (B, D, F, Ab) están separadas por terceras menores.</p>
+
+        <h3>Movimiento paralelo de quintas y terceras</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Posición</th><th>Fundamental</th><th>Tercera</th><th>Quinta (primera y última nota MD)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>Bb</td><td>D</td><td>F</td></tr>
+              <tr><td>2</td><td>B</td><td>D#</td><td>F#</td></tr>
+              <tr><td>3</td><td>Db</td><td>F</td><td>Ab</td></tr>
+              <tr><td>4</td><td>D</td><td>F#</td><td>A</td></tr>
+              <tr><td>5</td><td>E</td><td>G#</td><td>B</td></tr>
+              <tr><td>6</td><td>F</td><td>A</td><td>C</td></tr>
+              <tr><td>7</td><td>G</td><td>B</td><td>D</td></tr>
+              <tr><td>8</td><td>Ab</td><td>C</td><td>Eb</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="criterion-box">
+          <strong>Ejercicios G1 y G2:</strong> Toca solo las fundamentales (G1) y luego solo las quintas (G2: F, F#, Ab, A, B, C, D, Eb) diciendo «uno» (+1) y «dos» (+2). <em>Criterio:</em> tres pasadas seguidas sin error. Después integra los voicings en bloque (5, 4, 3 semitonos) dos veces seguidas sin recolocar dedos.
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>H. Análisis de grados de escala</h2>
+        <p>Se usa la escala de <strong>C mayor</strong> (C=I, D=II, E=III, F=IV, G=V, A=VI, B=VII) exclusivamente como marco de referencia para localizar notas, sin afirmar que la secuencia esté en C mayor. Las alteraciones son: <code>Db = bII</code>, <code>Eb = bIII</code>, <code>F# = #IV (o bV)</code>, <code>Ab = bVI</code>, <code>Bb = bVII</code>.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Pos.</th><th>Fund. MD</th><th>Grado MD</th><th>Bajo MI</th><th>Grado Bajo</th><th>Tríada diatónica en C mayor</th><th>¿Coincide?</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>Bb</td><td>bVII</td><td>C</td><td>I</td><td>no existe</td><td>No</td></tr>
+              <tr><td>2</td><td>B</td><td>VII</td><td>F</td><td>IV</td><td>B disminuida</td><td>No</td></tr>
+              <tr><td>3</td><td>Db</td><td>bII</td><td>Eb</td><td>bIII</td><td>no existe</td><td>No</td></tr>
+              <tr><td>4</td><td>D</td><td>II</td><td>Ab</td><td>bVI</td><td>D menor</td><td>No</td></tr>
+              <tr><td>5</td><td>E</td><td>III</td><td>F#</td><td>#IV</td><td>E menor</td><td>No</td></tr>
+              <tr><td>6</td><td>F</td><td>IV</td><td>B</td><td>VII</td><td>F mayor</td><td><strong>Sí</strong></td></tr>
+              <tr><td>7</td><td>G</td><td>V</td><td>A</td><td>VI</td><td>G mayor</td><td><strong>Sí</strong></td></tr>
+              <tr><td>8</td><td>Ab</td><td>bVI</td><td>D</td><td>II</td><td>no existe</td><td>No</td></tr>
+              <tr><td>9</td><td>E (Em)</td><td>III</td><td>C</td><td>I</td><td>E menor (Imaj7 total)</td><td><strong>Sí (Em)</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <strong>Grado y calidad no son lo mismo:</strong> El tercer grado de C mayor es E, cuya tríada diatónica es <strong>E menor</strong> (E–G–B). En la posición 5 la MD toca <strong>E mayor</strong> (con G#, ajeno a C mayor). En cambio, en la posición 9 la MD sí toca E menor. Además, aunque las posiciones 6, 7 y 9 solo usan teclas blancas, la secuencia global no pertenece a C mayor.
+        </div>
+      </article>
+    </section>
+
+    <!-- ======================================================================
+         PESTAÑA 5: DOS MANOS Y CMAJ7
+         ====================================================================== -->
+    <section class="tab-panel" data-t="Dos Manos y Cmaj7" data-idx="5">
+      <article class="card">
+        <h2>I. Relación entre ambas manos</h2>
+        <p><span class="badge badge-anal">[Análisis]</span> La capa superior (MD) sube siempre (+1, +2 alternados). La capa grave (MI) alterna un salto de cuarta justa hacia arriba (<strong>+5 semitonos</strong>) y un paso de tono hacia abajo (<strong>−2 semitonos</strong>), tomando el camino más corto:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Transición</th><th>Bajo (camino corto)</th><th>Fundamental de la MD</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1 → 2</td><td>C → F, +5 (sube)</td><td>Bb → B, +1 (sube)</td></tr>
+              <tr><td>2 → 3</td><td>F → Eb, −2 (baja)</td><td>B → Db, +2 (sube)</td></tr>
+              <tr><td>3 → 4</td><td>Eb → Ab, +5 (sube)</td><td>Db → D, +1 (sube)</td></tr>
+              <tr><td>4 → 5</td><td>Ab → F#, −2 (baja)</td><td>D → E, +2 (sube)</td></tr>
+              <tr><td>5 → 6</td><td>F# → B, +5 (sube)</td><td>E → F, +1 (sube)</td></tr>
+              <tr><td>6 → 7</td><td>B → A, −2 (baja)</td><td>F → G, +2 (sube)</td></tr>
+              <tr><td>7 → 8</td><td>A → D, +5 (sube)</td><td>G → Ab, +1 (sube)</td></tr>
+              <tr><td>8 → 9</td><td>D → C, −2 (baja)</td><td>Nota grave MD sube semitono (Eb → E)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Cada dos transiciones, el bajo avanza 3 semitonos (+5 y −2). Tras las cuatro parejas termina una octava (12 semitonos) por encima de donde empezó (de C a C). En las transiciones impares (1→2, 3→4, 5→6, 7→8) ambas manos suben; en las pares (2→3, 4→5, 6→7, 8→9) el bajo baja mientras la MD sube.</p>
+
+        <h3>Regla de memorización entre capas y estructura simétrica</h3>
+        <ul>
+          <li><strong>Posiciones impares (1, 3, 5, 7):</strong> el bajo está un tono (M2) por encima de la fundamental de la tríada, y a una cuarta justa (P4) por debajo de la nota más grave de la MD.</li>
+          <li><strong>Posiciones pares (2, 4, 6, 8):</strong> el bajo está a un tritono de la fundamental de la tríada, y a un semitono (m2) por debajo de la nota más grave de la MD.</li>
+          <li><strong>Estructura octatónica <span class="badge badge-anal">[Análisis]</span>:</strong> Los bajos impares (C–Eb–F#–A) y pares (F–Ab–B–D) forman dos acordes de séptima disminuida (C°7 y F°7) que juntos construyen la escala octatónica «tono-semitono» de C. Las ocho fundamentales superiores forman la escala octatónica «semitono-tono» de Bb.</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h2>J. La posición final: Cmaj7</h2>
+        <p><span class="badge badge-trans">[Transcripción]</span> Bajo: <strong>C</strong>. MD: <strong>E–G–B–E</strong> (tríada de E menor con la fundamental E duplicada en la octava superior).</p>
+        <div class="callout">
+          <strong>Nota sobre la nota duplicada:</strong> Las notas de la MD son E–G–B–E: la que se repite es <strong>E</strong>, no B. El texto que acompañaba a la transcripción mencionaba una duplicación de B; se sigue la secuencia de notas real. Asimismo, aunque el cifrado escrito es <code>C</code>, las notas suenan como <strong>Cmaj7</strong> (o <code>Em/C</code>).
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Acorde</th><th>Notas</th><th>Cómo se obtiene</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>C mayor (tríada)</td><td>C–E–G</td><td>fundamental, tercera mayor, quinta justa</td></tr>
+              <tr><td><strong>Cmaj7</strong></td><td><strong>C–E–G–B</strong></td><td>la tríada anterior más la séptima mayor (B)</td></tr>
+              <tr><td>C7 (dominante)</td><td>C–E–G–Bb</td><td>la misma tríada más la séptima menor (Bb)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Conducción de voces 8 → 9 y ejercicios de escucha</h3>
+        <p><span class="badge badge-anal">[Análisis]</span> De la posición 8 (Eb–Ab–C–Eb sobre D) a la 9 (E–G–B–E sobre C): Eb sube a E, Ab baja a G, C baja a B, Eb sube a E, y el bajo baja un tono (D → C). La forma de la mano cambia de 5, 4, 3 a 3, 4, 5 semitonos.</p>
+        <ul>
+          <li><strong>Ejercicio J1:</strong> Toca C mayor (C–E–G) y luego Cmaj7 (C–E–G–B). Describe la diferencia que introduce B.</li>
+          <li><strong>Ejercicio J2:</strong> Alterna Cmaj7 y C7 (con Bb) y compara su carácter.</li>
+          <li><strong>Ejercicio J3:</strong> Toca solo la MD (E–G–B–E) y añade después el bajo C.</li>
+          <li><strong>Ejercicio J4:</strong> Pide a otra persona que toque al azar C mayor, Cmaj7 o C7 sin que mires. <em>Criterio:</em> aciertas 8 de 10 intentos.</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- ======================================================================
+         PESTAÑA 6: MÉTODO Y ESCUCHA
+         ====================================================================== -->
+    <section class="tab-panel" data-t="Método y Escucha" data-idx="6">
+      <article class="card">
+        <h2>K. Método de aprendizaje progresivo</h2>
+        <p><span class="badge badge-amp">[Ampliación]</span> Una <strong>pasada limpia</strong> es tocar las posiciones indicadas sin ninguna nota equivocada, sin detenerse y sin repetir. El pulso se mide en negras por minuto (♩ = 60 significa una negra por segundo).</p>
+
+        <!-- Metrónomo real integrado mediante Web Audio API -->
+        <div class="metronome-box">
+          <strong>Metrónomo de estudio:</strong>
+          <label for="bpmSlider">Tempo: <span id="bpmDisplay">60</span> BPM</label>
+          <input type="range" id="bpmSlider" min="40" max="120" value="60" />
+          <button type="button" class="action-link-btn" id="btnMetronomeToggle">▶ Iniciar pulso</button>
+        </div>
+
+        <ol>
+          <li><strong>K1. Aprender las notas:</strong> Escribe de memoria los 9 bajos y las 8 fundamentales; localízalas en el teclado. <em>Criterio:</em> nombras y pulsas cada nota en menos de 3 segundos en tres rondas seguidas.</li>
+          <li><strong>K2. Practicar la mano derecha:</strong> Posiciones 1 a 9 con digitación fija (1–2–3–5 o 1–2–4–5), un acorde cada 4 pulsos a ♩ = 50. <em>Criterio:</em> tres pasadas limpias seguidas a ♩ = 60.</li>
+          <li><strong>K3. Practicar la mano izquierda:</strong> Bajos con dedo 5 o 4 diciendo los grados (I, IV, bIII, bVI, #IV, VII, VI, II, I). <em>Criterio:</em> tres pasadas limpias a ♩ = 60 y una con ojos cerrados.</li>
+          <li><strong>K4. Coordinar las dos manos:</strong> Mira primero la mano que recorre más distancia (normalmente el bajo). <em>Criterio:</em> las 8 transiciones, cada una 5 veces seguidas sin error a ♩ = 50.</li>
+          <li><strong>K5. Encadenar las posiciones:</strong> Acumulativo: 1–2, 1–2–3, hasta 1–9 a ♩ = 50. <em>Criterio:</em> dos pasadas completas limpias y seguidas.</li>
+          <li><strong>K6. Trabajar el ritmo (♩ = 60, compás de 4 pulsos):</strong>
+            <ul>
+              <li><strong>Patrón a:</strong> Bajo y MD juntos en el pulso 1, sostenidos los 4 pulsos.</li>
+              <li><strong>Patrón b:</strong> Bajo en el pulso 1, MD en el pulso 3.</li>
+              <li><strong>Patrón c:</strong> Bajo en el pulso 1, MD en los pulsos 1 y 3.</li>
+              <li><strong>Patrón d:</strong> Bajo en los pulsos 1 y 3, MD solo en el 2 y el 4.</li>
+            </ul>
+            <em>Criterio:</em> tres pasadas seguidas de cada patrón coincidiendo con el clic.
+          </li>
+          <li><strong>K7. Memorizar:</strong> Aprende las 3 reglas (+1/+2 MD, +5/−2 bajo, tono/tritono), escribe la tabla maestra y empieza desde posiciones aleatorias (5, 3, 7). <em>Criterio:</em> tabla y ejecución completa sin error.</li>
+          <li><strong>K8. Aumentar velocidad:</strong> Escalones 50, 60, 72, 84, 96 BPM tras tres pasadas limpias por escalón; si fallas dos veces, baja. Para si hay tensión. <em>Criterio:</em> tres pasadas limpias a ♩ = 84.</li>
+        </ol>
+      </article>
+
+      <article class="card">
+        <h2>L. Escucha activa y autoevaluación</h2>
+        <p>Toca y canta los bajos por separado; luego atiende en pasadas distintas al bajo, a la nota más aguda de la MD y al intervalo entre ambas manos (roce m2 en pares vs cuarta P4 en impares). Graba una pasada completa y evalúa:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Criterio</th><th>1 (insuficiente)</th><th>2 (mejorable)</th><th>3 (correcto)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Precisión</strong></td><td>Varios errores de nota</td><td>Un error o dos</td><td>Ningún error</td></tr>
+              <tr><td><strong>Pulso</strong></td><td>Se acelera o frena claramente</td><td>Pequeñas irregularidades</td><td>Tempo constante</td></tr>
+              <tr><td><strong>Equilibrio</strong></td><td>Un plano tapa al otro</td><td>Ligero desequilibrio</td><td>Capas claras y parejas</td></tr>
+              <tr><td><strong>Coordinación</strong></td><td>Entradas separadas</td><td>Desfases pequeños</td><td>Entradas simultáneas</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="criterion-box">
+          <strong>Criterio de avance:</strong> Pasa a la sección siguiente cuando los cuatro criterios lleguen a <strong>3</strong> en dos grabaciones distintas.
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>N. Ampliaciones y experimentación musical</h2>
+        <p><span class="badge badge-amp">[Ampliación]</span> Ejercicios para explorar el procedimiento con libertad:</p>
+        <ul>
+          <li><strong>Cambios rítmicos:</strong> Arpegiar la MD ascendente/descendente; síncopa (bajo en 1, MD en «y» del 2); bajo repetido cada pulso; acordes largos (4 pulsos) alternados con cortos (1 pulso).</li>
+          <li><strong>Cambios de registro:</strong> MD una octava arriba o abajo; bajo en octavas.</li>
+          <li><strong>Diferentes voicings e inversiones (ej. Bb mayor):</strong> <code>5–1–3–5</code> (F–Bb–D–F: 5,4,3); <code>1–3–5–1</code> (Bb–D–F–Bb: 4,3,5); <code>3–5–1–3</code> (D–F–Bb–D: 3,5,4); <strong>5–1–3 sin duplicar</strong> (F–Bb–D: 5,4, variante para manos pequeñas).</li>
+          <li><strong>Tríadas menores, disminuidas y aumentadas en 5–1–3–5:</strong> Menor (F–Bb–Db–F: 5,3,4); Disminuida (E/Fb–Bb–Db–E: 6,3,3); Aumentada (F#–Bb–D–F#: 4,4,4).</li>
+          <li><strong>Nuevas líneas cromáticas MD:</strong> Invertida (−1, −2: Ab, G, F, E, D, Db, B, Bb); Solo tonos (+2: Bb, C, D, E, F#, G#); Solo semitonos (+1: Bb a F); Terceras menores (+3: Bb, Db, E, G, Bb).</li>
+          <li><strong>Nuevas líneas de bajo:</strong> Bajo pedal fijo en C; bajo igual a la fundamental; patrón +5, −2 desde D (D, G, F, Bb, G#, C#, B, E, D); bajo por terceras menores (C, Eb, F#, A).</li>
+          <li><strong>Conducción de voces (Ejercicio N2):</strong> Busca disposiciones que muevan menos los dedos en lugar del movimiento paralelo original.</li>
+          <li><strong>Composición breve:</strong> Elige 4 a 6 posiciones, fija ritmo, cierra en posición 9 y evalúa con la tabla L (mínimo 8 compases).</li>
+        </ul>
+
+        <h3>Ejemplo de transporte: un tono más arriba (+2 semitonos)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Pos.</th><th>Cifrado</th><th>Bajo</th><th>MD</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>C/D</td><td>D</td><td>G–C–E–G</td></tr>
+              <tr><td>2</td><td>Db/G</td><td>G</td><td>Ab–Db–F–Ab</td></tr>
+              <tr><td>3</td><td>Eb/F</td><td>F</td><td>Bb–Eb–G–Bb</td></tr>
+              <tr><td>4</td><td>E/Bb</td><td>Bb</td><td>B–E–G#–B</td></tr>
+              <tr><td>5</td><td>F#/G#</td><td>G#</td><td>C#–F#–A#–C#</td></tr>
+              <tr><td>6</td><td>G/C#</td><td>C#</td><td>D–G–B–D</td></tr>
+              <tr><td>7</td><td>A/B</td><td>B</td><td>E–A–C#–E</td></tr>
+              <tr><td>8</td><td>Bb/E</td><td>E</td><td>F–Bb–D–F</td></tr>
+              <tr><td>9</td><td>Dmaj7 (F#m/D)</td><td>D</td><td>F#–A–C#–F#</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>O. Plan de estudio autónomo (7 sesiones)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Sesión</th><th>Foco y práctica</th><th>Tiempo</th><th>Comprobación</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>1</strong></td><td>Notas, intervalos y cifrado (A, B, C; B1, D1, K1)</td><td>30–40 min</td><td>Criterios B1, D1 y K1</td></tr>
+              <tr><td><strong>2</strong></td><td>Tríadas y disposición 5–1–3–5 (D, E; E1, inicio K2)</td><td>30–40 min</td><td>Criterio E1</td></tr>
+              <tr><td><strong>3</strong></td><td>Las 9 posiciones y manos separadas (F, G; K2, G1, G2, K3)</td><td>40–45 min</td><td>Criterios K2, K3, G1, G2</td></tr>
+              <tr><td><strong>4</strong></td><td>Grados y coordinación (H, I; K4 transiciones y tramos 1–5 / 5–9)</td><td>40 min</td><td>Criterio K4</td></tr>
+              <tr><td><strong>5</strong></td><td>Encadenar y posición final (J; K5 y J1–J4)</td><td>40 min</td><td>Criterios K5 y J4</td></tr>
+              <tr><td><strong>6</strong></td><td>Ritmo y memoria (K6 patrones a–d y K7 de memoria)</td><td>30–40 min</td><td>Criterios K6 y K7</td></tr>
+              <tr><td><strong>7</strong></td><td>Velocidad, grabación y ampliación (L, M, K8, N)</td><td>40–45 min</td><td>Puntuación 3 en tabla L</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- ======================================================================
+         PESTAÑA 7: 10 CASOS PRÁCTICOS
+         ====================================================================== -->
+    <section class="tab-panel" data-t="10 Casos Prácticos" data-idx="7">
+      <article class="card">
+        <h2>10 Casos Prácticos Aplicados</h2>
+        <p>Situaciones reales extraídas y aplicadas directamente sobre los procedimientos técnicos del tutorial para resolver problemas concretos al teclado.</p>
+
+        <div class="callout">
+          <strong>Caso 1 — Desbloqueo de lectura en cifrado slash (Bb/C frente a C/Bb):</strong><br>
+          <em>Situación:</em> El estudiante ve <code>Bb/C</code> y toca Bb en el bajo con tríada de C arriba.<br>
+          <em>Procedimiento:</em> Separar visualmente la barra: izquierda = tríada (Bb–D–F), derecha = bajo (C). Colocar primero el pulgar de MD en F (quinta de Bb) y luego pulsar C con MI.
+        </div>
+
+        <div class="callout">
+          <strong>Caso 2 — Adaptación ergonómica para manos pequeñas (Voicing sin octava):</strong><br>
+          <em>Situación:</em> Tensión en el meñique al abarcar F4–F5 en <code>5–1–3–5</code>.<br>
+          <em>Procedimiento:</em> Aplicar la variante de la sección N (<code>5–1–3</code> sin duplicar: F–Bb–D), reduciendo la apertura de octava a sexta mayor mientras se conserva el movimiento +1, +2.
+        </div>
+
+        <div class="callout">
+          <strong>Caso 3 — Resolución de la trampa enarmónica en Posición 4 (D/Ab vs A):</strong><br>
+          <em>Situación:</em> Confusión entre el bajo Ab (tecla negra) y la nota grave de la MD A natural (tecla blanca contigua).<br>
+          <em>Procedimiento:</em> Practicar en bloque el semitono m2 (Ab2 + A4) aislándolo antes de añadir D5–F#5–A5.
+        </div>
+
+        <div class="callout">
+          <strong>Caso 4 — Superación del salto +5 / −2 en el bajo sin mirar el teclado:</strong><br>
+          <em>Situación:</em> La MI pierde la referencia espacial entre F# y B (transición 5→6).<br>
+          <em>Procedimiento:</em> Asociar auditivamente la cuarta justa ascendente (+5) y usar la regla de relación de capas: en la posición 6 (par), el bajo B queda exactamente un semitono debajo de la nota grave C de la MD.
+        </div>
+
+        <div class="callout">
+          <strong>Caso 5 — Evitar la aceleración en teclas blancas (Posiciones 6 y 7):</strong><br>
+          <em>Situación:</em> Al pasar de E/F# (con sostenidos) a F/B y G/A (todo teclas blancas), el pulso se acelera involuntariamente.<br>
+          <em>Procedimiento:</em> Activar el metrónomo a ♩ = 60 y ejecutar el patrón rítmico <strong>d</strong> del ejercicio K6 (bajo en 1 y 3, MD en 2 y 4).
+        </div>
+
+        <div class="callout">
+          <strong>Caso 6 — Transición limpia hacia la resolución Cmaj7 (Posición 8 → 9):</strong><br>
+          <em>Situación:</em> Pausa brusca antes del acorde final o error al tocar E mayor (con G#) en lugar de E menor.<br>
+          <em>Procedimiento:</em> Ejecutar cinco veces seguidas solo el semitono de conducción de voces en MD: <code>Eb→E</code>, <code>Ab→G</code>, <code>C→B</code>, <code>Eb→E</code> mientras el bajo desciende un tono <code>D→C</code>.
+        </div>
+
+        <div class="callout">
+          <strong>Caso 7 — Reconstrucción inmediata tras un lapsus de memoria en directo:</strong><br>
+          <em>Situación:</em> Olvido del bajo correspondiente cuando la MD está en E mayor (Posición 5).<br>
+          <em>Procedimiento:</em> Aplicar la regla de paridad (Sección I): la posición 5 es impar, por tanto el bajo está un tono por encima de la fundamental E → <strong>F#</strong>.
+        </div>
+
+        <div class="callout">
+          <strong>Caso 8 — Equilibrio dinámico entre capas en registro grave:</strong><br>
+          <em>Situación:</em> Al tocar la MD en F3, el roce de semitono en posiciones pares suena embarrado.<br>
+          <em>Procedimiento:</em> Subir la MD a F4 (registro sugerido en Sección B) y reducir el ataque de la MI para equilibrar planos (criterio «Equilibrio = 3» de la tabla L).
+        </div>
+
+        <div class="callout">
+          <strong>Caso 9 — Transporte rápido un tono arriba (+2 semitonos) para acompañar:</strong><br>
+          <em>Situación:</em> Necesidad de tocar la progresión empezando en <code>C/D</code> en lugar de <code>Bb/C</code>.<br>
+          <em>Procedimiento:</em> Subir cada nota de la tabla maestra 2 semitonos manteniendo la forma 5–4–3 en MD y +5/−2 en MI hasta resolver en <code>Dmaj7 (F#m/D)</code>.
+        </div>
+
+        <div class="callout">
+          <strong>Caso 10 — Diferenciación auditiva entre Cmaj7 y C7 en la cadencia final:</strong><br>
+          <em>Situación:</em> Tendencia a pulsar Bb por costumbre blues/dominante en la posición 9.<br>
+          <em>Procedimiento:</em> Realizar el ejercicio J2 alternando B natural (séptima mayor, reposo luminoso) frente a Bb (séptima menor, tensión dominante).
+        </div>
+      </article>
+    </section>
+
+    <!-- ======================================================================
+         PESTAÑA 8: 10 PROYECTOS
+         ====================================================================== -->
+    <section class="tab-panel" data-t="10 Proyectos" data-idx="8">
+      <article class="card">
+        <h2>10 Proyectos de Práctica y Creación Musical</h2>
+        <p>Proyectos estructurados basados en las ampliaciones de la Sección N y los criterios de evaluación de la Sección L.</p>
+
+        <ol>
+          <li><strong>Proyecto 1 — Estudio de Arpegios Ascendentes y Descendentes:</strong> Transformar las 9 posiciones en arpegios de semicorcheas o corcheas (5–1–3–5 y 5–3–1–5) manteniendo el bajo sostenido 4 pulsos a ♩ = 60.</li>
+          <li><strong>Proyecto 2 — Variación Rítmica Sincopada (Groove Moderno):</strong> Aplicar el patrón de síncopa de la Sección N (bajo en pulso 1, MD en el «y» del pulso 2 y bajo repetido en pulso 3) durante dos vueltas completas.</li>
+          <li><strong>Proyecto 3 — Suite en Modo Menor (5–1–3–5 Menor):</strong> Reconstruir las 8 primeras posiciones sustituyendo las tríadas mayores por menores (semitonos 5, 3, 4; ej. <code>F–Bb–Db–F</code>) manteniendo los desplazamientos +1, +2.</li>
+          <li><strong>Proyecto 4 — Exploración Simétrica Disminuida y Aumentada:</strong> Comparar la sonoridad de las 8 posiciones usando tríadas aumentadas (semitonos 4, 4, 4) frente a disminuidas (6, 3, 3) sobre la línea de bajo original.</li>
+          <li><strong>Proyecto 5 — Descenso Cromático Invertido (−1, −2):</strong> Invertir el sentido de la MD partiendo de Ab mayor hasta Bb mayor (<code>−1, −2, −1, −2, −1, −2, −1</code>) conservando la disposición 5–1–3–5.</li>
+          <li><strong>Proyecto 6 — Pedal de Tónica y Tensión Armónica:</strong> Mantener un bajo pedal fijo en C2–C3 mientras la MD recorre las 8 tríadas mayores, analizando la tensión de cada grado respecto a C.</li>
+          <li><strong>Proyecto 7 — Transporte Completo a D Mayor (Un Tono Arriba):</strong> Memorizar y grabar la tabla transportada de la Sección N (de <code>C/D</code> hasta <code>Dmaj7</code>) cumpliendo los 4 criterios con nota 3.</li>
+          <li><strong>Proyecto 8 — Conducción de Voces Económica (Voice Leading):</strong> Sustituir el movimiento paralelo de 5–1–3–5 por inversiones enlazadas con el mínimo desplazamiento de dedos posible (Ejercicio N2).</li>
+          <li><strong>Proyecto 9 — Miniatura Original de 8 Compases:</strong> Seleccionar 5 posiciones de la tabla maestra, asignarles duraciones mixtas (blancas y redondas) y resolver en <code>Cmaj7</code>, documentando bajo, MD y duración en una tabla de 3 columnas.</li>
+          <li><strong>Proyecto 10 — Grabación de Auditoría Final a ♩ = 84:</strong> Registrar una interpretación continua de memoria (Sección K8 + L), evaluándola sin mirar el teclado hasta obtener puntuación 3/3 en Precisión, Pulso, Equilibrio y Coordinación.</li>
+        </ol>
+      </article>
+    </section>
+
+    <!-- ======================================================================
+         PESTAÑA 9: 33 PREGUNTAS (Q&A) — ANTES DE ERRORES, PLEGADAS POR DEFECTO
+         ====================================================================== -->
+    <section class="tab-panel" data-t="33 Preguntas (Q&A)" data-idx="9">
+      <article class="card">
+        <h2>Las 33 preguntas y respuestas</h2>
+        <p>Diez preguntas de nivel inicial (1 a 10), trece de nivel intermedio (11 a 23) y diez de nivel avanzado (24 a 33). Intenta responder cada una por tu cuenta antes de desplegar la respuesta.</p>
+
+        <div class="qa-toolbar">
+          <button type="button" class="qa-btn" id="btnExpandAllQa">+ Desplegar todas respuestas</button>
+          <button type="button" class="qa-btn secondary" id="btnCollapseAllQa">- Plegar todas las respuestas</button>
+        </div>
+
+        <div id="qaContainer">
+          <!-- NIVEL 1: INICIAL (1 a 10) -->
+          <h3>Nivel 1 — Inicial (Preguntas 1 a 10)</h3>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>1. ¿Qué es el cifrado americano y qué nota corresponde a cada letra?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">Es un sistema que nombra las notas con letras: C = Do, D = Re, E = Mi, F = Fa, G = Sol, A = La, B = Si. Un sostenido (<code>#</code>) sube la nota un semitono y un bemol (<code>b</code>) la baja un semitono. Así, Bb es Si bemol y F# es Fa sostenido.</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>2. ¿Qué es un semitono y qué es un tono?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">Un semitono es la distancia entre dos teclas contiguas del piano, sean blancas o negras. Un tono son dos semitonos. Entre E y F y entre B y C hay un semitono sin tecla negra en medio; entre las demás teclas blancas contiguas hay un tono.</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>3. ¿Qué es una tríada?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">Un acorde de tres notas apiladas por terceras: la fundamental, la tercera y la quinta. En C mayor son C, E y G.</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>4. ¿Cómo se forma una tríada mayor?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">Se parte de la fundamental, se sube una tercera mayor (4 semitonos) para hallar la tercera y después una tercera menor (3 semitonos más) para hallar la quinta, que queda a 7 semitonos de la fundamental. Con Bb: Bb, D (4 semitonos), F (3 más) → Bb–D–F.</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>5. ¿Qué significa Bb/C?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">Una tríada de Bb mayor (Bb–D–F) con C como nota más grave. La barra separa el acorde (antes) del bajo (después). No significa «Bb o C».</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>6. ¿Qué toca cada mano en la posición 1?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">La mano izquierda toca una sola nota, C. La mano derecha toca F–Bb–D–F.</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>7. ¿Qué significa la disposición 5–1–3–5?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">Es el orden de las notas de la mano derecha, de la más grave a la más aguda: la quinta de la tríada, la fundamental, la tercera y de nuevo la quinta, una octava más arriba. Con Bb mayor: F–Bb–D–F.</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>8. ¿Los números 5–1–3–5 son números de dedos?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">No. Son grados del acorde: indican qué nota de la tríada es cada una. Los dedos se numeran aparte (1 pulgar, 5 meñique). Una digitación posible para la MD es 1–2–3–5, y que coincidan algunos números es una trampa fácil de evitar.</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>9. ¿Qué son G# y Ab y por qué aparecen los dos?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">Son la misma tecla del piano con dos nombres: notas enarmónicas. El bajo de la posición 4 puede aparecer anotado como G#. En el análisis se usa Ab porque el cifrado es D/Ab y porque Ab es bVI en la referencia de C mayor.</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>10. ¿Cuántas posiciones tiene el ejercicio y en qué se distingue la última?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">Tiene nueve. En las ocho primeras la MD toca una tríada mayor en disposición 5–1–3–5 sobre un bajo que no pertenece a ella. La novena es distinta: la MD toca E–G–B–E (E menor) sobre un bajo C, y las dos manos juntas forman Cmaj7.</div>
+          </div>
+
+          <!-- NIVEL 2: INTERMEDIO (11 a 23) -->
+          <h3>Nivel 2 — Intermedio (Preguntas 11 a 23)</h3>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>11. ¿Cuál es la diferencia entre una inversión y un acorde sobre un bajo independiente?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">En una inversión, el bajo es una nota de la propia tríada (por ejemplo C/E, con E tercera de C mayor). En un bajo independiente, el bajo no pertenece a la tríada (por ejemplo C/D o Bb/C). En las posiciones 1 a 8 de este ejercicio el bajo es siempre independiente.</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>12. ¿Por qué la tríada de B mayor lleva D# y no Eb?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">Las tríadas se deletrean con letras alternas: B, D y F. La tercera de B mayor es la nota D alterada (D#), no la letra E. Se pulsa la misma tecla que Eb, pero el nombre correcto dentro de esta tríada es D#.</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>13. ¿Cuál es la línea de bajos y cómo se mueve?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">C, F, Eb, Ab, F#, B, A, D, C. Tomando el camino más corto, el bajo alterna un salto de cuarta justa hacia arriba (+5 semitonos) y un paso de tono hacia abajo (−2). Cada pareja de movimientos avanza 3 semitonos, y las cuatro parejas suman una octava.</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>14. ¿Cuáles son las fundamentales de las tríadas superiores y cómo se desplazan?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">Bb, B, Db, D, E, F, G y Ab. Los desplazamientos son +1, +2, +1, +2, +1, +2, +1 semitonos. Entre la primera y la última hay 10 semitonos.</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>15. ¿Por qué es importante no confundir los dos movimientos?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">Porque son líneas independientes. La MD sigue +1, +2 y el bajo sigue +5, −2. Si se piensa que el bajo sigue el patrón de la MD, se tocarían como bajos las fundamentales (Bb, B, Db...) y se perdería precisamente la independencia que el ejercicio trabaja.</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>16. ¿Qué relación hay entre el bajo y la fundamental de la tríada en las posiciones pares e impares?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">En las impares (1, 3, 5, 7), el bajo está un tono por encima de la fundamental. En las pares (2, 4, 6, 8), está a un tritono (6 semitonos). Es una regla muy útil para memorizar la secuencia.</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>17. ¿Qué grados de C mayor ocupan las fundamentales superiores y los bajos?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">Fundamentales superiores: bVII, VII, bII, II, III, IV, V, bVI. Bajos: I, IV, bIII, bVI, #IV, VII, VI, II, I. Los grados alterados se obtienen subiendo o bajando un semitono el grado de la escala mayor.</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>18. ¿Por qué E mayor no es el acorde diatónico del tercer grado de C mayor?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">Porque contiene G#, que no está en C mayor. En C mayor, la tríada del tercer grado se forma con E, G y B (G natural) y es menor. Grado y calidad son cosas distintas: la posición 5 tiene el grado III, pero con calidad mayor.</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>19. ¿Pertenece toda la secuencia a C mayor?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">No. C mayor es solo el marco de referencia para nombrar grados. Solo las tríadas de F mayor y G mayor son diatónicas en C mayor, y solo las posiciones 6, 7 y 9 usan exclusivamente notas de esa escala.</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>20. ¿Por qué la posición 9 no es otra tríada mayor del patrón?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">Porque la MD toca E–G–B–E, que es una tríada de E menor (tercera menor E–G, quinta justa E–B), con la fundamental duplicada. Su forma es 1–3–5–1 (3, 4, 5 semitonos), no 5–1–3–5. Además, el bajo y la MD forman aquí un único acorde.</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>21. ¿Por qué E menor sobre C da Cmaj7?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">Porque las notas C, E, G y B son: fundamental (C), tercera mayor (E), quinta justa (G) y séptima mayor (B). La tríada de E menor aporta la tercera, la quinta y la séptima del acorde de C.</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>22. ¿Cómo evito que una mano arrastre a la otra?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">Estudia por transiciones (ejercicio K4): mueve primero la mano que recorre más distancia, normalmente la izquierda, y deja que la otra se coloque. Practica el patrón rítmico a del ejercicio K6 y graba para comprobar que las entradas coinciden.</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>23. ¿Con qué criterio subo el tempo?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">Solo cuando consigues tres pasadas limpias seguidas en el tempo actual. Si fallas dos pasadas seguidas, bajas un escalón. Si notas tensión, paras (ejercicio K8).</div>
+          </div>
+
+          <!-- NIVEL 3: AVANZADO (24 a 33) -->
+          <h3>Nivel 3 — Avanzado (Preguntas 24 a 33)</h3>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>24. ¿Qué intervalo hay entre el bajo y la nota más grave de la MD en cada posición?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">Reducido a la octava: cuarta justa en las posiciones impares (1, 3, 5, 7), semitono en las pares (2, 4, 6, 8) y tercera mayor en la 9. Reducir a la octava significa ignorar las octavas enteras que separan las manos.</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>25. ¿Qué estructura simétrica forma la línea de bajos?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">Los bajos de las posiciones impares (C, Eb, F#, A) forman un acorde de séptima disminuida, y los de las pares (F, Ab, B, D) forman otro. Juntos construyen la escala octatónica «tono-semitono» de C. Es una observación de análisis; la transcripción no dice que se pretendiera.</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>26. ¿Qué relación tienen las fundamentales superiores con la escala octatónica?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">Bb, B, Db, D, E, F, G y Ab forman la escala octatónica «semitono-tono» desde Bb: un paso más (+2 desde Ab) cerraría en Bb. Es una colección distinta de la de los bajos.</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>27. ¿Qué cambia si la MD toca 1–3–5–1 o 3–5–1–3 en lugar de 5–1–3–5?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">Cambia la nota más grave de la mano, y con ella los intervalos entre la MD y el bajo, que habría que recalcular. En 3–5–1–3 además se duplica la tercera, que suele evitarse. La forma de la mano también cambia (4, 3, 5 o 3, 5, 4 semitonos).</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>28. ¿Cómo transporto el procedimiento a otra tonalidad?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">Suma el mismo intervalo a todas las notas (bajo y MD), elige una ortografía legible y comprueba que se conservan la forma 5, 4, 3 de la MD, el movimiento +5, −2 del bajo y la relación de las posiciones pares e impares. Un tono más arriba, la posición 1 queda como C/D.</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>29. ¿Cómo adapto el ejercicio a tríadas menores?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">Bajando la tercera de cada tríada un semitono. Con Bb menor, la disposición 5–1–3–5 es F–Bb–Db–F y la forma pasa a 5, 3, 4 semitonos. Mantienes los mismos desplazamientos +1, +2 de las fundamentales.</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>30. ¿Qué conducción de voces hay entre las posiciones 8 y 9?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">Las cuatro notas de la MD se mueven un semitono (Eb sube a E, Ab baja a G, C baja a B, Eb sube a E) y el bajo baja un tono (D → C). La forma de la mano pasa de 5, 4, 3 a 3, 4, 5.</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>31. ¿Se puede nombrar la posición 1 de otra manera? ¿Por qué se mantiene el cifrado slash?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">Sí, existen nombres de acorde con extensiones para sonoridades parecidas. Se mantiene el cifrado slash porque describe exactamente las notas (tríada de Bb sobre C) sin añadir interpretaciones que la transcripción no contiene.</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>32. ¿Cómo diseño una nueva línea cromática y compruebo que es correcta?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">Elige una serie de fundamentales con sus desplazamientos, construye cada tríada (sección D), colócala en 5–1–3–5 y comprueba que mide 5, 4, 3 semitonos. Después elige un bajo, calcula su intervalo con cada fundamental y revisa la ortografía de las alteraciones.</div>
+          </div>
+
+          <div class="qa-item">
+            <button type="button" class="qa-question" aria-expanded="false"><span>33. ¿Cómo uso el procedimiento para componer una pieza breve?</span><span class="qa-indicator">+</span></button>
+            <div class="qa-answer">Elige entre cuatro y seis posiciones (o una línea propia), define un ritmo, termina en la posición 9 o su equivalente transportado y escribe la pieza como tabla de bajo, mano derecha y duración. Toca, graba y evalúa con los cuatro criterios de la sección L.</div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ======================================================================
+         PESTAÑA 10: ERRORES
+         ====================================================================== -->
+    <section class="tab-panel" data-t="Errores" data-idx="10">
+      <article class="card">
+        <h2>M. Errores frecuentes y cómo corregirlos</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Tipo</th><th>Error</th><th>Cómo reconocerlo</th><th>Cómo corregirlo</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Lectura</td><td>Leer <code>Bb/C</code> al revés (Bb en el bajo y C arriba)</td><td>El bajo suena Bb y la tríada es de C</td><td>Repite que la tríada va antes de la barra y el bajo después</td></tr>
+              <tr><td>Lectura</td><td>Confundir Ab (bajo, posición 4) con A (MD)</td><td>Son dos teclas contiguas, una negra y una blanca, y se pulsa la equivocada</td><td>Pronuncia las dos notas por separado y toca solo las dos</td></tr>
+              <tr><td>Lectura</td><td>Pulsar Bb donde va B natural en la posición 6</td><td>Entre el bajo y la C de la MD hay un tono en lugar de un semitono</td><td>Repasa que la posición 6 lleva B natural y la 1 lleva Bb</td></tr>
+              <tr><td>Armonía</td><td>Tocar la fundamental primero (1–3–5–1) en lugar de la quinta</td><td>La mano abre por Bb en lugar de F, o cambia la forma 5–4–3</td><td>Comprueba siempre los semitonos entre las cuatro notas: 5, 4, 3</td></tr>
+              <tr><td>Armonía</td><td>Tocar la tríada de la posición 9 como mayor (E–G#–B–E)</td><td>El final suena a E mayor, no a Cmaj7</td><td>Recuerda que la tercera de la tríada de la MD es G natural</td></tr>
+              <tr><td>Armonía</td><td>Pensar que el bajo es la fundamental de la tríada</td><td>Se tocan las tríadas con fundamental en el bajo</td><td>Verifica la regla: en la posición 1 la tríada es Bb y el bajo es C</td></tr>
+              <tr><td>Digitación</td><td>Cambiar la digitación en cada posición</td><td>La mano se recoloca y se pierde tiempo entre posiciones</td><td>Fija una digitación y mantenla en las ocho posiciones</td></tr>
+              <tr><td>Digitación</td><td>Forzar el hueco de la octava</td><td>Tensión en la mano, notas desiguales</td><td>Prueba 1–2–4–5, o la variante de la sección N para manos pequeñas</td></tr>
+              <tr><td>Coordinación</td><td>Que la MD copie el salto del bajo</td><td>Las dos manos se mueven la misma distancia</td><td>Practica las transiciones con la mano que recorre más distancia mirando primero</td></tr>
+              <tr><td>Coordinación</td><td>La MI llega tarde</td><td>Se oye el bajo después de la tríada</td><td>Pulsa solo el bajo en el pulso y añade la MD, o ensaya el patrón a del ejercicio K6</td></tr>
+              <tr><td>Ritmo</td><td>Acelerar en posiciones de teclas blancas (6, 7) y frenar en las de negras (3, 8)</td><td>El tempo irregular en la grabación</td><td>Toca con metrónomo y revisa el ejercicio K8</td></tr>
+              <tr><td>Ritmo</td><td>Pausa irregular antes de la posición 9</td><td>Se detiene el movimiento justo antes del final</td><td>Practica la transición 8 → 9 sola, cinco veces seguidas</td></tr>
+              <tr><td>Teoría</td><td>Confundir grado con calidad</td><td>Pensar que «III» implica un acorde menor</td><td>Repasa la sección H: la tríada de la posición 5 es mayor sobre el grado III</td></tr>
+              <tr><td>Teoría</td><td>Creer que toda la secuencia está en C mayor</td><td>Pensar que las notas ajenas son «errores»</td><td>Recuerda que C mayor es solo el marco para nombrar grados</td></tr>
+              <tr><td>Teoría</td><td>Confundir los movimientos de las dos manos</td><td>Atribuir al bajo el patrón +1, +2</td><td>Anota por separado las dos líneas (secciones G e I)</td></tr>
+              <tr><td>Teoría</td><td>Confundir el número de grado con el número de dedo</td><td>Pulsar con el dedo 5 la «5» grave</td><td>Recuerda: grado = papel de la nota; dedo = parte de la mano</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- ======================================================================
+         PESTAÑA 11: GLOSARIO
+         ====================================================================== -->
+    <section class="tab-panel" data-t="Glosario" data-idx="11">
+      <article class="card">
+        <h2>Glosario de términos musicales</h2>
+        <ul>
+          <li><strong>Acorde:</strong> conjunto de tres o más notas que suenan a la vez.</li>
+          <li><strong>Bajo:</strong> la nota más grave que suena. En este ejercicio la toca la mano izquierda.</li>
+          <li><strong>Bajo independiente:</strong> bajo que no pertenece a la tríada que suena encima.</li>
+          <li><strong>Cifrado americano:</strong> sistema que nombra las notas con letras (C, D, E, F, G, A, B).</li>
+          <li><strong>Cifrado slash:</strong> notación <code>X/Y</code>: el acorde X con la nota Y en el bajo.</li>
+          <li><strong>Cromático:</strong> que se mueve por semitonos o usa notas ajenas a la escala diatónica de referencia.</li>
+          <li><strong>Diatónico:</strong> que pertenece a una escala (aquí, C mayor).</li>
+          <li><strong>Disposición (5–1–3–5):</strong> orden en que se colocan las notas de una tríada en la mano derecha, de la más grave a la más aguda.</li>
+          <li><strong>Duplicar:</strong> tocar la misma nota en dos octavas distintas.</li>
+          <li><strong>Enarmonía:</strong> relación entre dos notas que se escriben distinto pero son la misma tecla (G# y Ab).</li>
+          <li><strong>Fundamental:</strong> la nota que da nombre a la tríada.</li>
+          <li><strong>Grado:</strong> lugar que ocupa una nota en una escala (I, II, III... en C mayor).</li>
+          <li><strong>Inversión:</strong> disposición de un acorde con una nota distinta de la fundamental en el bajo.</li>
+          <li><strong>Intervalo:</strong> distancia entre dos notas, medida aquí en semitonos.</li>
+          <li><strong>Octava:</strong> intervalo de 12 semitonos; la misma nota en un registro más agudo o grave.</li>
+          <li><strong>Pasada limpia:</strong> recorrido de la secuencia sin error ni parada.</li>
+          <li><strong>Posición:</strong> cada pareja de bajo y mano derecha del ejercicio (hay nueve).</li>
+          <li><strong>Quinta justa:</strong> intervalo de 7 semitonos.</li>
+          <li><strong>Registro:</strong> zona grave, media o aguda del teclado.</li>
+          <li><strong>Semitono:</strong> distancia entre dos teclas contiguas.</li>
+          <li><strong>Tercera mayor:</strong> intervalo de 4 semitonos. <strong>Tercera menor:</strong> 3 semitonos.</li>
+          <li><strong>Tono:</strong> dos semitonos.</li>
+          <li><strong>Tríada:</strong> acorde de tres notas apiladas por terceras (fundamental, tercera y quinta).</li>
+          <li><strong>Tritono:</strong> intervalo de 6 semitonos.</li>
+          <li><strong>Voicing:</strong> manera concreta de colocar y distribuir las notas de un acorde.</li>
+          <li><strong>Conducción de voces:</strong> movimiento de cada nota de un acorde hasta una nota del siguiente.</li>
+          <li><strong>Séptima mayor:</strong> intervalo de 11 semitonos. <strong>Cmaj7:</strong> acorde C–E–G–B.</li>
+          <li><strong>Escala octatónica:</strong> escala de ocho notas que alterna tono y semitono (en jazz, escala disminuida).</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- ======================================================================
+         PESTAÑA 12: FUENTES
+         ====================================================================== -->
+    <section class="tab-panel" data-t="Fuentes" data-idx="12">
+      <article class="card">
+        <h2>Fuentes y referencias</h2>
+        <h3>Transcripción</h3>
+        <p>Las notas, bajos y cifrados de las nueve posiciones proceden de la transcripción musical facilitada con el encargo de este tutorial. No se ha consultado el vídeo original ni se atribuye al autor ninguna explicación.</p>
+
+        <h3>Fuentes teóricas generales</h3>
+        <p>Se localizaron mediante búsqueda el 13 de diciembre de 2026. De cada una se leyeron los fragmentos que devuelve el buscador, no los capítulos completos; ábrelas antes de citarlas como referencia formal.</p>
+
+        <div id="sourcesListContainer"></div>
+      </article>
+
+      <article class="card">
+        <h2>Nota de revisión</h2>
+        <p>Antes de cerrar el documento se comprobó, nota a nota, lo siguiente:</p>
+        <ul>
+          <li>Las nueve posiciones contienen exactamente las notas de la transcripción.</li>
+          <li>Las ocho primeras tríadas son mayores y la disposición es siempre 5–1–3–5 (5, 4 y 3 semitonos entre notas).</li>
+          <li>Los bajos son C, F, Eb, Ab, F#, B, A, D, C y avanzan +5, −2 alternados.</li>
+          <li>Las fundamentales se desplazan +1, +2, +1, +2, +1, +2, +1.</li>
+          <li>E–G–B se identifica como E menor, y el conjunto de la posición 9 como Cmaj7.</li>
+          <li>G# y Ab se tratan como enarmónicos.</li>
+          <li>Los grados respecto a C mayor son correctos y no se confunden con la calidad del acorde.</li>
+          <li>Las 33 preguntas están completas (10 iniciales, 13 intermedias, 10 avanzadas).</li>
+        </ul>
+        <div class="callout">
+          <strong>Tres puntos sobre la transcripción que conviene saber:</strong>
+          <ol>
+            <li>El texto que acompañaba a la transcripción decía que en la posición 9 se duplica B. Las notas E–G–B–E duplican <strong>E</strong>, así que el documento sigue las notas.</li>
+            <li>El cifrado de la posición 9 es <code>C</code>, pero las notas forman Cmaj7 (o Em/C). El documento usa lo que suena.</li>
+            <li>La transcripción no fija octavas, ritmo, tempo ni digitación. Todo lo que aparece sobre eso está marcado como sugerencia o ampliación.</li>
+          </ol>
+        </div>
+      </article>
+    </section>
+
+    <!-- ======================================================================
+         PESTAÑA 13: CRÉDITOS
+         ====================================================================== -->
+    <section class="tab-panel" data-t="Créditos" data-idx="13">
+      <article class="card" style="text-align: center;">
+        <h2>Créditos del Tutorial</h2>
+
+        <!-- SVG animado compartido con INICIO (instancia 2 desde la misma plantilla) -->
+        <div class="svg-hero-stage" id="svgHeroCredits" data-svg-slot="credits"></div>
+
+        <p style="font-size: 0.9rem; color: var(--text-secondary); max-width: 520px; margin: 10px auto;">
+          Ilustración vectorial animada del desplazamiento cromático ascendente de tríadas en disposición 5–1–3–5 (+1 / +2 semitonos) y línea independiente de bajo (+5 / −2 semitonos).
+        </p>
+
+        <div style="margin: 22px 0 10px;">
+          <div style="font-size: 2rem; font-weight: 900; color: var(--text-accent); letter-spacing: 0.02em; line-height: 1.2;">
+            Rubén Sbarsky
+          </div>
+          <div style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin-top: 6px;">
+            Autor del tutorial
+          </div>
+        </div>
+
+        <div class="callout" style="text-align: left; max-width: 580px; margin: 18px auto;">
+          <p><strong>Versión del entregable:</strong> V001 (<code>tutorial_piano_independencia_bajo_V001.html</code>)</p>
+          <p><strong>Fecha y hora de creación sincronizada:</strong> 13/12/2026 — 15:29:15</p>
+          <p style="margin-bottom: 0;"><strong>Estándar técnico:</strong> Archivo HTML único autónomo, responsive mobile-first (optimizado para Samsung Galaxy A02s), sin dependencias externas, con soporte de impresión A4 y persistencia local.</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- ======================================================================
+         PIE DE PESTAÑA DINÁMICO (BOTONES ANTERIOR/SIGUIENTE + FIRMA OBLIGATORIA)
+         ====================================================================== -->
+    <nav class="tab-footer-nav" id="tabFooterNav" aria-label="Navegación secuencial entre pestañas">
+      <button type="button" class="nav-step-btn prev" id="btnPrevTab">← Anterior</button>
+      <button type="button" class="nav-step-btn next" id="btnNextTab">Siguiente →</button>
+    </nav>
+
+    <footer class="author-signature-block" role="contentinfo">
+      <span class="sig-name">RUBÉN SBARSKY</span>
+      <span class="sig-motto">VENI, VIDI, COGITAVI.</span>
+    </footer>
+  </main>
+
+  <!-- Botones flotantes arrastrables -->
+  <button type="button" class="floating-fab" id="fabHome" aria-label="Ir a Inicio" title="Arrastra o pulsa para ir a INICIO">🏠 INICIO</button>
+  <button type="button" class="floating-fab" id="fabTop" aria-label="Subir al inicio de la pestaña actual" title="Arrastra o pulsa para ir ARRIBA">⬆ ARRIBA</button>
+
+  <!-- Banner de avisos / confirmaciones -->
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       ARQUITECTURA JAVASCRIPT MODULAR (CLEAN CODE + GAUNTLET AUDITADO)
+       ======================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. DATOS ESTRUCTURADOS DEL TUTORIAL (POSICIONES Y FUENTES)
+         ---------------------------------------------------------------------- */
+      const POSITIONS_DATA = [
+        { pos: 1, chord: "Bb/C", bass: "C", md: ["F", "Bb", "D", "F"], triad: "Bb mayor", root: "Bb", third: "D", fifth: "F", keys: ["bl", "ng", "bl", "bl"], deg: "Bb = bVII · Bajo C = I", rel: "Bajo un tono encima de fundamental (M2) · Bajo → nota grave MD: P4" },
+        { pos: 2, chord: "B/F", bass: "F", md: ["F#", "B", "D#", "F#"], triad: "B mayor", root: "B", third: "D#", fifth: "F#", keys: ["ng", "bl", "ng", "ng"], deg: "B = VII · Bajo F = IV", rel: "Bajo a un tritono de fundamental · Bajo → nota grave MD: m2 (semitono)" },
+        { pos: 3, chord: "Db/Eb", bass: "Eb", md: ["Ab", "Db", "F", "Ab"], triad: "Db mayor", root: "Db", third: "F", fifth: "Ab", keys: ["ng", "ng", "bl", "ng"], deg: "Db = bII · Bajo Eb = bIII", rel: "Bajo un tono encima de fundamental (M2) · Bajo → nota grave MD: P4" },
+        { pos: 4, chord: "D/Ab", bass: "Ab", md: ["A", "D", "F#", "A"], triad: "D mayor", root: "D", third: "F#", fifth: "A", keys: ["bl", "bl", "ng", "bl"], deg: "D = II · Bajo Ab = bVI", rel: "Bajo a un tritono de fundamental · Bajo → nota grave MD: m2 (semitono)" },
+        { pos: 5, chord: "E/F#", bass: "F#", md: ["B", "E", "G#", "B"], triad: "E mayor", root: "E", third: "G#", fifth: "B", keys: ["bl", "bl", "ng", "bl"], deg: "E = III · Bajo F# = #IV", rel: "Bajo un tono encima de fundamental (M2) · Bajo → nota grave MD: P4" },
+        { pos: 6, chord: "F/B", bass: "B", md: ["C", "F", "A", "C"], triad: "F mayor", root: "F", third: "A", fifth: "C", keys: ["bl", "bl", "bl", "bl"], deg: "F = IV · Bajo B = VII", rel: "Bajo a un tritono de fundamental · Bajo → nota grave MD: m2 (semitono)" },
+        { pos: 7, chord: "G/A", bass: "A", md: ["D", "G", "B", "D"], triad: "G mayor", root: "G", third: "B", fifth: "D", keys: ["bl", "bl", "bl", "bl"], deg: "G = V · Bajo A = VI", rel: "Bajo un tono encima de fundamental (M2) · Bajo → nota grave MD: P4" },
+        { pos: 8, chord: "Ab/D", bass: "D", md: ["Eb", "Ab", "C", "Eb"], triad: "Ab mayor", root: "Ab", third: "C", fifth: "Eb", keys: ["ng", "ng", "bl", "ng"], deg: "Ab = bVI · Bajo D = II", rel: "Bajo a un tritono de fundamental · Bajo → nota grave MD: m2 (semitono)" },
+        { pos: 9, chord: "C (Cmaj7)", bass: "C", md: ["E", "G", "B", "E"], triad: "E menor (1–3–5–1)", root: "E", third: "G", fifth: "B", keys: ["bl", "bl", "bl", "bl"], deg: "C = I · E = III · Conjunto Imaj7", rel: "Bajo C es la fundamental de Cmaj7 · Bajo → nota grave MD: M3" }
+      ];
+
+      const SOURCES_DATA = [
+        { title: "1. Open Music Theory, «Triads»", url: "https://viva.pressbooks.pub/openmusictheory/chapter/triads/", desc: "Las cuatro cualidades de tríada, símbolos de acorde y sección sobre duplicaciones y espaciado." },
+        { title: "2. Open Music Theory, «Inversion»", url: "https://viva.pressbooks.pub/openmusictheory/chapter/inversion/", desc: "Inversiones de tríadas y diferencia entre bajo y fundamental." },
+        { title: "3. Open Music Theory, «Half Steps, Whole Steps, and Accidentals»", url: "https://pressbooks.nebraska.edu/openmusictheory/chapter/half-and-whole-steps/", desc: "Semitonos, tonos, alteraciones y enarmonía." },
+        { title: "4. Open Music Theory, parte «Fundamentals»", url: "https://viva.pressbooks.pub/openmusictheory/part/fundamentals/", desc: "Índice de fundamentos: escalas, grados e intervalos." },
+        { title: "5. Open Music Theory, modos diatónicos y escala cromática", url: "https://viva.pressbooks.pub/openmusictheory/?p=4925", desc: "Grados alterados y escala cromática." },
+        { title: "6. Open Music Theory, «20th- and 21st-Century Techniques»", url: "https://pressbooks.nebraska.edu/openmusictheory/?p=598", desc: "Colección octatónica y su nombre en jazz." },
+        { title: "7. Puget Sound, «Inverted Triads» (Music Theory for the 21st-Century Classroom)", url: "https://musictheory.pugetsound.edu/mt21c/InvertedTriads.html", desc: "Acordes slash, incluso con bajo ajeno al acorde." },
+        { title: "8. Wikipedia, «Slash chord»", url: "https://en.wikipedia.org/wiki/Slash_chord", desc: "Definición y uso del cifrado slash." },
+        { title: "9. Wikipedia, «Octatonic scale»", url: "https://en.wikipedia.org/wiki/Octatonic_scale", desc: "Escala octatónica y su relación con los acordes de séptima disminuida." },
+        { title: "10. University of Iowa, «Symmetrical scale»", url: "https://pressbooks.uiowa.edu/twentieth-and-twenty-first-century-music/chapter/symmetrical-scale/", desc: "Escalas simétricas y escala disminuida." },
+        { title: "11. EarMaster, «Interval»", url: "https://www.earmaster.com/music-theory-online/ch04/chapter-4-5.html", desc: "Intervalos por número de semitonos y tritono." },
+        { title: "12. IntMus, «Seventh chords»", url: "https://intmus.github.io/inttheory/03-triads-7chords-leadsheet/b1-7chrds.html", desc: "Acordes de séptima, entre ellos el de séptima mayor." },
+        { title: "13. Berklee Online, «Piano Chords 101»", url: "https://online.berklee.edu/courses/piano-chords-101", desc: "Descripción de un curso que incluye acordes sobre distintos bajos (página de curso de pago, solo programa consultado)." }
+      ];
+
+      /* ----------------------------------------------------------------------
+         2. ESTADO CENTRAL Y UTILIDADES SEGURAS
+         ---------------------------------------------------------------------- */
+      const state = {
+        activeTab: 0,
+        fontSizePx: 16,
+        isDark: false,
+        svgTemplateString: "",
+        svgPaused: false
+      };
+
+      const sections = Array.from(document.querySelectorAll(".tab-panel"));
+      const tabChips = Array.from(document.querySelectorAll("#mainTabNav .chip[data-tab]"));
+
+      function safeStorageGet(key, fallback) {
+        try {
+          const val = window.localStorage.getItem(key);
+          return val !== null ? val : fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function safeStorageSet(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+        } catch (err) {
+          /* Ignorar silenciosamente si el navegador bloquea localStorage */
+        }
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById("toastBanner");
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add("show");
+        window.clearTimeout(toast._timer);
+        toast._timer = window.setTimeout(function () {
+          toast.classList.remove("show");
+        }, 3200);
+      }
+
+      function copyTextSafely(textToCopy) {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(textToCopy)
+            .then(function () { showToast("Enlace copiado al portapapeles."); })
+            .catch(function () { fallbackCopyText(textToCopy); });
+        } else {
+          fallbackCopyText(textToCopy);
+        }
+      }
+
+      function fallbackCopyText(textToCopy) {
+        try {
+          const area = document.createElement("textarea");
+          area.value = textToCopy;
+          area.style.position = "fixed";
+          area.style.opacity = "0";
+          document.body.appendChild(area);
+          area.select();
+          const ok = document.execCommand("copy");
+          document.body.removeChild(area);
+          showToast(ok ? "Enlace copiado al portapapeles." : "Selecciona y copia manualmente el enlace.");
+        } catch (err) {
+          showToast("No se pudo copiar automáticamente; selecciona el enlace.");
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         3. GESTIÓN DE PLANTILLA ÚNICA SVG HERO (INICIO Y CRÉDITOS)
+         ---------------------------------------------------------------------- */
+      function initSvgTemplate() {
+        const tpl = document.getElementById("heroSvgTemplate");
+        if (!tpl) return;
+        state.svgTemplateString = tpl.innerHTML.trim();
+        tpl.remove();
+      }
+
+      function buildUniqueSvgMarkup(instancePrefix) {
+        if (!state.svgTemplateString) return "";
+        const idsToNamespace = ["bgGrad", "accentBeam", "coreGlow", "softGlow"];
+        let markup = state.svgTemplateString;
+        idsToNamespace.forEach(function (baseId) {
+          const uniqueId = instancePrefix + "_" + baseId;
+          markup = markup.split('id="' + baseId + '"').join('id="' + uniqueId + '"');
+          markup = markup.split("url(#" + baseId + ")").join("url(#" + uniqueId + ")");
+        });
+        return markup;
+      }
+
+      function mountSvgSlot(slotElementId, instancePrefix) {
+        const container = document.getElementById(slotElementId);
+        if (!container) return;
+        try {
+          const markup = buildUniqueSvgMarkup(instancePrefix);
+          container.innerHTML = markup;
+          container.classList.toggle("svg-paused", state.svgPaused);
+        } catch (err) {
+          /* Mecanismo alternativo con data: URI si fallara la inserción directa */
+          const encoded = encodeURIComponent(state.svgTemplateString);
+          container.innerHTML = '<img src="data:image/svg+xml;utf8,' + encoded + '" alt="Ilustración musical del tutorial" style="width:100%;height:100%;object-fit:cover;" />';
+        }
+      }
+
+      function ensureVisibleSvgsMounted() {
+        if (state.activeTab === 0) {
+          const homeSlot = document.getElementById("svgHeroHome");
+          if (homeSlot && !homeSlot.querySelector("svg, img")) {
+            mountSvgSlot("svgHeroHome", "home");
+          }
+        }
+        if (state.activeTab === 13) {
+          const creditsSlot = document.getElementById("svgHeroCredits");
+          if (creditsSlot && !creditsSlot.querySelector("svg, img")) {
+            mountSvgSlot("svgHeroCredits", "credits");
+          }
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         4. NAVEGACIÓN DE PESTAÑAS SPA E ÍNDICE SANDWICH (#dr)
+         ---------------------------------------------------------------------- */
+      const drawerEl = document.getElementById("dr");
+      const drawerListEl = document.getElementById("drList");
+      const menuBtnEl = document.getElementById("mb");
+
+      function toggleDrawer(forceState) {
+        const open = typeof forceState === "boolean"
+          ? forceState
+          : !drawerEl.classList.contains("o");
+        drawerEl.classList.toggle("o", open);
+        menuBtnEl.setAttribute("aria-expanded", String(open));
+      }
+
+      function buildDrawerEntries() {
+        drawerListEl.innerHTML = "";
+        sections.forEach(function (sec, idx) {
+          const link = document.createElement("a");
+          link.href = "#sec-" + idx;
+          const label = sec.dataset.t || (sec.querySelector("h2") ? sec.querySelector("h2").textContent : "Sección " + idx);
+          link.textContent = (idx ? idx + ". " : "") + label;
+          link.addEventListener("click", function (ev) {
+            ev.preventDefault();
+            goToTab(idx);
+            toggleDrawer(false);
+          });
+          drawerListEl.appendChild(link);
+        });
+      }
+
+      function updateFooterNavButtons(index) {
+        const prevBtn = document.getElementById("btnPrevTab");
+        const nextBtn = document.getElementById("btnNextTab");
+
+        if (index <= 0) {
+          prevBtn.style.visibility = "hidden";
+          prevBtn.disabled = true;
+        } else {
+          prevBtn.style.visibility = "visible";
+          prevBtn.disabled = false;
+          const prevTitle = sections[index - 1].dataset.t || "Anterior";
+          prevBtn.textContent = "← " + prevTitle;
+        }
+
+        if (index >= sections.length - 1) {
+          nextBtn.style.visibility = "hidden";
+          nextBtn.disabled = true;
+        } else {
+          nextBtn.style.visibility = "visible";
+          nextBtn.disabled = false;
+          const nextTitle = sections[index + 1].dataset.t || "Siguiente";
+          nextBtn.textContent = nextTitle + " →";
+        }
+      }
+
+      function goToTab(index) {
+        if (index < 0 || index >= sections.length) return;
+        state.activeTab = index;
+
+        sections.forEach(function (sec, idx) {
+          sec.classList.toggle("active", idx === index);
+        });
+
+        tabChips.forEach(function (chip) {
+          const isMatch = Number(chip.dataset.tab) === index;
+          chip.classList.toggle("active", isMatch);
+          if (isMatch) {
+            chip.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+          }
+        });
+
+        Array.from(drawerListEl.children).forEach(function (item, idx) {
+          item.classList.toggle("on", idx === index);
+        });
+
+        if (index === 0) mountSvgSlot("svgHeroHome", "home");
+        if (index === 13) mountSvgSlot("svgHeroCredits", "credits");
+
+        updateFooterNavButtons(index);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        safeStorageSet("piano_tut_active_tab", String(index));
+      }
+
+      /* ----------------------------------------------------------------------
+         5. EXPLORADOR DE LAS 9 POSICIONES Y FUENTES CON BOTONES EXTERNOS
+         ---------------------------------------------------------------------- */
+      function initPositionExplorer() {
+        const grid = document.getElementById("posSelectorGrid");
+        const detail = document.getElementById("posInteractiveDetail");
+        if (!grid || !detail) return;
+
+        function renderPosition(posIndex) {
+          const item = POSITIONS_DATA[posIndex];
+          Array.from(grid.children).forEach(function (btn, i) {
+            btn.classList.toggle("active", i === posIndex);
+          });
+
+          const keysHtml = item.md.map(function (note, idx) {
+            const cls = item.keys[idx] === "ng" ? "key-black" : "key-white";
+            return '<span class="key-badge ' + cls + '">MD: ' + note + "</span>";
+          }).join("");
+
+          detail.innerHTML =
+            "<strong>Posición " + item.pos + ": " + item.chord + "</strong> · Tríada: <strong>" + item.triad + "</strong><br>" +
+            "<span>" + item.deg + "</span><br>" +
+            "<small>" + item.rel + "</small>" +
+            '<div class="keyboard-visual">' +
+              '<span class="key-badge key-bass">Bajo MI: ' + item.bass + "</span>" +
+              keysHtml +
+            "</div>";
+        }
+
+        POSITIONS_DATA.forEach(function (item, idx) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pos-pill" + (idx === 0 ? " active" : "");
+          btn.textContent = item.pos + ". " + item.chord.split(" ")[0];
+          btn.addEventListener("click", function () { renderPosition(idx); });
+          grid.appendChild(btn);
+        });
+
+        renderPosition(0);
+      }
+
+      function initSourcesList() {
+        const container = document.getElementById("sourcesListContainer");
+        if (!container) return;
+
+        SOURCES_DATA.forEach(function (src) {
+          const card = document.createElement("div");
+          card.className = "source-card";
+          card.innerHTML =
+            "<strong>" + src.title + "</strong><br>" +
+            "<span>" + src.desc + "</span>" +
+            '<code class="url-text">' + src.url + "</code>" +
+            '<div class="btn-row-actions">' +
+              '<a href="' + src.url + '" target="_blank" rel="noopener noreferrer" class="action-link-btn">Abrir enlace en nueva ventana ↗</a>' +
+              '<button type="button" class="copy-btn">Copiar URL</button>' +
+            "</div>";
+          const copyButton = card.querySelector(".copy-btn");
+          copyButton.addEventListener("click", function () {
+            copyTextSafely(src.url);
+          });
+          container.appendChild(card);
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         6. LAS 33 PREGUNTAS (Q&A) — PLEGADAS POR DEFECTO + DESPLEGAR/PLEGAR TODO
+         ---------------------------------------------------------------------- */
+      function initQaAccordion() {
+        const items = Array.from(document.querySelectorAll("#qaContainer .qa-item"));
+
+        function setItemOpen(item, open) {
+          item.classList.toggle("open", open);
+          const btn = item.querySelector(".qa-question");
+          const ind = item.querySelector(".qa-indicator");
+          if (btn) btn.setAttribute("aria-expanded", String(open));
+          if (ind) ind.textContent = open ? "−" : "+";
+        }
+
+        items.forEach(function (item) {
+          setItemOpen(item, false);
+          const btn = item.querySelector(".qa-question");
+          btn.addEventListener("click", function () {
+            const nextState = !item.classList.contains("open");
+            setItemOpen(item, nextState);
+          });
+        });
+
+        document.getElementById("btnExpandAllQa").addEventListener("click", function () {
+          items.forEach(function (item) { setItemOpen(item, true); });
+        });
+
+        document.getElementById("btnCollapseAllQa").addEventListener("click", function () {
+          items.forEach(function (item) { setItemOpen(item, false); });
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         7. METRÓNOMO WEB AUDIO REAL (SIN DEPENDENCIAS EXTERNAS)
+         ---------------------------------------------------------------------- */
+      function initMetronome() {
+        const slider = document.getElementById("bpmSlider");
+        const display = document.getElementById("bpmDisplay");
+        const toggleBtn = document.getElementById("btnMetronomeToggle");
+        if (!slider || !display || !toggleBtn) return;
+
+        let audioCtx = null;
+        let timerId = null;
+        let isRunning = false;
+
+        function playClick() {
+          try {
+            if (!audioCtx) {
+              const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+              audioCtx = new AudioContextClass();
+            }
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.065);
+          } catch (err) {
+            /* Silenciar si el dispositivo restringe audio */
+          }
+        }
+
+        function restartLoop() {
+          window.clearInterval(timerId);
+          if (!isRunning) return;
+          const intervalMs = Math.round(60000 / Number(slider.value));
+          playClick();
+          timerId = window.setInterval(playClick, intervalMs);
+        }
+
+        slider.addEventListener("input", function () {
+          display.textContent = slider.value;
+          if (isRunning) restartLoop();
+        });
+
+        toggleBtn.addEventListener("click", function () {
+          isRunning = !isRunning;
+          toggleBtn.textContent = isRunning ? "⏹ Detener pulso" : "▶ Iniciar pulso";
+          if (isRunning) {
+            restartLoop();
+          } else {
+            window.clearInterval(timerId);
+          }
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         8. BUSCADOR INTERNO, TEMA, TAMAÑO DE LETRA, CHECKLIST E IMPRESIÓN
+         ---------------------------------------------------------------------- */
+      function initUtilities() {
+        /* Tema claro / oscuro */
+        const savedTheme = safeStorageGet("piano_tut_theme", "light");
+        if (savedTheme === "dark") {
+          state.isDark = true;
+          document.documentElement.classList.add("dark");
+        }
+
+        document.getElementById("btnThemeToggle").addEventListener("click", function () {
+          state.isDark = !state.isDark;
+          document.documentElement.classList.toggle("dark", state.isDark);
+          safeStorageSet("piano_tut_theme", state.isDark ? "dark" : "light");
+        });
+
+        /* Tamaño de fuente */
+        const savedFont = Number(safeStorageGet("piano_tut_font", "16"));
+        if (savedFont >= 14 && savedFont <= 22) {
+          state.fontSizePx = savedFont;
+          document.documentElement.style.setProperty("--base-font-size", state.fontSizePx + "px");
+        }
+
+        document.getElementById("btnFontInc").addEventListener("click", function () {
+          state.fontSizePx = Math.min(22, state.fontSizePx + 1);
+          document.documentElement.style.setProperty("--base-font-size", state.fontSizePx + "px");
+          safeStorageSet("piano_tut_font", String(state.fontSizePx));
+        });
+
+        document.getElementById("btnFontDec").addEventListener("click", function () {
+          state.fontSizePx = Math.max(14, state.fontSizePx - 1);
+          document.documentElement.style.setProperty("--base-font-size", state.fontSizePx + "px");
+          safeStorageSet("piano_tut_font", String(state.fontSizePx));
+        });
+
+        /* Buscador interno */
+        const searchWrap = document.getElementById("searchBarWrap");
+        const searchInput = document.getElementById("searchInput");
+        const searchResults = document.getElementById("searchResultsBox");
+
+        document.getElementById("btnSearchToggle").addEventListener("click", function () {
+          const willOpen = !searchWrap.classList.contains("open");
+          searchWrap.classList.toggle("open", willOpen);
+          if (willOpen) {
+            searchInput.focus();
+          } else {
+            searchResults.classList.remove("open");
+          }
+        });
+
+        document.getElementById("btnSearchClear").addEventListener("click", function () {
+          searchInput.value = "";
+          searchWrap.classList.remove("open");
+          searchResults.classList.remove("open");
+        });
+
+        searchInput.addEventListener("input", function () {
+          const query = searchInput.value.trim().toLowerCase();
+          searchResults.innerHTML = "";
+          if (query.length < 2) {
+            searchResults.classList.remove("open");
+            return;
+          }
+
+          let matches = 0;
+          sections.forEach(function (sec, idx) {
+            const text = sec.textContent || "";
+            const pos = text.toLowerCase().indexOf(query);
+            if (pos !== -1) {
+              matches += 1;
+              const snippetStart = Math.max(0, pos - 35);
+              const snippet = text.slice(snippetStart, pos + 75).replace(/\s+/g, " ");
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "search-hit";
+              btn.innerHTML = "<strong>" + (sec.dataset.t || "Sección") + ":</strong> …" + snippet + "…";
+              btn.addEventListener("click", function () {
+                goToTab(idx);
+                searchResults.classList.remove("open");
+              });
+              searchResults.appendChild(btn);
+            }
+          });
+
+          if (matches === 0) {
+            searchResults.innerHTML = '<div style="padding:8px;font-size:0.85rem;">Sin coincidencias para «' + query + '».</div>';
+          }
+          searchResults.classList.add("open");
+        });
+
+        /* Persistencia de metas en INICIO */
+        const checkboxes = Array.from(document.querySelectorAll("#homeChecklist input[type='checkbox']"));
+        checkboxes.forEach(function (cb) {
+          const key = "piano_chk_" + cb.dataset.check;
+          cb.checked = safeStorageGet(key, "0") === "1";
+          cb.addEventListener("change", function () {
+            safeStorageSet(key, cb.checked ? "1" : "0");
+          });
+        });
+
+        /* Impresión y guardado como PDF */
+        document.getElementById("btnPrint").addEventListener("click", function () {
+          try {
+            mountSvgSlot("svgHeroHome", "home");
+            mountSvgSlot("svgHeroCredits", "credits");
+            window.print();
+          } catch (err) {
+            showToast("Abre este archivo directamente en el navegador y utiliza Ctrl+P o Cmd+P");
+          }
+        });
+
+        /* Barra de progreso de lectura */
+        window.addEventListener("scroll", function () {
+          const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          const pct = docHeight > 0 ? Math.min(100, Math.round((window.scrollY / docHeight) * 100)) : 0;
+          document.getElementById("progressFill").style.width = pct + "%";
+        }, { passive: true });
+      }
+
+      /* ----------------------------------------------------------------------
+         9. BOTONES FLOTANTES ARRASTRABLES (INICIO Y ARRIBA)
+         ---------------------------------------------------------------------- */
+      function makeDraggableFab(fabElement, onTapCallback) {
+        let startX = 0;
+        let startY = 0;
+        let origLeft = 0;
+        let origTop = 0;
+        let moved = false;
+
+        fabElement.addEventListener("pointerdown", function (ev) {
+          moved = false;
+          startX = ev.clientX;
+          startY = ev.clientY;
+          const rect = fabElement.getBoundingClientRect();
+          origLeft = rect.left;
+          origTop = rect.top;
+          fabElement.setPointerCapture(ev.pointerId);
+        });
+
+        fabElement.addEventListener("pointermove", function (ev) {
+          if (!fabElement.hasPointerCapture(ev.pointerId)) return;
+          const dx = ev.clientX - startX;
+          const dy = ev.clientY - startY;
+          if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+          if (!moved) return;
+
+          const maxLeft = window.innerWidth - fabElement.offsetWidth - 6;
+          const maxTop = window.innerHeight - fabElement.offsetHeight - 6;
+          const nextLeft = Math.max(6, Math.min(maxLeft, origLeft + dx));
+          const nextTop = Math.max(54, Math.min(maxTop, origTop + dy));
+
+          fabElement.style.left = nextLeft + "px";
+          fabElement.style.top = nextTop + "px";
+          fabElement.style.right = "auto";
+          fabElement.style.bottom = "auto";
+        });
+
+        fabElement.addEventListener("pointerup", function (ev) {
+          if (fabElement.hasPointerCapture(ev.pointerId)) {
+            fabElement.releasePointerCapture(ev.pointerId);
+          }
+          if (!moved) {
+            onTapCallback();
+          }
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         10. INICIALIZACIÓN GLOBAL Y EVENTOS
+         ---------------------------------------------------------------------- */
+      function bootstrapApp() {
+        initSvgTemplate();
+        buildDrawerEntries();
+        initPositionExplorer();
+        initSourcesList();
+        initQaAccordion();
+        initMetronome();
+        initUtilities();
+
+        /* Eventos de pestañas y botones de navegación */
+        tabChips.forEach(function (chip) {
+          chip.addEventListener("click", function () {
+            goToTab(Number(chip.dataset.tab));
+          });
+        });
+
+        document.getElementById("btnPrevTab").addEventListener("click", function () {
+          goToTab(state.activeTab - 1);
+        });
+
+        document.getElementById("btnNextTab").addEventListener("click", function () {
+          goToTab(state.activeTab + 1);
+        });
+
+        document.getElementById("brandGoHome").addEventListener("click", function () {
+          goToTab(0);
+        });
+
+        /* Eventos del índice sandwich */
+        menuBtnEl.addEventListener("click", function () { toggleDrawer(); });
+        document.getElementById("btnCloseDrawer").addEventListener("click", function () { toggleDrawer(false); });
+        document.getElementById("ix").addEventListener("click", function () { toggleDrawer(true); });
+
+        window.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape") toggleDrawer(false);
+        });
+
+        document.addEventListener("click", function (ev) {
+          if (!ev.target.closest("#dr, #mb, #ix")) {
+            toggleDrawer(false);
+          }
+        });
+
+        /* Control manual de pausa del SVG Hero */
+        document.getElementById("btnToggleAnimHome").addEventListener("click", function (ev) {
+          state.svgPaused = !state.svgPaused;
+          ev.currentTarget.textContent = state.svgPaused ? "▶ Reanudar animación" : "⏸ Pausar animación";
+          const homeSvg = document.getElementById("svgHeroHome");
+          const credSvg = document.getElementById("svgHeroCredits");
+          if (homeSvg) homeSvg.classList.toggle("svg-paused", state.svgPaused);
+          if (credSvg) credSvg.classList.toggle("svg-paused", state.svgPaused);
+        });
+
+        /* Botones flotantes arrastrables */
+        makeDraggableFab(document.getElementById("fabHome"), function () {
+          goToTab(0);
+        });
+
+        makeDraggableFab(document.getElementById("fabTop"), function () {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        /* Restaurar pestaña o iniciar en INICIO (0) */
+        const initialTab = Number(safeStorageGet("piano_tut_active_tab", "0"));
+        goToTab(initialTab >= 0 && initialTab < sections.length ? initialTab : 0);
+
+        /* Reparación periódica si un contenedor visible SVG quedara vacío */
+        window.setInterval(ensureVisibleSvgsMounted, 2500);
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bootstrapApp);
+      } else {
+        bootstrapApp();
+      }
+    })();
+  </script>
+</body>
+</html>
