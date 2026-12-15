@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>La Escala Híbrida de 6 Notas by Rubén Sbarsky</title>
+
+  <!-- Google Fonts: Inter para legibilidad premium y JetBrains Mono para cifrado musical -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tone.js CDN para demostraciones sonoras interactivas de la escala y acordes -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <!-- Configuración Tailwind con Paleta Oficial: Terracota y Expreso -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            palette: {
+              pastel: '#FFD7D9',
+              salmon: '#F99490',
+              terracotta: '#DD6450',
+              sienna: '#A74926',
+              espresso: '#603218',
+              cream: '#FFF8F7',
+              blush: '#FFECEE',
+              bark: '#1F1008',
+              barkCard: '#2D170C',
+              barkBorder: '#4D2815',
+              mahogany: '#7D361C',
+              clay: '#C4553B',
+              rust: '#843B1F',
+              darkText: '#FFF1F0',
+              darkTextAlert: '#FFE7E8',
+              darkTextMuted: '#F8DDDC',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       ESTILOS PERSONALIZADOS — PALETA OFICIAL TERRACOTA Y EXPRESO
+       Optimizado para Samsung Galaxy A02s (360px+) y estética de agencia digital
+       ========================================================================== */
+    :root {
+      --color-pastel: #FFD7D9;
+      --color-salmon: #F99490;
+      --color-terracotta: #DD6450;
+      --color-sienna: #A74926;
+      --color-espresso: #603218;
+      --color-mahogany: #7D361C;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      overflow-x: hidden;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Gradientes oficiales */
+    .hero-gradient {
+      background: linear-gradient(135deg, #603218 0%, #7D361C 50%, #A74926 100%);
+    }
+
+    .progress-gradient {
+      background: linear-gradient(90deg, #A74926 0%, #DD6450 50%, #F99490 100%);
+    }
+
+    /* Ocultar barra de desplazamiento en pestañas horizontales táctiles */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Animación suave al cambiar de pestaña */
+    .tab-panel {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Botones flotantes arrastrables: evita scroll accidental al arrastrar en móvil */
+    .draggable-fab {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .draggable-fab:active {
+      cursor: grabbing;
+      transform: scale(0.96);
+    }
+
+    /* Teclas de piano interactivas */
+    .piano-key {
+      transition: transform 0.08s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .piano-key.playing {
+      transform: translateY(2px);
+      box-shadow: 0 0 14px rgba(249, 148, 144, 0.85);
+    }
+
+    /* Chip musical de cifrado */
+    .chord-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+    }
+  </style>
+</head>
+
+<body class="bg-palette-cream text-palette-espresso dark:bg-palette-bark dark:text-palette-darkText font-sans min-h-screen flex flex-col selection:bg-palette-pastel selection:text-palette-espresso">
+
+  <!-- ========================================================================
+       DEFINICIÓN REUTILIZABLE DEL LOGO ADJUNTO (logo tutoriales IA.jpeg) EN SVG
+       Escudo neón cian/azul/violeta + cerebro/circuito dividido + botón Play
+       ======================================================================== -->
+  <svg aria-hidden="true" class="hidden">
+    <defs>
+      <linearGradient id="iaShieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#38BDF8" />
+        <stop offset="50%" stop-color="#22D3EE" />
+        <stop offset="100%" stop-color="#818CF8" />
+      </linearGradient>
+      <linearGradient id="iaCircuitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#22D3EE" />
+        <stop offset="55%" stop-color="#60A5FA" />
+        <stop offset="100%" stop-color="#C084FC" />
+      </linearGradient>
+      <radialGradient id="iaBgGlow" cx="50%" cy="45%" r="55%">
+        <stop offset="0%" stop-color="#0F294A" />
+        <stop offset="100%" stop-color="#061224" />
+      </radialGradient>
+
+      <symbol id="logo-tutoriales-ia" viewBox="0 0 120 120">
+        <!-- Fondo escudo oscuro -->
+        <rect x="4" y="4" width="112" height="112" rx="24" fill="url(#iaBgGlow)" />
+        <!-- Escudo exterior brillante -->
+        <path d="M60 12 C79 12 96 19 102 27 C104 60 95 85 60 104 C25 85 16 60 18 27 C24 19 41 12 60 12 Z"
+              fill="none" stroke="url(#iaShieldGrad)" stroke-width="3.6" stroke-linejoin="round" />
+        <!-- Mitad izquierda: Cerebro orgánico -->
+        <path d="M56 30 C44 28 36 37 38 45 C31 48 30 58 37 63 C33 70 39 79 47 78 C50 83 56 82 56 76"
+              fill="none" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M52 38 C45 38 43 45 48 48 M46 55 C40 56 40 63 47 64 M53 69 C47 71 45 75 50 77"
+              fill="none" stroke="#7DD3FC" stroke-width="2.2" stroke-linecap="round" />
+        <!-- Mitad derecha: Circuito neuronal IA -->
+        <path d="M64 30 L74 30 L80 37 M64 40 L82 40 L87 46 M64 54 L86 54 M64 66 L81 66 L86 72 M64 76 L73 76 L78 82"
+              fill="none" stroke="url(#iaCircuitGrad)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="80" cy="37" r="2.7" fill="#22D3EE" />
+        <circle cx="87" cy="46" r="2.7" fill="#60A5FA" />
+        <circle cx="88" cy="54" r="2.8" fill="#38BDF8" />
+        <circle cx="86" cy="72" r="2.7" fill="#C084FC" />
+        <circle cx="78" cy="82" r="2.7" fill="#A855F7" />
+        <!-- Círculo central + Botón Play -->
+        <circle cx="60" cy="54" r="14" fill="#071933" stroke="url(#iaShieldGrad)" stroke-width="2.6" />
+        <polygon points="56,47 68,54 56,61" fill="url(#iaShieldGrad)" />
+        <!-- Etiqueta IA integrada -->
+        <rect x="40" y="88" width="40" height="20" rx="5" fill="#061224" fill-opacity="0.92" />
+        <text x="60" y="103" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="16" fill="url(#iaShieldGrad)" letter-spacing="1">IA</text>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- ========================================================================
+       CABECERA FIJA SUPERIOR + BARRA DE PESTAÑAS PERMANENTE CON AUTO-CENTRADO
+       ======================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-palette-bark/95 backdrop-blur-md border-b border-palette-pastel dark:border-palette-barkBorder shadow-sm">
+    <!-- Fila superior: Logo SVG pequeño + Título compacto + Tema + Botón ÍNDICE -->
+    <div class="max-w-4xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <!-- Marca con logo SVG adjunto -->
+      <button type="button" onclick="goToTab('inicio')" class="flex items-center gap-2.5 min-w-0 text-left group focus:outline-none">
+        <svg class="w-9 h-9 shrink-0 rounded-xl shadow-md ring-1 ring-palette-salmon/40 group-hover:scale-105 transition-transform" aria-label="Logo Tutoriales IA">
+          <use href="#logo-tutoriales-ia"></use>
+        </svg>
+        <div class="min-w-0">
+          <p class="text-[11px] uppercase tracking-wider font-semibold text-palette-sienna dark:text-palette-salmon leading-tight truncate">
+            Tutoriales IA · Piano Jazz
+          </p>
+          <p class="text-sm font-bold text-palette-espresso dark:text-palette-darkText leading-tight truncate">
+            Escala Híbrida 6 Notas
+          </p>
+        </div>
+      </button>
+
+      <!-- Controles derechos: Cambio de tema + Menú sándwich ÍNDICE -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Toggle Modo Oscuro / Claro -->
+        <button id="themeToggleBtn" type="button" onclick="toggleTheme()" aria-label="Cambiar modo oscuro o claro"
+                class="p-2.5 rounded-xl bg-palette-blush dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder text-palette-espresso dark:text-palette-pastel hover:bg-palette-pastel dark:hover:bg-palette-espresso transition-colors">
+          <!-- Icono Sol (visible en dark mode para cambiar a claro) -->
+          <svg id="iconSun" class="w-4 h-4 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <!-- Icono Luna (visible en light mode para cambiar a oscuro) -->
+          <svg id="iconMoon" class="w-4 h-4 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+
+        <!-- Botón ÍNDICE (Menú Sándwich) -->
+        <button type="button" onclick="openIndexDrawer()" aria-label="Abrir índice completo"
+                class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-palette-sienna hover:bg-palette-espresso text-white font-semibold text-xs shadow-sm transition-colors">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <span>ÍNDICE</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de Pestañas Permanente con desplazamiento táctil horizontal y auto-centrado -->
+    <nav aria-label="Navegación principal por pestañas" class="border-t border-palette-pastel/70 dark:border-palette-barkBorder/80 bg-palette-cream/90 dark:bg-palette-barkCard/90">
+      <div id="topTabsContainer" class="max-w-4xl mx-auto flex items-center gap-1.5 px-3 py-2 overflow-x-auto no-scrollbar scroll-smooth">
+        <!-- Se renderizan dinámicamente desde JS para garantizar sincronización exacta -->
+      </div>
+    </nav>
+
+    <!-- Barra de progreso de lectura por pestaña -->
+    <div class="w-full h-1 bg-palette-blush dark:bg-palette-barkBorder overflow-hidden">
+      <div id="tabProgressBar" class="h-full progress-gradient transition-all duration-300" style="width: 14.28%;"></div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MENÚ SÁNDWICH (DRAWER VERTICAL COMPLETO — ÍNDICE)
+       ======================================================================== -->
+  <div id="indexDrawerBackdrop" onclick="closeIndexDrawer()" class="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs hidden transition-opacity opacity-0"></div>
+  <aside id="indexDrawer" aria-label="Índice completo del tutorial"
+         class="fixed top-0 right-0 z-50 h-full w-[86vw] max-w-sm bg-white dark:bg-palette-barkCard border-l border-palette-pastel dark:border-palette-barkBorder shadow-2xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col">
+    <div class="p-4 border-b border-palette-pastel dark:border-palette-barkBorder flex items-center justify-between hero-gradient text-white">
+      <div class="flex items-center gap-2.5">
+        <svg class="w-8 h-8 rounded-lg shadow">
+          <use href="#logo-tutoriales-ia"></use>
+        </svg>
+        <div>
+          <h2 class="text-sm font-extrabold tracking-wide uppercase">ÍNDICE COMPLETO</h2>
+          <p class="text-[11px] text-palette-pastel">Acceso directo a todas las pestañas</p>
+        </div>
+      </div>
+      <button type="button" onclick="closeIndexDrawer()" aria-label="Cerrar índice"
+              class="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white transition-colors">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Lista vertical completa de pestañas -->
+    <div id="drawerTabList" class="flex-1 overflow-y-auto p-3 space-y-2">
+      <!-- Generado por JS -->
+    </div>
+
+    <div class="p-3.5 border-t border-palette-pastel dark:border-palette-barkBorder bg-palette-blush/60 dark:bg-palette-bark/60 text-center">
+      <p class="text-[11px] text-palette-espresso/80 dark:text-palette-darkTextMuted">
+        Desliza horizontalmente la barra superior o usa este índice en cualquier momento.
+      </p>
+    </div>
+  </aside>
+
+  <!-- ========================================================================
+       CONTENIDO PRINCIPAL (PESTAÑAS)
+       ======================================================================== -->
+  <main id="mainContent" class="flex-1 w-full max-w-4xl mx-auto px-3.5 sm:px-6 pt-5 pb-24">
+
+    <!-- ======================================================================
+         PESTAÑA 1: INICIO (Única pestaña con "by Rubén Sbarsky" + Logo SVG izq.)
+         ====================================================================== -->
+    <section id="panel-inicio" class="tab-panel space-y-5">
+      <!-- Tarjeta Hero Principal -->
+      <div class="hero-gradient rounded-3xl p-5 sm:p-7 text-white shadow-xl relative overflow-hidden border border-palette-salmon/20">
+        <!-- Decoración geométrica sutil -->
+        <div class="pointer-events-none absolute -top-12 -right-12 w-44 h-44 rounded-full bg-palette-salmon/15 blur-2xl"></div>
+        <div class="pointer-events-none absolute -bottom-14 -left-10 w-40 h-40 rounded-full bg-palette-pastel/10 blur-2xl"></div>
+
+        <div class="relative z-10">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-palette-pastel text-[11px] font-semibold tracking-wide uppercase mb-4">
+            🎹 Armonía e Improvisación Moderna
+          </span>
+
+          <!-- Logo SVG a la izquierda del título principal (Requisito exclusivo de INICIO) -->
+          <div class="flex items-start gap-3.5 sm:gap-4">
+            <svg class="w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-2xl shadow-lg ring-2 ring-palette-pastel/40 mt-0.5" aria-label="Logo Tutoriales IA">
+              <use href="#logo-tutoriales-ia"></use>
+            </svg>
+            <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-white">
+              La Escala Híbrida de 6 Notas <span class="text-palette-pastel font-bold">by Rubén Sbarsky</span>
+            </h1>
+          </div>
+
+          <!-- Texto introductorio íntegro del archivo adjunto -->
+          <p class="mt-4 text-sm sm:text-base leading-relaxed text-palette-darkTextAlert/95">
+            El concepto central —presentado por <strong class="text-white">Manu Contrera</strong> a partir de una clase del pianista <strong class="text-white">Russell Ferrante</strong> (Yellowjackets)— consiste en construir una <strong class="text-palette-pastel">escala híbrida de 6 notas</strong> tomando una escala mayor y <strong class="text-palette-pastel">eliminando su cuarto grado (<code class="chord-pill bg-black/25 px-1.5 py-0.5 rounded-md text-palette-pastel">IV</code>)</strong>.
+          </p>
+
+          <!-- Botón de acción rápido -->
+          <div class="mt-5 flex flex-wrap gap-2.5">
+            <button type="button" onclick="playHybridDemo('C')"
+                    class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-palette-terracotta hover:bg-palette-salmon hover:text-palette-espresso text-white font-bold text-sm shadow-lg transition-all active:scale-95">
+              <span>▶</span>
+              <span>Escuchar Escala en Do Mayor</span>
+            </button>
+            <button type="button" onclick="goToTab('concepto-do')"
+                    class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm border border-white/20 transition-all">
+              <span>Comenzar Estudio →</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumen visual rápido de la fórmula -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="rounded-2xl p-4 bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-palette-sienna dark:text-palette-salmon mb-1">Fórmula Base</div>
+          <p class="text-lg font-extrabold text-palette-espresso dark:text-palette-darkText">Escala Mayor − <span class="chord-pill text-palette-terracotta">IV</span></p>
+          <p class="text-xs text-palette-espresso/75 dark:text-palette-darkTextMuted mt-1">6 notas diatónicas: más color que una pentatónica, sin la tensión del cuarto grado.</p>
+        </div>
+        <div class="rounded-2xl p-4 bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-palette-sienna dark:text-palette-salmon mb-1">Notas Objetivo</div>
+          <p class="text-lg font-extrabold text-palette-espresso dark:text-palette-darkText">Tríada del <span class="chord-pill text-palette-terracotta">V</span> Grado</p>
+          <p class="text-xs text-palette-espresso/75 dark:text-palette-darkTextMuted mt-1">Partida y llegada sobre <code class="chord-pill">G(V) - B(VII) - D(II)</code> en Do mayor.</p>
+        </div>
+        <div class="rounded-2xl p-4 bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-palette-sienna dark:text-palette-salmon mb-1">3 Usos Clave</div>
+          <p class="text-lg font-extrabold text-palette-espresso dark:text-palette-darkText"><span class="chord-pill text-palette-terracotta">maj7 · m11 · 13sus4</span></p>
+          <p class="text-xs text-palette-espresso/75 dark:text-palette-darkTextMuted mt-1">Una misma digitación reciclable sobre acordes mayores, menores y dominantes sus4.</p>
+        </div>
+      </div>
+
+      <!-- Mapa de ruta interactivo de las secciones -->
+      <div class="rounded-3xl p-5 bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder shadow-sm">
+        <h2 class="text-base font-extrabold text-palette-espresso dark:text-palette-darkText mb-3 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-palette-terracotta"></span>
+          Recorrido del Tutorial
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button type="button" onclick="goToTab('concepto-do')" class="text-left p-3.5 rounded-2xl bg-palette-blush/70 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder hover:border-palette-terracotta transition-colors">
+            <p class="text-xs font-bold text-palette-sienna dark:text-palette-salmon">1. Concepto en Do Mayor</p>
+            <p class="text-xs text-palette-espresso/80 dark:text-palette-darkTextMuted mt-0.5">Estructura de 6 notas, sonoridad híbrida, notas objetivo y voicing sugerido.</p>
+          </button>
+          <button type="button" onclick="goToTab('tonalidades-mayores')" class="text-left p-3.5 rounded-2xl bg-palette-blush/70 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder hover:border-palette-terracotta transition-colors">
+            <p class="text-xs font-bold text-palette-sienna dark:text-palette-salmon">2. Tonalidades Mayores</p>
+            <p class="text-xs text-palette-espresso/80 dark:text-palette-darkTextMuted mt-0.5">Transporte práctico a F mayor, Bb mayor y E mayor (Emaj7).</p>
+          </button>
+          <button type="button" onclick="goToTab('menores-y-sus4')" class="text-left p-3.5 rounded-2xl bg-palette-blush/70 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder hover:border-palette-terracotta transition-colors">
+            <p class="text-xs font-bold text-palette-sienna dark:text-palette-salmon">3. Menores y Sus4</p>
+            <p class="text-xs text-palette-espresso/80 dark:text-palette-darkTextMuted mt-0.5">Reciclaje sobre acordes m9/m11 (relativo mayor) y 13sus4 (bVII).</p>
+          </button>
+          <button type="button" onclick="goToTab('progresiones-y-frases')" class="text-left p-3.5 rounded-2xl bg-palette-blush/70 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder hover:border-palette-terracotta transition-colors">
+            <p class="text-xs font-bold text-palette-sienna dark:text-palette-salmon">4. Progresiones y Frases</p>
+            <p class="text-xs text-palette-espresso/80 dark:text-palette-darkTextMuted mt-0.5">Am → Fm, Dm → Dbmaj7, Jason Polak (Jay3PO) y Anatole Muster.</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegación fija al final de la pestaña -->
+      <div class="tab-footer-nav" data-prev="" data-next="concepto-do"></div>
+    </section>
+
+    <!-- ======================================================================
+         PESTAÑA 2: CONCEPTO EN DO MAYOR (Sección 1 íntegra)
+         ====================================================================== -->
+    <section id="panel-concepto-do" class="tab-panel hidden space-y-5">
+      <div class="rounded-3xl p-5 sm:p-6 bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder shadow-sm">
+        <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-palette-pastel/60 dark:bg-palette-bark text-palette-sienna dark:text-palette-salmon mb-2">
+          Fundamento Teórico y Práctico
+        </span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-palette-espresso dark:text-palette-darkText">
+          1. El concepto fundamental (Ejemplo base en <code class="chord-pill text-palette-terracotta">C(I)</code> mayor)
+        </h2>
+
+        <!-- Teclado Interactivo Visual para C Mayor -->
+        <div class="mt-4 p-4 rounded-2xl bg-palette-blush/70 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <p class="text-xs font-bold text-palette-espresso dark:text-palette-darkText">Teclado Interactivo · Escala Híbrida en C</p>
+              <p class="text-[11px] text-palette-espresso/75 dark:text-palette-darkTextMuted">Toca cualquier nota para escucharla · <span class="text-palette-terracotta font-semibold">F(IV) omitida</span></p>
+            </div>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="playHybridDemo('C')" class="px-3 py-1.5 rounded-xl bg-palette-sienna hover:bg-palette-espresso text-white text-xs font-bold transition-colors">
+                ▶ Escala
+              </button>
+              <button type="button" onclick="playVoicingCmaj7()" class="px-3 py-1.5 rounded-xl bg-palette-terracotta hover:bg-palette-sienna text-white text-xs font-bold transition-colors">
+                🎹 Voicing Cmaj7
+              </button>
+            </div>
+          </div>
+
+          <!-- 7 teclas diatónicas de Do a Si para visualización súper clara en móvil 360px -->
+          <div class="grid grid-cols-7 gap-1.5 text-center">
+            <button type="button" onclick="playSingleNote('C4', this)" class="piano-key rounded-xl py-3 px-1 bg-white dark:bg-palette-barkCard border-2 border-palette-pastel dark:border-palette-barkBorder shadow-xs">
+              <span class="block text-sm font-extrabold text-palette-espresso dark:text-palette-darkText">C</span>
+              <span class="block text-[10px] font-mono text-palette-sienna dark:text-palette-salmon">I</span>
+            </button>
+            <button type="button" onclick="playSingleNote('D4', this)" class="piano-key rounded-xl py-3 px-1 bg-palette-sienna text-white border-2 border-palette-salmon shadow-md">
+              <span class="block text-sm font-extrabold">D</span>
+              <span class="block text-[10px] font-mono text-palette-pastel">II ★</span>
+            </button>
+            <button type="button" onclick="playSingleNote('E4', this)" class="piano-key rounded-xl py-3 px-1 bg-white dark:bg-palette-barkCard border-2 border-palette-pastel dark:border-palette-barkBorder shadow-xs">
+              <span class="block text-sm font-extrabold text-palette-espresso dark:text-palette-darkText">E</span>
+              <span class="block text-[10px] font-mono text-palette-sienna dark:text-palette-salmon">III</span>
+            </button>
+            <button type="button" onclick="showToast('F(IV) se omite en la escala híbrida de C mayor.')" class="rounded-xl py-3 px-1 bg-palette-blush/50 dark:bg-palette-bark/60 border-2 border-dashed border-palette-terracotta/60 opacity-60">
+              <span class="block text-sm font-extrabold line-through text-palette-terracotta">F</span>
+              <span class="block text-[10px] font-mono text-palette-terracotta">✕ IV</span>
+            </button>
+            <button type="button" onclick="playSingleNote('G4', this)" class="piano-key rounded-xl py-3 px-1 bg-palette-sienna text-white border-2 border-palette-salmon shadow-md">
+              <span class="block text-sm font-extrabold">G</span>
+              <span class="block text-[10px] font-mono text-palette-pastel">V ★</span>
+            </button>
+            <button type="button" onclick="playSingleNote('A4', this)" class="piano-key rounded-xl py-3 px-1 bg-white dark:bg-palette-barkCard border-2 border-palette-pastel dark:border-palette-barkBorder shadow-xs">
+              <span class="block text-sm font-extrabold text-palette-espresso dark:text-palette-darkText">A</span>
+              <span class="block text-[10px] font-mono text-palette-sienna dark:text-palette-salmon">VI</span>
+            </button>
+            <button type="button" onclick="playSingleNote('B4', this)" class="piano-key rounded-xl py-3 px-1 bg-palette-sienna text-white border-2 border-palette-salmon shadow-md">
+              <span class="block text-sm font-extrabold">B</span>
+              <span class="block text-[10px] font-mono text-palette-pastel">VII ★</span>
+            </button>
+          </div>
+          <p class="mt-2.5 text-[11px] text-palette-espresso/80 dark:text-palette-darkTextMuted flex flex-wrap gap-3">
+            <span><strong class="text-palette-sienna dark:text-palette-salmon">★ Resaltadas:</strong> Tríada objetivo de G(V)</span>
+            <span><strong class="text-palette-terracotta">✕ Tachada:</strong> Cuarto grado omitido</span>
+          </p>
+        </div>
+
+        <!-- Puntos detallados (100% del contenido adjunto) -->
+        <div class="mt-5 space-y-4 text-sm sm:text-[15px] leading-relaxed text-palette-espresso dark:text-palette-darkTextMuted">
+          <div class="p-4 rounded-2xl bg-palette-cream dark:bg-palette-bark/70 border border-palette-pastel/80 dark:border-palette-barkBorder">
+            <h3 class="font-bold text-palette-espresso dark:text-palette-darkText mb-1.5">• La estructura de 6 notas</h3>
+            <p>
+              En la tonalidad de <code class="chord-pill text-palette-sienna dark:text-palette-pastel">C</code> mayor, se toca toda la escala pero <strong class="text-palette-terracotta dark:text-palette-salmon">se omite <code class="chord-pill">F(IV)</code></strong>. Las 6 notas disponibles son:
+            </p>
+            <div class="mt-2.5 flex flex-wrap gap-1.5">
+              <span class="chord-pill px-2.5 py-1 rounded-lg bg-palette-pastel/70 dark:bg-palette-barkCard text-palette-espresso dark:text-palette-pastel border border-palette-salmon/40">C(I)</span>
+              <span class="chord-pill px-2.5 py-1 rounded-lg bg-palette-sienna text-white">D(II)</span>
+              <span class="chord-pill px-2.5 py-1 rounded-lg bg-palette-pastel/70 dark:bg-palette-barkCard text-palette-espresso dark:text-palette-pastel border border-palette-salmon/40">E(III)</span>
+              <span class="chord-pill px-2.5 py-1 rounded-lg bg-palette-sienna text-white">G(V)</span>
+              <span class="chord-pill px-2.5 py-1 rounded-lg bg-palette-pastel/70 dark:bg-palette-barkCard text-palette-espresso dark:text-palette-pastel border border-palette-salmon/40">A(VI)</span>
+              <span class="chord-pill px-2.5 py-1 rounded-lg bg-palette-sienna text-white">B(VII)</span>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-palette-cream dark:bg-palette-bark/70 border border-palette-pastel/80 dark:border-palette-barkBorder">
+            <h3 class="font-bold text-palette-espresso dark:text-palette-darkText mb-1.5">• Por qué suena "híbrida"</h3>
+            <p>
+              Genera un sonido muy diatónico (todo dentro de la misma tonalidad) porque <strong class="text-palette-espresso dark:text-white">no es una escala mayor completa</strong> (le falta el <code class="chord-pill">IV</code> grado), pero <strong class="text-palette-espresso dark:text-white">tampoco es una escala pentatónica</strong> (tiene una nota más, la séptima mayor <code class="chord-pill text-palette-sienna dark:text-palette-salmon">B(VII)</code>).
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-palette-cream dark:bg-palette-bark/70 border border-palette-pastel/80 dark:border-palette-barkBorder">
+            <h3 class="font-bold text-palette-espresso dark:text-palette-darkText mb-1.5">• Notas objetivo (puntos de partida y llegada)</h3>
+            <p>
+              No se toca desde <code class="chord-pill">C(I)</code> como una escala común, sino que se parte y se termina en las <strong class="text-palette-espresso dark:text-white">notas de la tríada del quinto grado (<code class="chord-pill">V</code>)</strong>. En <code class="chord-pill">C</code> mayor, el quinto grado es <strong class="text-palette-terracotta dark:text-palette-salmon"><code class="chord-pill">G(V)</code></strong>, cuya tríada es <strong class="text-palette-espresso dark:text-palette-pastel"><code class="chord-pill">G(V) - B(VII) - D(II)</code></strong>.
+            </p>
+            <div class="mt-2.5 pl-3 border-l-2 border-palette-terracotta text-xs sm:text-sm">
+              El ejercicio base consiste en subir o bajar (una o dos octavas) desde cualquiera de esas notas objetivo (<code class="chord-pill">G(V)</code>, <code class="chord-pill">B(VII)</code> o <code class="chord-pill">D(II)</code>), saltándose siempre <code class="chord-pill">F(IV)</code> y aterrizando en una nota de la tríada de <code class="chord-pill">G(V)</code>.
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-palette-cream dark:bg-palette-bark/70 border border-palette-pastel/80 dark:border-palette-barkBorder">
+            <h3 class="font-bold text-palette-espresso dark:text-palette-darkText mb-1.5">• Acompañamiento sugerido</h3>
+            <p>
+              Para estudiarla sobre <code class="chord-pill text-palette-sienna dark:text-palette-salmon">Cmaj7</code> (<code class="chord-pill">C(I)</code>), se puede tocar en la mano izquierda el bajo en <code class="chord-pill">C(I)</code> con la tríada de <code class="chord-pill">G(V)</code> en segunda inversión (<strong class="text-palette-espresso dark:text-palette-pastel"><code class="chord-pill">D(II) - G(V) - B(VII)</code></strong>), reemplazando la tercera <code class="chord-pill">E(III)</code> por la segunda <code class="chord-pill">D(II)</code> (o agregando <code class="chord-pill">E(III)</code> para un efecto de <em>cluster</em>).
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-footer-nav" data-prev="inicio" data-next="tonalidades-mayores"></div>
+    </section>
+
+    <!-- ======================================================================
+         PESTAÑA 3: TONALIDADES MAYORES (Sección 2 íntegra)
+         ====================================================================== -->
+    <section id="panel-tonalidades-mayores" class="tab-panel hidden space-y-5">
+      <div class="rounded-3xl p-5 sm:p-6 bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder shadow-sm">
+        <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-palette-pastel/60 dark:bg-palette-bark text-palette-sienna dark:text-palette-salmon mb-2">
+          Transporte y Práctica Diaria
+        </span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-palette-espresso dark:text-palette-darkText">
+          2. Ejemplos en otras tonalidades mayores
+        </h2>
+        <p class="mt-2 text-sm sm:text-[15px] text-palette-espresso/85 dark:text-palette-darkTextMuted">
+          El primer ejercicio recomendado es transportar exactamente esta lógica a todos los tonos:
+        </p>
+
+        <div class="mt-5 space-y-4">
+          <!-- F Mayor -->
+          <article class="rounded-2xl p-4 sm:p-5 bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="text-base sm:text-lg font-extrabold text-palette-espresso dark:text-palette-darkText">
+                En <code class="chord-pill text-palette-terracotta">F</code> mayor (<code class="chord-pill">F(I)</code>)
+              </h3>
+              <button type="button" onclick="playHybridDemo('F')" class="px-3 py-1.5 rounded-xl bg-palette-sienna hover:bg-palette-espresso text-white text-xs font-bold transition-colors">
+                ▶ Escuchar F Mayor
+              </button>
+            </div>
+            <ul class="space-y-2 text-sm text-palette-espresso dark:text-palette-darkTextMuted">
+              <li><strong class="text-palette-terracotta dark:text-palette-salmon">Nota que se evita:</strong> <code class="chord-pill font-bold">Bb(IV)</code>.</li>
+              <li><strong class="text-palette-espresso dark:text-white">Notas disponibles:</strong> <code class="chord-pill">F(I), G(II), A(III), C(V), D(VI), E(VII)</code>.</li>
+              <li><strong class="text-palette-espresso dark:text-white">Tríada objetivo (<code class="chord-pill">V</code> grado):</strong> <code class="chord-pill text-palette-sienna dark:text-palette-pastel font-bold">C(V)</code> (<code class="chord-pill">C(V) - E(VII) - G(II)</code>).</li>
+            </ul>
+          </article>
+
+          <!-- Bb Mayor -->
+          <article class="rounded-2xl p-4 sm:p-5 bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="text-base sm:text-lg font-extrabold text-palette-espresso dark:text-palette-darkText">
+                En <code class="chord-pill text-palette-terracotta">Bb</code> mayor (<code class="chord-pill">Bb(I)</code>)
+              </h3>
+              <button type="button" onclick="playHybridDemo('Bb')" class="px-3 py-1.5 rounded-xl bg-palette-sienna hover:bg-palette-espresso text-white text-xs font-bold transition-colors">
+                ▶ Escuchar Bb Mayor
+              </button>
+            </div>
+            <ul class="space-y-2 text-sm text-palette-espresso dark:text-palette-darkTextMuted">
+              <li><strong class="text-palette-terracotta dark:text-palette-salmon">Nota que se evita:</strong> <code class="chord-pill font-bold">Eb(IV)</code>.</li>
+              <li><strong class="text-palette-espresso dark:text-white">Notas disponibles:</strong> <code class="chord-pill">Bb(I), C(II), D(III), F(V), G(VI), A(VII)</code>.</li>
+              <li><strong class="text-palette-espresso dark:text-white">Tríada objetivo (<code class="chord-pill">V</code> grado):</strong> <code class="chord-pill text-palette-sienna dark:text-palette-pastel font-bold">F(V)</code> (<code class="chord-pill">F(V) - A(VII) - C(II)</code>).</li>
+            </ul>
+          </article>
+
+          <!-- E Mayor -->
+          <article class="rounded-2xl p-4 sm:p-5 bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="text-base sm:text-lg font-extrabold text-palette-espresso dark:text-palette-darkText">
+                En <code class="chord-pill text-palette-terracotta">E</code> mayor (<code class="chord-pill">Emaj7</code>)
+              </h3>
+              <button type="button" onclick="playHybridDemo('E')" class="px-3 py-1.5 rounded-xl bg-palette-sienna hover:bg-palette-espresso text-white text-xs font-bold transition-colors">
+                ▶ Escuchar E Mayor
+              </button>
+            </div>
+            <p class="text-sm text-palette-espresso dark:text-palette-darkTextMuted leading-relaxed">
+              Se aplica el mismo principio pensando en la tríada de su quinto grado (<code class="chord-pill text-palette-sienna dark:text-palette-pastel font-bold">B(V)</code>) y evitando <code class="chord-pill text-palette-terracotta dark:text-palette-salmon font-bold">A(IV)</code>.
+            </p>
+          </article>
+        </div>
+      </div>
+
+      <div class="tab-footer-nav" data-prev="concepto-do" data-next="menores-y-sus4"></div>
+    </section>
+
+    <!-- ======================================================================
+         PESTAÑA 4: MENORES Y SUS4 (Sección 3 íntegra: A y B)
+         ====================================================================== -->
+    <section id="panel-menores-y-sus4" class="tab-panel hidden space-y-5">
+      <div class="rounded-3xl p-5 sm:p-6 bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder shadow-sm">
+        <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-palette-pastel/60 dark:bg-palette-bark text-palette-sienna dark:text-palette-salmon mb-2">
+          Reciclaje Armónico Inteligente
+        </span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-palette-espresso dark:text-palette-darkText">
+          3. Aplicaciones en otros tipos de acordes
+        </h2>
+        <p class="mt-2 text-sm sm:text-[15px] text-palette-espresso/85 dark:text-palette-darkTextMuted leading-relaxed">
+          Una vez dominada en acordes mayores (<code class="chord-pill">maj7</code> / <code class="chord-pill">maj9</code>), la misma digitación de 6 notas se puede reciclar sobre <strong class="text-palette-espresso dark:text-white">acordes menores</strong> y <strong class="text-palette-espresso dark:text-white">acordes dominantes <code class="chord-pill">sus4</code></strong>:
+        </p>
+
+        <!-- Subsección A: Menores -->
+        <div class="mt-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-palette-pastel dark:border-palette-barkBorder">
+            <h3 class="text-base sm:text-lg font-extrabold text-palette-sienna dark:text-palette-salmon">
+              A. Sobre acordes menores (<code class="chord-pill">m9</code>, <code class="chord-pill">m11</code>) — Pensando en su relativo mayor
+            </h3>
+            <button type="button" onclick="playChordContext('Am11')" class="px-3 py-1.5 rounded-xl bg-palette-sienna hover:bg-palette-espresso text-white text-xs font-bold transition-colors">
+              ▶ Oír sobre Am11
+            </button>
+          </div>
+          <p class="mt-3 text-sm text-palette-espresso dark:text-palette-darkTextMuted">
+            Se utiliza la escala híbrida del <strong class="text-palette-espresso dark:text-white">relativo mayor</strong> (el <code class="chord-pill">bIII</code> grado del acorde menor):
+          </p>
+
+          <div class="mt-3 space-y-3">
+            <!-- Am9 / Am11 -->
+            <div class="p-4 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder text-sm space-y-2">
+              <p class="font-bold text-palette-espresso dark:text-palette-pastel">
+                • Sobre <code class="chord-pill">Am9</code> / <code class="chord-pill">Am11</code> (<code class="chord-pill">A(I)</code> menor):
+              </p>
+              <ul class="space-y-1.5 pl-4 list-disc text-palette-espresso dark:text-palette-darkTextMuted">
+                <li>Se toca exactamente lo mismo que en <strong class="text-palette-espresso dark:text-white"><code class="chord-pill">C</code> mayor</strong> (evitando <code class="chord-pill">F</code>, que en <code class="chord-pill">A</code> menor sería el <code class="chord-pill">VI</code> grado menor / <code class="chord-pill">bVI</code>).</li>
+                <li>Visto desde <code class="chord-pill">A</code> menor, la tríada objetivo pasa a ser la del <strong class="text-palette-espresso dark:text-white">séptimo grado (<code class="chord-pill">G(VII)</code>)</strong>: <strong class="text-palette-sienna dark:text-palette-pastel"><code class="chord-pill">G(VII) - B(II) - D(IV)</code></strong>.</li>
+                <li>
+                  <strong class="text-palette-terracotta dark:text-palette-salmon">Ventaja sonora:</strong> Al evitar <code class="chord-pill">F</code> (sexta menor del modo eólico) y no tocar <code class="chord-pill">F#</code> (sexta mayor del modo dórico), permite tocar muchas notas del modo <strong class="text-palette-espresso dark:text-white">sin delatar si estás en eólico o dórico</strong>.
+                </li>
+              </ul>
+            </div>
+
+            <!-- Cm -->
+            <div class="p-4 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder text-sm">
+              <p class="font-bold text-palette-espresso dark:text-palette-pastel mb-1">
+                • Sobre <code class="chord-pill">Cm</code> (<code class="chord-pill">C(I)</code> menor):
+              </p>
+              <p class="text-palette-espresso dark:text-palette-darkTextMuted">
+                Se utiliza todo lo estudiado para su relativo mayor, <strong class="text-palette-espresso dark:text-white"><code class="chord-pill">Eb</code> mayor</strong> (evitando <code class="chord-pill">Ab</code>).
+              </p>
+            </div>
+
+            <!-- Fm9 / Fm11 -->
+            <div class="p-4 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder text-sm">
+              <p class="font-bold text-palette-espresso dark:text-palette-pastel mb-1">
+                • Sobre <code class="chord-pill">Fm9</code> / <code class="chord-pill">Fm11</code> (<code class="chord-pill">F(I)</code> menor):
+              </p>
+              <p class="text-palette-espresso dark:text-palette-darkTextMuted">
+                <code class="chord-pill">Fm</code> es el sexto grado (<code class="chord-pill">VI</code>) de <strong class="text-palette-espresso dark:text-white"><code class="chord-pill">Ab</code> mayor</strong>, por lo que se usa la escala de <code class="chord-pill">Ab</code> mayor sin su cuarta (<code class="chord-pill">Db</code>), partiendo desde la tríada de <strong class="text-palette-sienna dark:text-palette-pastel"><code class="chord-pill">Eb</code></strong> (<code class="chord-pill">Eb(VII)</code> en <code class="chord-pill">Fm</code>).
+              </p>
+            </div>
+
+            <!-- Dm -->
+            <div class="p-4 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder text-sm">
+              <p class="font-bold text-palette-espresso dark:text-palette-pastel mb-1">
+                • Sobre <code class="chord-pill">Dm</code> (<code class="chord-pill">D(I)</code> menor):
+              </p>
+              <p class="text-palette-espresso dark:text-palette-darkTextMuted">
+                Se piensa en su relativo mayor, <strong class="text-palette-espresso dark:text-white"><code class="chord-pill">Fmaj7</code></strong> (evitando <code class="chord-pill">Bb</code> y usando la tríada de <code class="chord-pill">C</code>).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subsección B: Dominantes 13sus4 -->
+        <div class="mt-7">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-palette-pastel dark:border-palette-barkBorder">
+            <h3 class="text-base sm:text-lg font-extrabold text-palette-sienna dark:text-palette-salmon">
+              B. Sobre acordes dominantes <code class="chord-pill">13sus4</code> — Pensando un tono abajo (<code class="chord-pill">bVII</code>)
+            </h3>
+            <button type="button" onclick="playChordContext('D13sus4')" class="px-3 py-1.5 rounded-xl bg-palette-terracotta hover:bg-palette-sienna text-white text-xs font-bold transition-colors">
+              ▶ Oír sobre D13sus4
+            </button>
+          </div>
+
+          <div class="mt-3 space-y-3 text-sm">
+            <!-- D13sus4 -->
+            <div class="p-4 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder space-y-2">
+              <p class="font-bold text-palette-espresso dark:text-palette-pastel">
+                • Sobre <code class="chord-pill">D13sus4</code> (<code class="chord-pill">D(I)</code> como <code class="chord-pill">V</code> de <code class="chord-pill">G</code>):
+              </p>
+              <ul class="space-y-1.5 pl-4 list-disc text-palette-espresso dark:text-palette-darkTextMuted">
+                <li>Se usa exactamente el mismo material de <strong class="text-palette-espresso dark:text-white"><code class="chord-pill">C</code> mayor</strong> (<code class="chord-pill">C</code> es el <code class="chord-pill">bVII</code> grado de <code class="chord-pill">D</code>) con el bajo en <code class="chord-pill">D(I)</code>.</li>
+                <li>Suena muy <code class="chord-pill">sus4</code> porque se evita tanto <code class="chord-pill">F#(III)</code> (que definiría el acorde mayor) como <code class="chord-pill">F(bIII)</code> (que lo haría sonar menor).</li>
+              </ul>
+            </div>
+
+            <!-- A13sus4 -->
+            <div class="p-4 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+              <p class="font-bold text-palette-espresso dark:text-palette-pastel mb-1">
+                • Sobre <code class="chord-pill">A13sus4</code> (<code class="chord-pill">A(I)</code>):
+              </p>
+              <p class="text-palette-espresso dark:text-palette-darkTextMuted">
+                Se piensa en todo el material correspondiente a <strong class="text-palette-espresso dark:text-white"><code class="chord-pill">G</code> mayor</strong> (sin <code class="chord-pill">C</code>, partiendo de la tríada de <code class="chord-pill">D</code>).
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-footer-nav" data-prev="tonalidades-mayores" data-next="progresiones-y-frases"></div>
+    </section>
+
+    <!-- ======================================================================
+         PESTAÑA 5: PROGRESIONES Y FRASES (Sección 4 íntegra + Enlaces con botón)
+         ====================================================================== -->
+    <section id="panel-progresiones-y-frases" class="tab-panel hidden space-y-5">
+      <div class="rounded-3xl p-5 sm:p-6 bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder shadow-sm">
+        <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-palette-pastel/60 dark:bg-palette-bark text-palette-sienna dark:text-palette-salmon mb-2">
+          Lenguaje Real en Escenario
+        </span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-palette-espresso dark:text-palette-darkText">
+          4. Ejemplos en progresiones y frases reales
+        </h2>
+
+        <div class="mt-4 space-y-4 text-sm sm:text-[15px] text-palette-espresso dark:text-palette-darkTextMuted">
+          <!-- Progresión Am -> Fm -->
+          <div class="p-4 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h3 class="font-extrabold text-palette-espresso dark:text-palette-pastel">
+                • Progresión <code class="chord-pill text-palette-terracotta">Am → Fm</code>
+              </h3>
+              <button type="button" onclick="playProgression('AmFm')" class="px-3 py-1.5 rounded-xl bg-palette-sienna hover:bg-palette-espresso text-white text-xs font-bold transition-colors">
+                ▶ Oír Am → Fm
+              </button>
+            </div>
+            <p class="leading-relaxed">
+              Sobre <code class="chord-pill">Am9</code>/<code class="chord-pill">Am11</code> se piensa en <code class="chord-pill">C</code> mayor (tríada objetivo de <code class="chord-pill">G</code>), y al cambiar a <code class="chord-pill">Fm9</code>/<code class="chord-pill">Fm11</code> se cambia al pensamiento de <code class="chord-pill">Ab</code> mayor (tríada objetivo de <code class="chord-pill">Eb</code>).
+            </p>
+          </div>
+
+          <!-- Progresión Dm -> Dbmaj7 -->
+          <div class="p-4 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h3 class="font-extrabold text-palette-espresso dark:text-palette-pastel">
+                • Progresión <code class="chord-pill text-palette-terracotta">Dm → Dbmaj7</code>
+              </h3>
+              <button type="button" onclick="playProgression('DmDbmaj7')" class="px-3 py-1.5 rounded-xl bg-palette-sienna hover:bg-palette-espresso text-white text-xs font-bold transition-colors">
+                ▶ Oír Dm → Dbmaj7
+              </button>
+            </div>
+            <p class="leading-relaxed">
+              Sobre <code class="chord-pill">Dm</code> se usa el recurso desde <code class="chord-pill">Fmaj7</code>, y para resolver en el acorde <code class="chord-pill">maj7</code> se utiliza la tríada objetivo correspondiente (por ejemplo, la tríada de <code class="chord-pill">Ab</code> para <code class="chord-pill">Dbmaj7</code> o <code class="chord-pill">Ebmaj7</code>).
+            </p>
+          </div>
+
+          <!-- Frases de otros músicos -->
+          <div class="p-4 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder space-y-3">
+            <h3 class="font-extrabold text-palette-espresso dark:text-palette-pastel">
+              • Frases de otros músicos
+            </h3>
+            <div class="pl-3 border-l-2 border-palette-terracotta space-y-2.5">
+              <p>
+                <strong class="text-palette-espresso dark:text-white">Jason Polak (Jay3PO):</strong> En <code class="chord-pill">C</code> mayor, parte desde <code class="chord-pill">B(VII)</code> añadiendo notas cromáticas de paso hacia <code class="chord-pill">D(II)</code> y luego desciende por esta escala de 6 notas.
+              </p>
+              <p>
+                <strong class="text-palette-espresso dark:text-white">Anatole Muster:</strong> En un solo sobre <code class="chord-pill">Am</code>, realiza combinaciones rápidas dentro de las notas de <code class="chord-pill">C</code> mayor esquivando en todo momento <code class="chord-pill">F</code>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recursos de Estudio Externos (Todos los URLs con botón "Abrir en otra Ventana") -->
+      <div class="rounded-3xl p-5 sm:p-6 bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder shadow-sm">
+        <h3 class="text-base font-extrabold text-palette-espresso dark:text-palette-darkText mb-1">
+          🎧 Artistas y Referencias para Escuchar
+        </h3>
+        <p class="text-xs text-palette-espresso/75 dark:text-palette-darkTextMuted mb-4">
+          Explora a los músicos citados en este tutorial. Cada enlace se abre de forma segura en una ventana nueva.
+        </p>
+
+        <div class="space-y-2.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 rounded-2xl bg-palette-blush/60 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+            <div>
+              <p class="text-sm font-bold text-palette-espresso dark:text-palette-darkText">Russell Ferrante & Yellowjackets</p>
+              <p class="text-xs text-palette-espresso/75 dark:text-palette-darkTextMuted">Búsqueda de clases y solos de piano en YouTube</p>
+            </div>
+            <button type="button" onclick="openExternalWindow('https://www.youtube.com/results?search_query=Russell+Ferrante+Yellowjackets+piano+lesson')"
+                    class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-palette-sienna hover:bg-palette-espresso text-white text-xs font-bold shrink-0 transition-colors">
+              <span>Abrir en otra Ventana</span>
+              <span>↗</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 rounded-2xl bg-palette-blush/60 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+            <div>
+              <p class="text-sm font-bold text-palette-espresso dark:text-palette-darkText">Manu Contrera</p>
+              <p class="text-xs text-palette-espresso/75 dark:text-palette-darkTextMuted">Tutoriales y análisis de armonía moderna en YouTube</p>
+            </div>
+            <button type="button" onclick="openExternalWindow('https://www.youtube.com/results?search_query=Manu+Contrera+Russell+Ferrante+escala')"
+                    class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-palette-sienna hover:bg-palette-espresso text-white text-xs font-bold shrink-0 transition-colors">
+              <span>Abrir en otra Ventana</span>
+              <span>↗</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 rounded-2xl bg-palette-blush/60 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+            <div>
+              <p class="text-sm font-bold text-palette-espresso dark:text-palette-darkText">Jason Polak (Jay3PO) & Anatole Muster</p>
+              <p class="text-xs text-palette-espresso/75 dark:text-palette-darkTextMuted">Fraseo moderno e improvisación con escalas híbridas</p>
+            </div>
+            <button type="button" onclick="openExternalWindow('https://www.youtube.com/results?search_query=Jay3PO+Anatole+Muster+solo')"
+                    class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-palette-sienna hover:bg-palette-espresso text-white text-xs font-bold shrink-0 transition-colors">
+              <span>Abrir en otra Ventana</span>
+              <span>↗</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-footer-nav" data-prev="menores-y-sus4" data-next="preguntas-y-tabla"></div>
+    </section>
+
+    <!-- ======================================================================
+         PESTAÑA 6: PREGUNTAS Y TABLA 12 TONOS
+         Incluye el cierre textual del archivo + Tabla 12 tonos + Q&A con botones
+         ====================================================================== -->
+    <section id="panel-preguntas-y-tabla" class="tab-panel hidden space-y-5">
+      <!-- Cierre textual íntegro del archivo + Tabla de 12 tonalidades lista para practicar -->
+      <div class="rounded-3xl p-5 sm:p-6 bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder shadow-sm">
+        <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-palette-pastel/60 dark:bg-palette-bark text-palette-sienna dark:text-palette-salmon mb-2">
+          Referencia Rápida de Estudio
+        </span>
+        <p class="text-sm sm:text-[15px] font-semibold text-palette-espresso dark:text-palette-darkTextAlert bg-palette-blush/80 dark:bg-palette-bark p-4 rounded-2xl border border-palette-pastel dark:border-palette-barkBorder">
+          🎹 ¿Quieres que armemos una tabla de referencia rápida con las 12 tonalidades (nota a evitar, tríada objetivo y sus equivalencias en menor y <code class="chord-pill">13sus4</code>) para que la tengas a mano al practicar?
+        </p>
+
+        <h2 class="mt-4 text-lg font-extrabold text-palette-espresso dark:text-palette-darkText">
+          Tabla Completa de las 12 Tonalidades
+        </h2>
+        <p class="text-xs text-palette-espresso/75 dark:text-palette-darkTextMuted mb-3">
+          Desliza la tabla lateralmente en tu móvil si necesitas ver todas las columnas.
+        </p>
+
+        <div class="overflow-x-auto rounded-2xl border border-palette-pastel dark:border-palette-barkBorder">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-palette-sienna text-white">
+                <th class="py-2.5 px-3 font-bold">Mayor</th>
+                <th class="py-2.5 px-3 font-bold">Evitar (IV)</th>
+                <th class="py-2.5 px-3 font-bold">Tríada Obj. (V)</th>
+                <th class="py-2.5 px-3 font-bold">Menor (m9/m11)</th>
+                <th class="py-2.5 px-3 font-bold">Dom. 13sus4</th>
+              </tr>
+            </thead>
+            <tbody id="twelveKeysTableBody" class="divide-y divide-palette-pastel/70 dark:divide-palette-barkBorder bg-palette-cream dark:bg-palette-bark text-palette-espresso dark:text-palette-darkTextMuted font-mono">
+              <!-- Renderizado por JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sección de Preguntas y Respuestas (con los 2 botones exactos requeridos; default plegado) -->
+      <div class="rounded-3xl p-5 sm:p-6 bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder shadow-sm">
+        <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-palette-pastel/60 dark:bg-palette-bark text-palette-sienna dark:text-palette-salmon mb-2">
+          Autoevaluación Rápida
+        </span>
+        <h2 class="text-xl font-extrabold text-palette-espresso dark:text-palette-darkText">
+          Preguntas y Respuestas Clave
+        </h2>
+
+        <!-- Botones obligatorios: default "- Plegar todas las respuestas" -->
+        <div class="mt-3 flex flex-wrap gap-2">
+          <button id="btnExpandAllQa" type="button" onclick="toggleAllQa(true)"
+                  class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-palette-blush dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder text-palette-espresso dark:text-palette-pastel hover:bg-palette-pastel dark:hover:bg-palette-espresso text-xs font-bold transition-colors">
+            + Desplegar todas las respuestas
+          </button>
+          <button id="btnCollapseAllQa" type="button" onclick="toggleAllQa(false)"
+                  class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-palette-sienna text-white border border-palette-sienna text-xs font-bold transition-colors">
+            - Plegar todas las respuestas
+          </button>
+        </div>
+
+        <!-- Lista de Preguntas y Respuestas (todas plegadas por defecto) -->
+        <div id="qaList" class="mt-4 space-y-2.5">
+          <!-- Generado por JS -->
+        </div>
+      </div>
+
+      <div class="tab-footer-nav" data-prev="progresiones-y-frases" data-next="creditos"></div>
+    </section>
+
+    <!-- ======================================================================
+         PESTAÑA 7 (ÚLTIMA): CRÉDITOS (Datos exactos requeridos)
+         ====================================================================== -->
+    <section id="panel-creditos" class="tab-panel hidden space-y-5">
+      <div class="hero-gradient rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-palette-salmon/25 relative overflow-hidden">
+        <div class="pointer-events-none absolute -top-10 -right-10 w-40 h-40 rounded-full bg-palette-salmon/20 blur-2xl"></div>
+
+        <div class="relative z-10 flex flex-col items-center text-center">
+          <svg class="w-16 h-16 rounded-2xl shadow-lg ring-2 ring-palette-pastel/40 mb-4" aria-label="Logo Tutoriales IA">
+            <use href="#logo-tutoriales-ia"></use>
+          </svg>
+
+          <span class="px-3 py-1 rounded-full bg-white/15 text-palette-pastel text-[11px] font-bold uppercase tracking-widest mb-2">
+            CRÉDITOS
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            Rubén Sbarsky
+          </h2>
+
+          <div class="mt-5 w-full max-w-sm grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-2xl bg-black/25 border border-white/15 p-3.5">
+              <p class="text-[11px] uppercase tracking-wider text-palette-pastel font-semibold">Fecha 📆</p>
+              <p class="text-base font-extrabold font-mono mt-0.5">15/12/2026</p>
+            </div>
+            <div class="rounded-2xl bg-black/25 border border-white/15 p-3.5">
+              <p class="text-[11px] uppercase tracking-wider text-palette-pastel font-semibold">Hora 🕰</p>
+              <p class="text-base font-extrabold font-mono mt-0.5">17:58:21</p>
+            </div>
+          </div>
+
+          <p class="mt-5 text-xs sm:text-sm text-palette-darkTextAlert/90 max-w-md leading-relaxed">
+            Basado en la presentación de <strong>Manu Contrera</strong> sobre el concepto de la escala híbrida de 6 notas del pianista <strong>Russell Ferrante</strong> (Yellowjackets). Diseñado con la paleta oficial <em>Terracota y Expreso</em> y optimizado para experiencia móvil táctil.
+          </p>
+        </div>
+      </div>
+
+      <div class="tab-footer-nav" data-prev="preguntas-y-tabla" data-next=""></div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       BOTONES FLOTANTES ARRASTRABLES (MOVIBLES EN MÓVIL Y ESCRITORIO)
+       1. INICIO: lleva desde cualquier pestaña a INICIO
+       2. ARRIBA: lleva al comienzo de la pestaña actual
+       ======================================================================== -->
+  <button id="fabInicio" type="button" aria-label="Ir a Inicio (botón movible)"
+          style="right: 14px; bottom: 82px;"
+          class="draggable-fab fixed z-30 flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-palette-sienna hover:bg-palette-espresso text-white border border-palette-pastel/40 shadow-lg text-xs font-extrabold">
+    <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+    </svg>
+    <span>INICIO</span>
+  </button>
+
+  <button id="fabArriba" type="button" aria-label="Ir arriba de la pestaña actual (botón movible)"
+          style="right: 14px; bottom: 26px;"
+          class="draggable-fab fixed z-30 flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-palette-terracotta hover:bg-palette-sienna text-white border border-palette-pastel/40 shadow-lg text-xs font-extrabold">
+    <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+    </svg>
+    <span>ARRIBA</span>
+  </button>
+
+  <!-- Toast sutil para notificaciones sin usar alert() -->
+  <div id="toastNotification" role="status" aria-live="polite"
+       class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-palette-espresso dark:bg-palette-pastel text-white dark:text-palette-espresso text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 max-w-[90vw] text-center">
+  </div>
+
+  <!-- ========================================================================
+       LÓGICA JAVASCRIPT COMPLETA
+       ======================================================================== -->
+  <script>
+    /* ------------------------------------------------------------------------
+       1. DEFINICIÓN DE PESTAÑAS (Nombres descriptivos ligados al contenido)
+       ------------------------------------------------------------------------ */
+    const TABS = [
+      { id: 'inicio', label: 'INICIO', subtitle: 'Portada, concepto central y audio', icon: '🏠' },
+      { id: 'concepto-do', label: 'Concepto en Do Mayor', subtitle: '6 notas, tríada V y voicing Cmaj7', icon: '🎹' },
+      { id: 'tonalidades-mayores', label: 'Tonalidades Mayores', subtitle: 'Transporte a F, Bb y E mayor', icon: '🎼' },
+      { id: 'menores-y-sus4', label: 'Menores y Sus4', subtitle: 'Acordes m9/m11 y dominantes 13sus4', icon: '🎷' },
+      { id: 'progresiones-y-frases', label: 'Progresiones y Frases', subtitle: 'Am→Fm, Dm→Dbmaj7, Jay3PO y Anatole', icon: '🔥' },
+      { id: 'preguntas-y-tabla', label: 'Preguntas y Tabla 12 Tonos', subtitle: 'Tabla de 12 tonalidades y Q&A', icon: '📋' },
+      { id: 'creditos', label: 'CRÉDITOS', subtitle: 'Rubén Sbarsky · 15/12/2026', icon: '✨' }
+    ];
+
+    let activeTabId = 'inicio';
+
+    /* ------------------------------------------------------------------------
+       2. DATOS DE LA TABLA DE 12 TONALIDADES Y PREGUNTAS/RESPUESTAS (Q&A)
+       ------------------------------------------------------------------------ */
+    const TWELVE_KEYS = [
+      { maj: 'C', avoid: 'F', triad: 'G (G-B-D)', min: 'Am9 / Am11', sus: 'D13sus4' },
+      { maj: 'F', avoid: 'Bb', triad: 'C (C-E-G)', min: 'Dm9 / Dm11', sus: 'G13sus4' },
+      { maj: 'Bb', avoid: 'Eb', triad: 'F (F-A-C)', min: 'Gm9 / Gm11', sus: 'C13sus4' },
+      { maj: 'Eb', avoid: 'Ab', triad: 'Bb (Bb-D-F)', min: 'Cm9 / Cm11', sus: 'F13sus4' },
+      { maj: 'Ab', avoid: 'Db', triad: 'Eb (Eb-G-Bb)', min: 'Fm9 / Fm11', sus: 'Bb13sus4' },
+      { maj: 'Db', avoid: 'Gb', triad: 'Ab (Ab-C-Eb)', min: 'Bbm9 / Bbm11', sus: 'Eb13sus4' },
+      { maj: 'Gb / F#', avoid: 'Cb / B', triad: 'Db / C#', min: 'Ebm9 / D#m9', sus: 'Ab13sus4' },
+      { maj: 'B', avoid: 'E', triad: 'F# (F#-A#-C#)', min: 'G#m9 / G#m11', sus: 'C#13sus4' },
+      { maj: 'E', avoid: 'A', triad: 'B (B-D#-F#)', min: 'C#m9 / C#m11', sus: 'F#13sus4' },
+      { maj: 'A', avoid: 'D', triad: 'E (E-G#-B)', min: 'F#m9 / F#m11', sus: 'B13sus4' },
+      { maj: 'D', avoid: 'G', triad: 'A (A-C#-E)', min: 'Bm9 / Bm11', sus: 'E13sus4' },
+      { maj: 'G', avoid: 'C', triad: 'D (D-F#-A)', min: 'Em9 / Em11', sus: 'A13sus4' }
+    ];
+
+    const QA_ITEMS = [
+      {
+        q: '¿Cuál es exactamente la fórmula de la escala híbrida de 6 notas de Russell Ferrante?',
+        a: 'Se toma cualquier escala mayor y se elimina su cuarto grado (IV). En C mayor se omite F(IV) y quedan las 6 notas: C(I) - D(II) - E(III) - G(V) - A(VI) - B(VII).'
+      },
+      {
+        q: '¿Desde qué notas se debe empezar y terminar al practicarla?',
+        a: 'No se empieza desde la tónica C(I) como una escala común, sino desde las notas de la tríada del quinto grado (V). En C mayor, las notas objetivo son G(V), B(VII) y D(II).'
+      },
+      {
+        q: '¿Qué ventaja sonora ofrece sobre un acorde menor como Am9 o Am11?',
+        a: 'Al usar la escala híbrida de su relativo mayor (C mayor sin F), evitas tanto F (sexta menor del modo eólico) como F# (sexta mayor del modo dórico), logrando un fraseo abierto sin delatar si estás en eólico o dórico.'
+      },
+      {
+        q: '¿Cómo se aplica esta escala sobre un acorde dominante 13sus4?',
+        a: 'Pensando en la escala híbrida un tono abajo (grado bVII). Por ejemplo, sobre D13sus4 usas el material de C mayor (sin F): al evitar F#(III) y F(bIII), el acorde conserva intacto su carácter sus4.'
+      },
+      {
+        q: '¿Cómo se acompaña sobre Cmaj7 en la mano izquierda?',
+        a: 'Se toca el bajo en C(I) junto con la tríada de G(V) en segunda inversión (D - G - B), reemplazando la tercera E(III) por la segunda D(II), o añadiendo E(III) si buscas un efecto de cluster.'
+      }
+    ];
+
+    /* ------------------------------------------------------------------------
+       3. RENDERIZADO DE PESTAÑAS, ÍNDICE, FOOTER NAV, TABLA Y Q&A
+       ------------------------------------------------------------------------ */
+    function renderNavigationUI() {
+      const topBar = document.getElementById('topTabsContainer');
+      const drawerList = document.getElementById('drawerTabList');
+
+      topBar.innerHTML = '';
+      drawerList.innerHTML = '';
+
+      TABS.forEach((tab, index) => {
+        // Botón en barra superior horizontal
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `top-tab-${tab.id}`;
+        btn.onclick = () => goToTab(tab.id);
+        btn.className = 'shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap border';
+        btn.textContent = tab.label;
+        topBar.appendChild(btn);
+
+        // Elemento en menú sándwich vertical (ÍNDICE)
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.id = `drawer-tab-${tab.id}`;
+        item.onclick = () => {
+          goToTab(tab.id);
+          closeIndexDrawer();
+        };
+        item.className = 'w-full text-left p-3 rounded-2xl border flex items-center gap-3 transition-all';
+        item.innerHTML = `
+          <span class="w-9 h-9 rounded-xl flex items-center justify-center text-base shrink-0 bg-palette-blush dark:bg-palette-bark border border-palette-pastel/60 dark:border-palette-barkBorder">${tab.icon}</span>
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-bold truncate">${tab.label}</p>
+            <p class="text-[11px] opacity-75 truncate">${tab.subtitle}</p>
+          </div>
+          <span class="text-xs font-mono opacity-60">${index + 1}/${TABS.length}</span>
+        `;
+        drawerList.appendChild(item);
+      });
+    }
+
+    function renderFooterNavs() {
+      const containers = document.querySelectorAll('.tab-footer-nav');
+      containers.forEach((container) => {
+        const prevId = container.dataset.prev;
+        const nextId = container.dataset.next;
+        const prevTab = TABS.find((t) => t.id === prevId);
+        const nextTab = TABS.find((t) => t.id === nextId);
+
+        let html = '<div class="pt-4 mt-2 border-t border-palette-pastel dark:border-palette-barkBorder flex items-stretch justify-between gap-2.5">';
+
+        if (prevTab) {
+          html += `
+            <button type="button" onclick="goToTab('${prevTab.id}')"
+                    class="flex-1 text-left px-3.5 py-3 rounded-2xl bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder hover:border-palette-terracotta transition-all shadow-xs">
+              <span class="block text-[10px] uppercase tracking-wider font-bold text-palette-sienna dark:text-palette-salmon">← Anterior</span>
+              <span class="block text-xs sm:text-sm font-extrabold text-palette-espresso dark:text-palette-darkText truncate mt-0.5">${prevTab.label}</span>
+            </button>
+          `;
+        } else {
+          html += '<div class="flex-1"></div>';
+        }
+
+        if (nextTab) {
+          html += `
+            <button type="button" onclick="goToTab('${nextTab.id}')"
+                    class="flex-1 text-right px-3.5 py-3 rounded-2xl bg-palette-sienna hover:bg-palette-espresso text-white border border-palette-sienna transition-all shadow-md">
+              <span class="block text-[10px] uppercase tracking-wider font-bold text-palette-pastel">Siguiente →</span>
+              <span class="block text-xs sm:text-sm font-extrabold truncate mt-0.5">${nextTab.label}</span>
+            </button>
+          `;
+        } else {
+          html += '<div class="flex-1"></div>';
+        }
+
+        html += '</div>';
+        container.innerHTML = html;
+      });
+    }
+
+    function renderTwelveKeysTable() {
+      const tbody = document.getElementById('twelveKeysTableBody');
+      tbody.innerHTML = TWELVE_KEYS.map((row) => `
+        <tr class="hover:bg-palette-blush/60 dark:hover:bg-palette-barkCard/80 transition-colors">
+          <td class="py-2.5 px-3 font-bold text-palette-espresso dark:text-palette-pastel">${row.maj}</td>
+          <td class="py-2.5 px-3 font-bold text-palette-terracotta dark:text-palette-salmon">${row.avoid}</td>
+          <td class="py-2.5 px-3">${row.triad}</td>
+          <td class="py-2.5 px-3">${row.min}</td>
+          <td class="py-2.5 px-3">${row.sus}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderQaList() {
+      const qaList = document.getElementById('qaList');
+      qaList.innerHTML = QA_ITEMS.map((item, i) => `
+        <div class="qa-item rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder overflow-hidden">
+          <button type="button" onclick="toggleSingleQa(${i})" aria-expanded="false" id="qa-btn-${i}"
+                  class="w-full text-left px-4 py-3.5 flex items-center justify-between gap-3 font-bold text-sm text-palette-espresso dark:text-palette-darkText hover:bg-palette-blush/50 dark:hover:bg-palette-barkCard/60 transition-colors">
+            <span>${item.q}</span>
+            <span id="qa-icon-${i}" class="shrink-0 w-6 h-6 rounded-full bg-palette-pastel/70 dark:bg-palette-barkCard text-palette-sienna dark:text-palette-salmon flex items-center justify-center text-sm font-extrabold">+</span>
+          </button>
+          <div id="qa-ans-${i}" class="hidden px-4 pb-4 pt-1 text-sm leading-relaxed text-palette-espresso/85 dark:text-palette-darkTextMuted border-t border-palette-pastel/60 dark:border-palette-barkBorder/70">
+            ${item.a}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* ------------------------------------------------------------------------
+       4. NAVEGACIÓN ENTRE PESTAÑAS + AUTO-CENTRADO HORIZONTAL
+       ------------------------------------------------------------------------ */
+    function goToTab(tabId) {
+      if (!TABS.some((t) => t.id === tabId)) return;
+      activeTabId = tabId;
+
+      // Mostrar solo la pestaña activa
+      TABS.forEach((tab) => {
+        const panel = document.getElementById(`panel-${tab.id}`);
+        if (panel) {
+          panel.classList.toggle('hidden', tab.id !== tabId);
+        }
+
+        // Estilos de pestaña superior
+        const topBtn = document.getElementById(`top-tab-${tab.id}`);
+        if (topBtn) {
+          if (tab.id === tabId) {
+            topBtn.className = 'shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap bg-palette-sienna text-white border border-palette-sienna shadow-sm';
+            // Auto-centrado horizontal en la pestaña activa
+            topBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          } else {
+            topBtn.className = 'shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap bg-white dark:bg-palette-bark text-palette-espresso dark:text-palette-darkTextMuted border border-palette-pastel dark:border-palette-barkBorder hover:border-palette-terracotta';
+          }
+        }
+
+        // Estilos en menú ÍNDICE
+        const drawerBtn = document.getElementById(`drawer-tab-${tab.id}`);
+        if (drawerBtn) {
+          if (tab.id === tabId) {
+            drawerBtn.className = 'w-full text-left p-3 rounded-2xl border flex items-center gap-3 transition-all bg-palette-sienna text-white border-palette-sienna shadow-md';
+          } else {
+            drawerBtn.className = 'w-full text-left p-3 rounded-2xl border flex items-center gap-3 transition-all bg-palette-cream dark:bg-palette-bark/70 text-palette-espresso dark:text-palette-darkText border-palette-pastel dark:border-palette-barkBorder hover:border-palette-terracotta';
+          }
+        }
+      });
+
+      // Actualizar barra de progreso superior
+      const idx = TABS.findIndex((t) => t.id === tabId);
+      const pct = ((idx + 1) / TABS.length) * 100;
+      document.getElementById('tabProgressBar').style.width = `${pct}%`;
+
+      // Subir al inicio de la pestaña recién seleccionada
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ------------------------------------------------------------------------
+       5. MENÚ SÁNDWICH (ÍNDICE) Y CAMBIO DE TEMA OSCURO/CLARO
+       ------------------------------------------------------------------------ */
+    function openIndexDrawer() {
+      const backdrop = document.getElementById('indexDrawerBackdrop');
+      const drawer = document.getElementById('indexDrawer');
+      backdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        drawer.classList.remove('translate-x-full');
+      });
+    }
+
+    function closeIndexDrawer() {
+      const backdrop = document.getElementById('indexDrawerBackdrop');
+      const drawer = document.getElementById('indexDrawer');
+      backdrop.classList.add('opacity-0');
+      drawer.classList.add('translate-x-full');
+      setTimeout(() => backdrop.classList.add('hidden'), 280);
+    }
+
+    function toggleTheme() {
+      const htmlEl = document.documentElement;
+      const isDark = htmlEl.classList.toggle('dark');
+      showToast(isDark ? 'Modo oscuro activado' : 'Modo claro activado');
+    }
+
+    /* ------------------------------------------------------------------------
+       6. CONTROL DE PREGUNTAS Y RESPUESTAS (Default: todas plegadas)
+       ------------------------------------------------------------------------ */
+    function toggleSingleQa(index) {
+      const ans = document.getElementById(`qa-ans-${index}`);
+      const icon = document.getElementById(`qa-icon-${index}`);
+      const btn = document.getElementById(`qa-btn-${index}`);
+      const isHidden = ans.classList.toggle('hidden');
+      icon.textContent = isHidden ? '+' : '−';
+      btn.setAttribute('aria-expanded', String(!isHidden));
+    }
+
+    function toggleAllQa(expand) {
+      QA_ITEMS.forEach((_, i) => {
+        const ans = document.getElementById(`qa-ans-${i}`);
+        const icon = document.getElementById(`qa-icon-${i}`);
+        const btn = document.getElementById(`qa-btn-${i}`);
+        if (!ans) return;
+        ans.classList.toggle('hidden', !expand);
+        icon.textContent = expand ? '−' : '+';
+        btn.setAttribute('aria-expanded', String(expand));
+      });
+
+      // Resaltar visualmente el botón de estado activo
+      const btnExpand = document.getElementById('btnExpandAllQa');
+      const btnCollapse = document.getElementById('btnCollapseAllQa');
+      if (expand) {
+        btnExpand.className = 'flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-palette-sienna text-white border border-palette-sienna text-xs font-bold transition-colors';
+        btnCollapse.className = 'flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-palette-blush dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder text-palette-espresso dark:text-palette-pastel hover:bg-palette-pastel dark:hover:bg-palette-espresso text-xs font-bold transition-colors';
+      } else {
+        btnCollapse.className = 'flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-palette-sienna text-white border border-palette-sienna text-xs font-bold transition-colors';
+        btnExpand.className = 'flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-palette-blush dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder text-palette-espresso dark:text-palette-pastel hover:bg-palette-pastel dark:hover:bg-palette-espresso text-xs font-bold transition-colors';
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       7. ENLACES EXTERNOS ("Abrir en otra Ventana")
+       ------------------------------------------------------------------------ */
+    function openExternalWindow(url) {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    /* ------------------------------------------------------------------------
+       8. BOTONES FLOTANTES ARRASTRABLES (INICIO y ARRIBA)
+       Soporta toque móvil (Samsung Galaxy A02s) y ratón, distinguiendo tap vs drag
+       ------------------------------------------------------------------------ */
+    function makeDraggableFab(element, onTapAction) {
+      let isDragging = false;
+      let hasMoved = false;
+      let startX = 0;
+      let startY = 0;
+      let initialLeft = 0;
+      let initialTop = 0;
+
+      const onPointerDown = (e) => {
+        isDragging = true;
+        hasMoved = false;
+        const rect = element.getBoundingClientRect();
+        // Convertir a coordenadas left/top fijas para arrastre fluido
+        element.style.left = `${rect.left}px`;
+        element.style.top = `${rect.top}px`;
+        element.style.right = 'auto';
+        element.style.bottom = 'auto';
+
+        startX = e.clientX;
+        startY = e.clientY;
+        initialLeft = rect.left;
+        initialTop = rect.top;
+
+        element.setPointerCapture(e.pointerId);
+      };
+
+      const onPointerMove = (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+
+        if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+          hasMoved = true;
+        }
+
+        if (hasMoved) {
+          const rect = element.getBoundingClientRect();
+          const maxLeft = window.innerWidth - rect.width - 8;
+          const maxTop = window.innerHeight - rect.height - 8;
+          const nextLeft = Math.max(8, Math.min(maxLeft, initialLeft + dx));
+          const nextTop = Math.max(8, Math.min(maxTop, initialTop + dy));
+          element.style.left = `${nextLeft}px`;
+          element.style.top = `${nextTop}px`;
+        }
+      };
+
+      const onPointerUp = (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        try {
+          element.releasePointerCapture(e.pointerId);
+        } catch (_) {}
+
+        if (!hasMoved) {
+          onTapAction();
+        }
+      };
+
+      element.addEventListener('pointerdown', onPointerDown);
+      element.addEventListener('pointermove', onPointerMove);
+      element.addEventListener('pointerup', onPointerUp);
+      element.addEventListener('pointercancel', onPointerUp);
+    }
+
+    /* ------------------------------------------------------------------------
+       9. MOTOR DE AUDIO INTERACTIVO (TONE.JS — PIANO ELÉCTRICO CÁLIDO)
+       ------------------------------------------------------------------------ */
+    let synth = null;
+
+    async function ensureAudio() {
+      try {
+        if (typeof Tone === 'undefined') {
+          showToast('Audio no disponible sin conexión.');
+          return false;
+        }
+        await Tone.start();
+        if (!synth) {
+          synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'triangle' },
+            envelope: { attack: 0.02, decay: 0.35, sustain: 0.35, release: 1.1 }
+          }).toDestination();
+          synth.volume.value = -8;
+        }
+        return true;
+      } catch (err) {
+        showToast('No se pudo inicializar el audio en este navegador.');
+        return false;
+      }
+    }
+
+    async function playSingleNote(note, el) {
+      if (el) {
+        el.classList.add('playing');
+        setTimeout(() => el.classList.remove('playing'), 220);
+      }
+      if (!(await ensureAudio())) return;
+      synth.triggerAttackRelease(note, '4n');
+    }
+
+    async function playHybridDemo(keyName) {
+      if (!(await ensureAudio())) return;
+      // Escala híbrida partiendo desde el V grado (tríada objetivo) y volviendo a él
+      const demos = {
+        C: { bass: ['C3', 'D3', 'G3', 'B3'], notes: ['G4', 'A4', 'B4', 'C5', 'D5', 'E5', 'G5', 'E5', 'D5', 'C5', 'B4', 'A4', 'G4'] },
+        F: { bass: ['F2', 'G3', 'C4', 'E4'], notes: ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'C5', 'A4', 'G4', 'F4', 'E4', 'D4', 'C4'] },
+        Bb: { bass: ['Bb2', 'C3', 'F3', 'A3'], notes: ['F4', 'G4', 'A4', 'Bb4', 'C5', 'D5', 'F5', 'D5', 'C5', 'Bb4', 'A4', 'G4', 'F4'] },
+        E: { bass: ['E2', 'F#3', 'B3', 'D#4'], notes: ['B3', 'C#4', 'D#4', 'E4', 'F#4', 'G#4', 'B4', 'G#4', 'F#4', 'E4', 'D#4', 'C#4', 'B3'] }
+      };
+      const demo = demos[keyName] || demos.C;
+      const now = Tone.now();
+      synth.triggerAttackRelease(demo.bass, '1n', now);
+      demo.notes.forEach((n, i) => {
+        synth.triggerAttackRelease(n, '8n', now + 0.15 + i * 0.19);
+      });
+      showToast(`Reproduciendo escala híbrida en ${keyName} mayor (sin IV grado)`);
+    }
+
+    async function playVoicingCmaj7() {
+      if (!(await ensureAudio())) return;
+      const now = Tone.now();
+      // C en el bajo + tríada de G en 2ª inversión (D-G-B) + variante cluster con E
+      synth.triggerAttackRelease(['C3', 'D4', 'G4', 'B4'], '2n', now);
+      synth.triggerAttackRelease(['C3', 'D4', 'E4', 'G4', 'B4'], '2n', now + 1.1);
+      showToast('Voicing Cmaj7: D-G-B y variante cluster con E(III)');
+    }
+
+    async function playChordContext(type) {
+      if (!(await ensureAudio())) return;
+      const now = Tone.now();
+      if (type === 'Am11') {
+        synth.triggerAttackRelease(['A2', 'G3', 'B3', 'D4', 'E4'], '1n', now);
+        ['G4', 'A4', 'B4', 'C5', 'D5', 'E5', 'G5'].forEach((n, i) => {
+          synth.triggerAttackRelease(n, '8n', now + 0.15 + i * 0.2);
+        });
+        showToast('Am11 con escala híbrida de C mayor (sin F)');
+      } else if (type === 'D13sus4') {
+        synth.triggerAttackRelease(['D2', 'C3', 'G3', 'B3', 'E4'], '1n', now);
+        ['G4', 'A4', 'B4', 'C5', 'D5', 'E5', 'G5'].forEach((n, i) => {
+          synth.triggerAttackRelease(n, '8n', now + 0.15 + i * 0.2);
+        });
+        showToast('D13sus4 con escala híbrida de C mayor (bVII)');
+      }
+    }
+
+    async function playProgression(name) {
+      if (!(await ensureAudio())) return;
+      const now = Tone.now();
+      if (name === 'AmFm') {
+        // Am11 (pensar en C mayor -> G) luego Fm11 (pensar en Ab mayor -> Eb)
+        synth.triggerAttackRelease(['A2', 'G3', 'B3', 'D4'], '2n', now);
+        ['G4', 'B4', 'D5', 'E5', 'C5', 'B4'].forEach((n, i) => synth.triggerAttackRelease(n, '8n', now + 0.1 + i * 0.18));
+        synth.triggerAttackRelease(['F2', 'Eb3', 'G3', 'Bb3'], '2n', now + 1.5);
+        ['Eb4', 'G4', 'Bb4', 'C5', 'Ab4', 'G4'].forEach((n, i) => synth.triggerAttackRelease(n, '8n', now + 1.6 + i * 0.18));
+        showToast('Progresión Am11 → Fm11');
+      } else if (name === 'DmDbmaj7') {
+        // Dm (Fmaj7 -> C) luego Dbmaj7 (tríada de Ab)
+        synth.triggerAttackRelease(['D2', 'C3', 'E3', 'G3'], '2n', now);
+        ['C4', 'E4', 'G4', 'A4', 'F4', 'E4'].forEach((n, i) => synth.triggerAttackRelease(n, '8n', now + 0.1 + i * 0.18));
+        synth.triggerAttackRelease(['Db2', 'Eb3', 'Ab3', 'C4'], '2n', now + 1.5);
+        ['Ab4', 'Bb4', 'C5', 'Db5', 'Eb5', 'Ab4'].forEach((n, i) => synth.triggerAttackRelease(n, '8n', now + 1.6 + i * 0.18));
+        showToast('Progresión Dm → Dbmaj7');
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       10. TOAST DE RETROALIMENTACIÓN VISUAL
+       ------------------------------------------------------------------------ */
+    let toastTimer = null;
+    function showToast(message) {
+      const el = document.getElementById('toastNotification');
+      el.textContent = message;
+      el.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    /* ------------------------------------------------------------------------
+       11. INICIALIZACIÓN AL CARGAR LA PÁGINA
+       ------------------------------------------------------------------------ */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderNavigationUI();
+      renderFooterNavs();
+      renderTwelveKeysTable();
+      renderQaList();
+
+      // Estado inicial: pestaña INICIO y preguntas plegadas
+      goToTab('inicio');
+      toggleAllQa(false);
+
+      // Activar arrastre en los dos botones flotantes
+      makeDraggableFab(document.getElementById('fabInicio'), () => {
+        goToTab('inicio');
+        showToast('Volviste a INICIO');
+      });
+
+      makeDraggableFab(document.getElementById('fabArriba'), () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  </script>
+</body>
+</html>
