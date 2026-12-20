@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual Maestro de Intercambio Modal en el Piano by Rubén Sbarsky</title>
+<style>
+  :root {
+    --bg-main: #0a0e1a;
+    --bg-card: #0f172a;
+    --bg-card-alt: #131d36;
+    --border-accent: #1e3a5f;
+    --text-main: #e2e8f0;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-glow: rgba(56, 189, 248, 0.22);
+    --accent-warm: #f59e0b;
+    --accent-purple: #a855f7;
+    --success: #10b981;
+    --danger: #ef4444;
+    --font-scale: 1;
+    --nav-height: 58px;
+  }
+
+  body.light-theme {
+    --bg-main: #f1f5f9;
+    --bg-card: #ffffff;
+    --bg-card-alt: #f8fafc;
+    --border-accent: #cbd5e1;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --accent: #0284c7;
+    --accent-glow: rgba(2, 132, 199, 0.14);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    font-size: calc(16px * var(--font-scale));
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    line-height: 1.65;
+    overflow-x: hidden;
+    padding-top: var(--nav-height);
+    transition: background-color 0.25s, color 0.25s;
+  }
+
+  /* Barra de progreso superior */
+  #progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-purple));
+    z-index: 60;
+    transition: width 0.15s ease-out;
+  }
+
+  /* Barra de navegación fija superior */
+  header.topbar {
+    position: fixed;
+    top: 3px;
+    left: 0;
+    right: 0;
+    height: var(--nav-height);
+    background: rgba(15, 23, 42, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border-accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+    z-index: 50;
+  }
+
+  body.light-theme header.topbar {
+    background: rgba(255, 255, 255, 0.96);
+  }
+
+  .brand-mini {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .nav-scroll {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    flex: 1;
+    padding: 4px 0;
+  }
+
+  .nav-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chip {
+    background: transparent;
+    color: var(--text-main);
+    border: 1px solid var(--border-accent);
+    border-radius: 999px;
+    padding: 0 14px;
+    min-height: 42px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .chip:hover {
+    border-color: var(--accent);
+    background: var(--accent-glow);
+  }
+
+  .chip.active {
+    background: var(--accent);
+    color: #0a0e1a;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  .chip:focus-visible, button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Drawer lateral de Índice */
+  #dr {
+    position: fixed;
+    top: calc(var(--nav-height) + 3px);
+    left: 0;
+    bottom: 0;
+    width: min(330px, 88vw);
+    background: #0f172a;
+    border-right: 1px solid #1e3a5f;
+    transform: translateX(-105%);
+    transition: transform 0.25s ease;
+    z-index: 45;
+    overflow-y: auto;
+    padding: 12px;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.5);
+  }
+
+  #dr.o {
+    transform: translateX(0);
+  }
+
+  #dr a {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    border-radius: 10px;
+    color: #e2e8f0;
+    cursor: pointer;
+    min-height: 44px;
+    font-size: 0.92rem;
+    font-weight: 500;
+    text-decoration: none;
+    margin-bottom: 4px;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  #dr a:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  #dr a.on {
+    background: rgba(56, 189, 248, 0.18);
+    color: #38bdf8;
+    font-weight: 700;
+  }
+
+  /* Barra de herramientas secundaria */
+  .utility-bar {
+    max-width: 960px;
+    margin: 12px auto 0;
+    padding: 0 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .search-wrap {
+    flex: 1;
+    min-width: 210px;
+    position: relative;
+  }
+
+  .search-wrap input {
+    width: 100%;
+    min-height: 42px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-accent);
+    border-radius: 10px;
+    padding: 8px 12px;
+    color: var(--text-main);
+    font-size: 0.9rem;
+  }
+
+  .util-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .util-btn {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border-accent);
+    border-radius: 10px;
+    min-height: 42px;
+    padding: 0 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .util-btn:hover {
+    border-color: var(--accent);
+  }
+
+  /* Contenedor principal SPA */
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 14px 12px 96px;
+  }
+
+  section.tab-panel {
+    display: none;
+    animation: fadeIn 0.25s ease;
+  }
+
+  section.tab-panel.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Tarjetas y tipografía */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-accent);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
+  }
+
+  .card-sub {
+    background: var(--bg-card-alt);
+    border: 1px solid var(--border-accent);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .hero-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  h1 {
+    font-size: 1.55rem;
+    line-height: 1.25;
+    color: var(--accent);
+    font-weight: 800;
+    flex: 1;
+    min-width: 220px;
+  }
+
+  h2 {
+    font-size: 1.4rem;
+    color: var(--accent);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-accent);
+  }
+
+  h3 {
+    font-size: 1.12rem;
+    color: var(--text-main);
+    margin: 14px 0 8px;
+  }
+
+  p {
+    margin-bottom: 10px;
+  }
+
+  ul, ol {
+    margin-left: 20px;
+    margin-bottom: 12px;
+  }
+
+  li {
+    margin-bottom: 6px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: var(--accent-glow);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+  }
+
+  .badge-warm {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+    border-color: #f59e0b;
+  }
+
+  /* Tablas responsivas */
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin: 12px 0;
+    border-radius: 10px;
+    border: 1px solid var(--border-accent);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    text-align: left;
+  }
+
+  th, td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border-accent);
+  }
+
+  th {
+    background: rgba(56, 189, 248, 0.12);
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* Contenedor SVG Hero y Créditos */
+  .svg-stage {
+    width: 100%;
+    max-width: 440px;
+    margin: 14px auto;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border-accent);
+    background: #070b14;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    position: relative;
+  }
+
+  .svg-stage svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .svg-controls {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  /* Bloques copiables y Prompts */
+  .copy-box {
+    background: rgba(10, 14, 26, 0.85);
+    border: 1px solid var(--border-accent);
+    border-radius: 10px;
+    padding: 12px;
+    margin: 10px 0;
+    position: relative;
+  }
+
+  body.light-theme .copy-box {
+    background: #f1f5f9;
+  }
+
+  .copy-text {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.88rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin-bottom: 10px;
+  }
+
+  .btn-action {
+    background: var(--accent);
+    color: #0a0e1a;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 14px;
+    min-height: 44px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-decoration: none;
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 10px 14px;
+    min-height: 44px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-decoration: none;
+  }
+
+  /* Acordeón Q&A */
+  .qa-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  details.qa-item {
+    background: var(--bg-card-alt);
+    border: 1px solid var(--border-accent);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+
+  details.qa-item summary {
+    padding: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  details.qa-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  details.qa-item summary::after {
+    content: "+";
+    font-size: 1.25rem;
+    color: var(--accent);
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  details.qa-item[open] summary::after {
+    content: "−";
+  }
+
+  .qa-answer {
+    padding: 0 14px 14px;
+    color: var(--text-muted);
+    border-top: 1px solid rgba(56, 189, 248, 0.15);
+    padding-top: 10px;
+  }
+
+  /* Checklist interactivo */
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 8px;
+    background: var(--bg-card-alt);
+    margin-bottom: 8px;
+    cursor: pointer;
+    min-height: 44px;
+  }
+
+  .check-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* Navegación inferior fija por pestaña */
+  .tab-footer-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-accent);
+    flex-wrap: wrap;
+  }
+
+  .tab-footer-nav button {
+    flex: 1;
+    min-width: 140px;
+  }
+
+  /* Botones flotantes arrastrables */
+  .fab-draggable {
+    position: fixed;
+    z-index: 48;
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--bg-card);
+    color: var(--accent);
+    border: 2px solid var(--accent);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    font-weight: 800;
+    font-size: 0.85rem;
+    cursor: grab;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    user-select: none;
+    touch-action: none;
+  }
+
+  .fab-draggable:active {
+    cursor: grabbing;
+  }
+
+  #fab-home {
+    bottom: 74px;
+    right: 12px;
+  }
+
+  #fab-top {
+    bottom: 18px;
+    right: 12px;
+  }
+
+  /* Toast notificación */
+  #toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--accent);
+    color: #0a0e1a;
+    font-weight: 700;
+    padding: 10px 18px;
+    border-radius: 999px;
+    z-index: 100;
+    transition: transform 0.25s ease;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    text-align: center;
+    max-width: 90vw;
+  }
+
+  #toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Animaciones SVG */
+  @keyframes pulseGlow {
+    0%, 100% { opacity: 0.45; transform: scale(1); }
+    50% { opacity: 0.95; transform: scale(1.04); }
+  }
+
+  @keyframes floatNote {
+    0% { transform: translateY(0px) rotate(0deg); opacity: 0.3; }
+    50% { transform: translateY(-16px) rotate(6deg); opacity: 1; }
+    100% { transform: translateY(-32px) rotate(-4deg); opacity: 0; }
+  }
+
+  @keyframes waveFlow {
+    0% { stroke-dashoffset: 240; }
+    100% { stroke-dashoffset: 0; }
+  }
+
+  @keyframes keyIlluminate {
+    0%, 100% { fill: #1e293b; }
+    50% { fill: #38bdf8; }
+  }
+
+  @keyframes keyIlluminateWarm {
+    0%, 100% { fill: #1e293b; }
+    50% { fill: #a855f7; }
+  }
+
+  @keyframes slowSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .svg-paused * {
+    animation-play-state: paused !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .svg-anim-el {
+      animation: none !important;
+    }
+  }
+
+  /* Estilos de Impresión A4 */
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 14mm 12mm;
+    }
+    body {
+      background: #ffffff !important;
+      color: #000000 !important;
+      padding-top: 0 !important;
+    }
+    header.topbar, #dr, .utility-bar, .fab-draggable, .tab-footer-nav, .svg-controls, .qa-controls, #toast, #progress-bar {
+      display: none !important;
+    }
+    main {
+      max-width: 100% !important;
+      padding: 0 !important;
+    }
+    section.tab-panel {
+      display: block !important;
+      margin-bottom: 24px !important;
+      border-bottom: 2px solid #000 !important;
+      padding-bottom: 16px !important;
+    }
+    .card, .card-sub, details.qa-item, .copy-box {
+      background: #ffffff !important;
+      color: #000000 !important;
+      border: 1px solid #888888 !important;
+      box-shadow: none !important;
+    }
+    h1, h2, h3, th, .badge {
+      color: #000000 !important;
+      background: transparent !important;
+    }
+    .svg-stage {
+      background: #0a0e1a !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-bar" aria-hidden="true"></div>
+
+<!-- Barra Superior Fija -->
+<header class="topbar">
+  <!-- Logo Tutoriales IA integrado en SVG vectorial -->
+  <div class="brand-mini" title="Tutoriales IA - Educación Musical y Tecnológica">
+    <svg width="36" height="36" viewBox="0 0 100 100" aria-label="Logo Tutoriales IA" role="img">
+      <defs>
+        <linearGradient id="logoGradTop" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="100%" stop-color="#a855f7"/>
+        </linearGradient>
+      </defs>
+      <path d="M50 6 L88 22 V52 C88 74 70 89 50 96 C30 89 12 74 12 52 V22 Z" fill="#0f172a" stroke="url(#logoGradTop)" stroke-width="5"/>
+      <path d="M46 28 C34 28 28 38 30 48 C25 53 27 64 36 66 C39 72 46 72 46 66 Z" fill="none" stroke="#38bdf8" stroke-width="3.5"/>
+      <path d="M54 28 C66 28 72 38 70 48 C75 53 73 64 64 66 C61 72 54 72 54 66 Z" fill="none" stroke="#a855f7" stroke-width="3.5" stroke-dasharray="4 2"/>
+      <circle cx="50" cy="49" r="11" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+      <polygon points="47,44 56,49 47,54" fill="#38bdf8"/>
+    </svg>
+  </div>
+
+  <nav class="nav-scroll" aria-label="Navegación principal de secciones">
+    <button class="chip" id="mb" aria-label="Abrir índice" aria-expanded="false">☰ Índice</button>
+    <button class="chip active" data-target="0">INICIO</button>
+    <button class="chip" data-target="1">Fundamentos</button>
+    <button class="chip" data-target="2">Matriz Acordes</button>
+    <button class="chip" data-target="3">Áreas Tonales</button>
+    <button class="chip" data-target="4">Procedimientos</button>
+    <button class="chip" data-target="5">Escalas y Modos</button>
+    <button class="chip" data-target="6">10 Casos Prácticos</button>
+    <button class="chip" data-target="7">10 Proyectos</button>
+    <button class="chip" data-target="8">Glosario</button>
+    <button class="chip" data-target="9">33 Preguntas (Q&amp;A)</button>
+    <button class="chip" data-target="10">ERRORES</button>
+    <button class="chip" data-target="11">FUENTES</button>
+    <button class="chip" data-target="12">CRÉDITOS</button>
+  </nav>
+</header>
+
+<!-- Panel Lateral Izquierdo de Índice -->
+<aside id="dr" aria-label="Índice completo del manual"></aside>
+
+<!-- Barra de Utilidades (Buscador, Fuente, Tema, PDF) -->
+<div class="utility-bar">
+  <div class="search-wrap">
+    <input type="search" id="search-input" placeholder="Buscar concepto, acorde (ej. Fm7, Backdoor, Lidio)..." aria-label="Buscar dentro del tutorial">
+  </div>
+  <div class="util-actions">
+    <button class="util-btn" id="btn-font-dec" aria-label="Reducir tamaño de letra">A-</button>
+    <button class="util-btn" id="btn-font-inc" aria-label="Aumentar tamaño de letra">A+</button>
+    <button class="util-btn" id="btn-theme" aria-label="Alternar tema claro y oscuro">🌓 Tema</button>
+    <button class="util-btn" id="btn-print" aria-label="Imprimir o guardar PDF">🖨️ PDF</button>
+  </div>
+</div>
+
+<!-- Plantilla SVG Única Oculta (Piano + Puente Armónico Mayor/Menor Paralelo) -->
+<template id="hero-svg-template">
+  <svg viewBox="0 0 400 500" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustración animada de intercambio modal en el piano conectando C Mayor con C Menor paralelo mediante ondas armónicas y teclas iluminadas">
+    <defs>
+      <linearGradient id="__BG_GRAD__" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#070b14"/>
+        <stop offset="50%" stop-color="#0f172a"/>
+        <stop offset="100%" stop-color="#171233"/>
+      </linearGradient>
+      <linearGradient id="__BRIDGE_GRAD__" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#38bdf8"/>
+        <stop offset="50%" stop-color="#a855f7"/>
+        <stop offset="100%" stop-color="#f59e0b"/>
+      </linearGradient>
+      <radialGradient id="__ORB_MAJOR__" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.7"/>
+        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="__ORB_MINOR__" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.75"/>
+        <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+      </radialGradient>
+      <filter id="__GLOW__" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="4" result="blur"/>
+        <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+      </filter>
+    </defs>
+
+    <!-- Fondo profundo -->
+    <rect width="400" height="500" fill="url(#__BG_GRAD__)"/>
+
+    <!-- Anillos orbitales de fondo -->
+    <g transform="translate(200, 210)" opacity="0.28">
+      <circle r="155" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="6 6" class="svg-anim-el" style="animation: slowSpin 38s linear infinite;"/>
+      <circle r="115" fill="none" stroke="#a855f7" stroke-width="1.2" stroke-dasharray="10 5" class="svg-anim-el" style="animation: slowSpin 26s linear infinite reverse;"/>
+    </g>
+
+    <!-- Esferas de Tonalidad Paralela: C Mayor vs C Menor -->
+    <circle cx="105" cy="145" r="78" fill="url(#__ORB_MAJOR__)" class="svg-anim-el" style="animation: pulseGlow 4.5s ease-in-out infinite;"/>
+    <circle cx="295" cy="145" r="78" fill="url(#__ORB_MINOR__)" class="svg-anim-el" style="animation: pulseGlow 4.5s ease-in-out infinite 2.2s;"/>
+
+    <!-- Nodos Centrales de Tonalidad -->
+    <g filter="url(#__GLOW__)">
+      <circle cx="105" cy="145" r="42" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+      <text x="105" y="142" text-anchor="middle" fill="#38bdf8" font-size="18" font-weight="800" font-family="sans-serif">C(I)</text>
+      <text x="105" y="160" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="600" font-family="sans-serif">MAYOR</text>
+
+      <circle cx="295" cy="145" r="42" fill="#0f172a" stroke="#a855f7" stroke-width="3"/>
+      <text x="295" y="142" text-anchor="middle" fill="#c084fc" font-size="18" font-weight="800" font-family="sans-serif">Cm(I)</text>
+      <text x="295" y="160" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="600" font-family="sans-serif">PARALELO</text>
+    </g>
+
+    <!-- Puente Armónico de Préstamo Modal (Eb, Ab, Bb) -->
+    <path d="M 147 135 Q 200 85 253 135" fill="none" stroke="url(#__BRIDGE_GRAD__)" stroke-width="3.5" stroke-dasharray="12 6" class="svg-anim-el" style="animation: waveFlow 5s linear infinite;"/>
+    <path d="M 253 155 Q 200 205 147 155" fill="none" stroke="url(#__BRIDGE_GRAD__)" stroke-width="3.5" stroke-dasharray="12 6" class="svg-anim-el" style="animation: waveFlow 5s linear infinite reverse;"/>
+
+    <!-- Etiquetas de los 3 Bemoles Prestados -->
+    <g font-family="monospace" font-weight="700" font-size="11">
+      <rect x="172" y="74" width="56" height="22" rx="11" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="200" y="89" text-anchor="middle" fill="#fbbf24">Ab(bVI)</text>
+
+      <rect x="132" y="205" width="60" height="22" rx="11" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="162" y="220" text-anchor="middle" fill="#38bdf8">Eb(bIII)</text>
+
+      <rect x="208" y="205" width="62" height="22" rx="11" fill="#1e293b" stroke="#a855f7" stroke-width="1.5"/>
+      <text x="239" y="220" text-anchor="middle" fill="#c084fc">Bb(bVII)</text>
+    </g>
+
+    <!-- Ondas sonoras centrales -->
+    <path d="M 40 275 Q 120 245 200 275 T 360 275" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.65" stroke-dasharray="240" class="svg-anim-el" style="animation: waveFlow 4s linear infinite;"/>
+    <path d="M 40 285 Q 120 315 200 285 T 360 285" fill="none" stroke="#a855f7" stroke-width="2" opacity="0.65" stroke-dasharray="240" class="svg-anim-el" style="animation: waveFlow 4s linear infinite reverse;"/>
+
+    <!-- Partículas musicales flotantes -->
+    <text x="72" y="95" fill="#38bdf8" font-size="18" class="svg-anim-el" style="animation: floatNote 3.6s ease-in-out infinite;">♪</text>
+    <text x="320" y="92" fill="#c084fc" font-size="20" class="svg-anim-el" style="animation: floatNote 4.2s ease-in-out infinite 1.1s;">♫</text>
+    <text x="195" y="148" fill="#fbbf24" font-size="16" class="svg-anim-el" style="animation: floatNote 3.2s ease-in-out infinite 0.5s;">♭</text>
+
+    <!-- Teclado de Piano Estilizado en la Base (Octava C a B) -->
+    <g transform="translate(38, 325)">
+      <rect x="-6" y="-6" width="336" height="142" rx="12" fill="#090d16" stroke="#1e3a5f" stroke-width="2"/>
+      <!-- 7 Teclas Blancas -->
+      <rect x="0" y="0" width="44" height="130" rx="5" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+      <rect x="46" y="0" width="44" height="130" rx="5" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+      <rect x="92" y="0" width="44" height="130" rx="5" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+      <rect x="138" y="0" width="44" height="130" rx="5" fill="#cbd5e1" stroke="#0f172a" stroke-width="2"/>
+      <rect x="184" y="0" width="44" height="130" rx="5" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+      <rect x="230" y="0" width="44" height="130" rx="5" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+      <rect x="276" y="0" width="44" height="130" rx="5" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+
+      <!-- Etiquetas Teclas Blancas -->
+      <text x="22" y="116" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="800" font-family="sans-serif">C(I)</text>
+      <text x="68" y="116" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700" font-family="sans-serif">D</text>
+      <text x="114" y="116" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700" font-family="sans-serif">E</text>
+      <text x="160" y="116" text-anchor="middle" fill="#0284c7" font-size="11" font-weight="800" font-family="sans-serif">F(IV)</text>
+      <text x="206" y="116" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700" font-family="sans-serif">G</text>
+      <text x="252" y="116" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700" font-family="sans-serif">A</text>
+      <text x="298" y="116" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700" font-family="sans-serif">B</text>
+
+      <!-- 5 Teclas Negras (Resaltando Eb, Ab, Bb) -->
+      <rect x="31" y="0" width="26" height="78" rx="4" fill="#1e293b" stroke="#020617" stroke-width="1.5"/>
+      <!-- Eb iluminada -->
+      <rect x="77" y="0" width="26" height="78" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" class="svg-anim-el" style="animation: keyIlluminate 3s ease-in-out infinite;"/>
+      <text x="90" y="65" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="800" font-family="sans-serif">Eb</text>
+
+      <rect x="169" y="0" width="26" height="78" rx="4" fill="#1e293b" stroke="#020617" stroke-width="1.5"/>
+      <!-- Ab iluminada -->
+      <rect x="215" y="0" width="26" height="78" rx="4" fill="#1e293b" stroke="#a855f7" stroke-width="1.5" class="svg-anim-el" style="animation: keyIlluminateWarm 3s ease-in-out infinite 1s;"/>
+      <text x="228" y="65" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="800" font-family="sans-serif">Ab</text>
+
+      <!-- Bb iluminada -->
+      <rect x="261" y="0" width="26" height="78" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" class="svg-anim-el" style="animation: keyIlluminate 3s ease-in-out infinite 2s;"/>
+      <text x="274" y="65" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="800" font-family="sans-serif">Bb</text>
+    </g>
+
+    <!-- Pie de ilustración -->
+    <text x="200" y="486" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="600" letter-spacing="1" font-family="sans-serif">ARMONÍA MODERNA • BERKLEE METHOD</text>
+  </svg>
+</template>
+
+<main id="main-content">
+
+  <!-- PESTAÑA 0: INICIO -->
+  <section class="tab-panel active" id="sec-0" data-t="INICIO — Manual Maestro de Intercambio Modal">
+    <div class="card">
+      <div class="hero-header">
+        <!-- Logo Tutoriales IA a la izquierda del título principal -->
+        <svg width="54" height="54" viewBox="0 0 100 100" aria-label="Emblema Tutoriales IA" role="img" style="flex-shrink:0;">
+          <defs>
+            <linearGradient id="logoGradHero" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#a855f7"/>
+            </linearGradient>
+          </defs>
+          <path d="M50 6 L88 22 V52 C88 74 70 89 50 96 C30 89 12 74 12 52 V22 Z" fill="#0f172a" stroke="url(#logoGradHero)" stroke-width="5"/>
+          <path d="M46 28 C34 28 28 38 30 48 C25 53 27 64 36 66 C39 72 46 72 46 66 Z" fill="none" stroke="#38bdf8" stroke-width="3.5"/>
+          <path d="M54 28 C66 28 72 38 70 48 C75 53 73 64 64 66 C61 72 54 72 54 66 Z" fill="none" stroke="#a855f7" stroke-width="3.5" stroke-dasharray="4 2"/>
+          <circle cx="50" cy="49" r="11" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+          <polygon points="47,44 56,49 47,54" fill="#38bdf8"/>
+        </svg>
+        <h1>Manual Maestro de Intercambio Modal en el Piano: Guía Integral de Principiante a Profesional by Rubén Sbarsky</h1>
+      </div>
+
+      <p><strong>Bienvenido a esta guía interactiva completa.</strong> Aprenderás paso a paso cómo transformar progresiones mayores convencionales en sonoridades cinematográficas, nostálgicas y sofisticadas tomando acordes prestados de la tonalidad menor paralela, siguiendo la metodología impartida en Berklee College of Music.</p>
+
+      <!-- Escenario SVG Animado Hero -->
+      <div class="svg-stage" id="svg-host-home" aria-label="Animación vectorial interactiva sobre intercambio modal en el piano"></div>
+      <div class="svg-controls">
+        <button class="util-btn" id="btn-toggle-anim" aria-label="Pausar o reanudar animación">⏸️ Pausar / Reanudar animación</button>
+        <button class="btn-secondary" id="ix">☰ Ver índice</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Ruta de Aprendizaje Progresiva</h2>
+      <p>Este manual está estructurado siguiendo la secuencia pedagógica: <strong>QUÉ ES → PARA QUÉ SIRVE → POR QUÉ IMPORTA → CÓMO SE HACE → EJEMPLOS → PRÁCTICA → ERRORES → RESUMEN</strong>.</p>
+      <ul>
+        <li><strong>Fundamentos:</strong> Definición, filosofía, diferencia entre paralelo y relativo menor, y configuración del pianista.</li>
+        <li><strong>Matriz de Acordes:</strong> Comparativa exacta entre el ecosistema de C(I) Mayor y C(I) Menor (3 bemoles: Bb, Eb, Ab).</li>
+        <li><strong>Áreas Tonales:</strong> Tónica, Subdominante y Dominante en ambos mundos.</li>
+        <li><strong>Procedimientos:</strong> Sustitución por áreas afines, Cadencia Backdoor ii-V y Movimientos de bajo fuertes.</li>
+        <li><strong>Escalas y Modos:</strong> Principio de derivación escalar y correspondencia modal para cada grado prestado.</li>
+        <li><strong>10 Casos Prácticos y 10 Proyectos:</strong> Digitaciones exactas para ambas manos y arreglos reales ("Lady Bird", "Night and Day", Neo-Soul, Bossa Nova, Cine).</li>
+        <li><strong>33 Preguntas (Q&amp;A):</strong> Banco interactivo organizado en Nivel 1 (Básico), Nivel 2 (Avanzado) y Nivel 3 (PRO).</li>
+      </ul>
+    </div>
+
+    <div class="tab-footer-nav" id="footer-nav-0"></div>
+  </section>
+
+  <!-- PESTAÑA 1: FUNDAMENTOS -->
+  <section class="tab-panel" id="sec-1" data-t="Introducción y Fundamentos Iniciales">
+    <div class="card">
+      <h2>1. Introducción y Fundamentos Iniciales</h2>
+      <p>El intercambio modal es uno de los recursos armónicos más potentes, expresivos y universales de la música moderna. Su capacidad para transformar una atmósfera brillante y predecible en un paisaje sonoro profundo, nostálgico o cinematográfico lo convierte en un pilar indispensable para cualquier pianista, compositor o arreglista.</p>
+
+      <h3>1.1 ¿Qué es el Intercambio Modal? Definición y Filosofía</h3>
+      <p>Hacer intercambio modal consiste, en su definición más directa y funcional, en encontrarse en una tonalidad mayor y tomar prestados acordes que pertenecen al modo menor paralelo. Esta técnica no implica modular ni cambiar permanentemente de centro tonal; el oído sigue reconociendo firmemente la tónica mayor original, pero percibe temporalmente las densidades y colores emotivos propios del mundo menor.</p>
+
+      <h3>1.2 Paralelo Menor vs. Relativo Menor: La Distinción Clave</h3>
+      <p>Un error conceptual recurrente en estudiantes de piano es confundir el paralelo menor con el relativo menor:</p>
+      <div class="card-sub">
+        <p><strong>• Tonalidad Paralela (Homónima):</strong> Es aquella que comparte exactamente la misma tónica fundamental o nota raíz, pero difiere en su modalidad y armadura. Por ejemplo, si nuestra tonalidad base es <strong>C(I) mayor</strong>, su paralelo menor es <strong>C(I) menor</strong>.</p>
+        <p><strong>• Tonalidad Relativa:</strong> Es aquella que comparte la misma armadura de alteraciones pero posee distinta tónica (en el caso de C(I) mayor, su relativo menor es <strong>A(VI) menor</strong>).</p>
+        <p style="margin-bottom:0;"><em>Regla fundamental:</em> En el intercambio modal tradicional que exploramos aquí, los acordes prestados se importan <strong>exclusivamente de la tonalidad paralela C(I) menor</strong>, nunca del relativo menor.</p>
+      </div>
+
+      <h3>1.3 Requisitos de Configuración para el Pianista</h3>
+      <p>Para ejecutar y asimilar fluidamente este manual, el intérprete debe configurar su entorno de estudio con los siguientes elementos:</p>
+      <ol>
+        <li><strong>Teclado o Piano:</strong> Teclado de al menos 61 teclas (idealmente 88 teclas con mecanismo de martillo y respuesta dinámica al tacto) para apreciar el balance armónico de los registros graves y agudos.</li>
+        <li><strong>Postura y Digitación:</strong> Hombros relajados, antebrazos paralelos al suelo y muñecas flexibles. Al construir cuatriadas (acordes de cuatro notas), se recomienda asignar dedos <strong>1-2-3-5</strong> (pulgar, índice, medio, meñique) en la mano derecha para posiciones cerradas estándar, reservando la mano izquierda para fundamentales o intervalos de décima.</li>
+        <li><strong>Nomenclatura Estricta:</strong> Uso exclusivo del sistema anglosajón o americano (A, B, C, D, E, F, G) vinculado siempre a su respectivo grado escalar en función de la tónica C(I).</li>
+      </ol>
+    </div>
+
+    <div class="tab-footer-nav" id="footer-nav-1"></div>
+  </section>
+
+  <!-- PESTAÑA 2: MATRIZ DE ACORDES -->
+  <section class="tab-panel" id="sec-2" data-t="Anatomía Armónica y Matriz de Acordes">
+    <div class="card">
+      <h2>2. Anatomía Armónica y Matriz de Acordes</h2>
+      <p>Para comprender de dónde provienen las nuevas sonoridades, debemos comparar el mapa diatónico nativo contra el mapa modal importado.</p>
+
+      <h3>2.1 El Ecosistema de C(I) Mayor (Sin Alteraciones)</h3>
+      <p>En la tonalidad de C(I) mayor, la escala natural está compuesta por las notas <strong>C(I), D(II), E(III), F(IV), G(V), A(VI) y B(VII)</strong>, sin sostenidos ni bemoles. Al generar cuatriadas diatónicas por superposición de terceras sobre cada peldaño, obtenemos la paleta básica:</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Grado</th>
+              <th>Acorde</th>
+              <th>Notas Constitutivas</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Grado I</td><td><strong>Cmaj7</strong></td><td>C(I) - E(III) - G(V) - B(VII)</td></tr>
+            <tr><td>Grado II</td><td><strong>Dm7</strong></td><td>D(II) - F(IV) - A(VI) - C(I)</td></tr>
+            <tr><td>Grado III</td><td><strong>Em7</strong></td><td>E(III) - G(V) - B(VII) - D(II)</td></tr>
+            <tr><td>Grado IV</td><td><strong>Fmaj7</strong></td><td>F(IV) - A(VI) - C(I) - E(III)</td></tr>
+            <tr><td>Grado V</td><td><strong>G7</strong></td><td>G(V) - B(VII) - D(II) - F(IV)</td></tr>
+            <tr><td>Grado VI</td><td><strong>Am7</strong></td><td>A(VI) - C(I) - E(III) - G(V)</td></tr>
+            <tr><td>Grado VII</td><td><strong>Bm7b5</strong></td><td>B(VII) - D(II) - F(IV) - A(VI)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>2.2 El Ecosistema de C(I) Menor (3 Bemoles: Bb, Eb, Ab)</h3>
+      <p>El paralelo menor estricto, C(I) menor eólico (o natural), posee una armadura con tres bemoles: <strong>Bb(bVII), Eb(bIII) y Ab(bVI)</strong>. Su escala se compone de las notas <strong>C(I), D(II), Eb(bIII), F(IV), G(V), Ab(bVI) y Bb(bVII)</strong>. Esta escala comparte la misma armadura que su relativo mayor, Eb(bIII) mayor.</p>
+
+      <h3>2.3 Catálogo de Acordes Disponibles de Intercambio Modal</h3>
+      <p>Al construir las cuatriadas utilizando la armadura de tres bemoles de C(I) menor, se genera el repertorio disponible para importar a C(I) mayor:</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Acorde y Grado</th>
+              <th>Notas Constitutivas</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td><strong>Cm7 (Grado Im7)</strong></td><td>C(I) - Eb(bIII) - G(V) - Bb(bVII)</td></tr>
+            <tr><td>2</td><td><strong>Dm7b5 (Grado IIm7b5)</strong></td><td>D(II) - F(IV) - Ab(bVI) - C(I)</td></tr>
+            <tr><td>3</td><td><strong>Ebmaj7 (Grado bIIImaj7)</strong></td><td>Eb(bIII) - G(V) - Bb(bVII) - D(II)</td></tr>
+            <tr><td>4</td><td><strong>Fm7 (Grado IVm7)</strong></td><td>F(IV) - Ab(bVI) - C(I) - Eb(bIII)</td></tr>
+            <tr><td>5</td><td><strong>Gm7 (Grado Vm7)</strong></td><td>G(V) - Bb(bVII) - D(II) - F(IV)</td></tr>
+            <tr><td>6</td><td><strong>Abmaj7 (Grado bVImaj7)</strong></td><td>Ab(bVI) - C(I) - Eb(bIII) - G(V)</td></tr>
+            <tr><td>7</td><td><strong>Bb7 (Grado bVII7)</strong></td><td>Bb(bVII) - D(II) - F(IV) - Ab(bVI)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-footer-nav" id="footer-nav-2"></div>
+  </section>
+
+  <!-- PESTAÑA 3: ÁREAS TONALES -->
+  <section class="tab-panel" id="sec-3" data-t="Mapeo de Áreas Tonales y Funciones Armónicas">
+    <div class="card">
+      <h2>3. Mapeo de Áreas Tonales y Funciones Armónicas</h2>
+      <p>No basta con disponer de acordes; es imperativo entender qué función cumplen para ubicarlos con maestría auditiva. Las áreas tonales agrupan los acordes según su nivel de tensión respecto a la tónica.</p>
+
+      <h3>3.1 Las Tres Áreas Tonales en Mayor</h3>
+      <p>En C(I) mayor, los siete acordes se clasifican en tres energías dinámicas:</p>
+      <div class="card-sub">
+        <p><strong>• Área de Tónica (Estabilidad Plena):</strong> Cmaj7 [I], Em7 [III], Am7 [VI]. Son el reposo, el hogar y la resolución.</p>
+        <p><strong>• Área de Subdominante (Estabilidad Media / Tensión Moderada):</strong> Dm7 [II], Fmaj7 [IV]. Generan una sensación de movimiento suave y despegue.</p>
+        <p style="margin-bottom:0;"><strong>• Área de Dominante (Máxima Tensión y Necesidad de Resolución):</strong> G7 [V], Bm7b5 [VII]. Contienen el tritono diatónico que exige resolver hacia el área de tónica.</p>
+      </div>
+
+      <h3>3.2 Distribución de Áreas en C(I) Menor (Modelo de Eb Mayor)</h3>
+      <p>Para determinar con rapidez qué función desempeña cada acorde prestado de C(I) menor, resulta sumamente práctico observar su relación con su armadura gemela, <strong>Eb(bIII) mayor</strong>:</p>
+      <ul>
+        <li><strong>Área de Tónica Menor:</strong> Ebmaj7 (I en Eb mayor), Gm7 (III en Eb mayor), Cm7 (VI en Eb mayor).</li>
+        <li><strong>Área de Subdominante Menor:</strong> Fm7 (II en Eb mayor), Abmaj7 (IV en Eb mayor).</li>
+        <li><strong>Área de Dominante Menor:</strong> Bb7 (V en Eb mayor), Dm7b5 (VII en Eb mayor).</li>
+      </ul>
+
+      <h3>3.3 Comportamiento y Estabilidad de Cada Familia</h3>
+      <p>Los acordes provenientes del <strong>área de subdominante menor (Fm7 y Abmaj7)</strong> son con diferencia los más célebres, emotivos y empleados en la música contemporánea, debido a la presencia magnética de la nota <strong>Ab(bVI)</strong>, que ejerce una potente atracción cromática descendente hacia <strong>G(V)</strong>, la quinta de la tónica C(I).</p>
+    </div>
+
+    <div class="tab-footer-nav" id="footer-nav-3"></div>
+  </section>
+
+  <!-- PESTAÑA 4: PROCEDIMIENTOS -->
+  <section class="tab-panel" id="sec-4" data-t="Procedimientos Prácticos de Implementación">
+    <div class="card">
+      <h2>4. Procedimientos Prácticos de Implementación</h2>
+      <p>Rubén Sbarsky sistematiza la aplicación del intercambio modal mediante tres estrategias directas y eficaces:</p>
+
+      <h3>4.1 Procedimiento 1: Sustitución por Áreas Tonales Afines</h3>
+      <p>Tomamos una progresión funcional estándar en modo mayor (por ejemplo, el arquetípico <strong>Dm7 - G7 - Cmaj7</strong> o <strong>II - V - I</strong>) e identificamos la función del acorde que deseamos alterar:</p>
+      <ol>
+        <li>Identificamos que <strong>Dm7</strong> pertenece al área de subdominante mayor.</li>
+        <li>Lo reemplazamos por cualquier acorde del área de subdominante menor: <strong>Fm7</strong> o <strong>Abmaj7</strong>.</li>
+        <li>Opciones resultantes listas para tocar:
+          <ul>
+            <li><strong>Fm7 - G7 - Cmaj7</strong></li>
+            <li><strong>Abmaj7 - G7 - Cmaj7</strong></li>
+            <li><strong>Dm7b5 - G7 - Cmaj7</strong> (al tomar el semidisminuido Dm7b5, que comparte las notas F(IV), Ab(bVI) y C(I) con Fm7).</li>
+          </ul>
+        </li>
+      </ol>
+
+      <h3>4.2 Procedimiento 2: La Cadencia "Backdoor ii-V"</h3>
+      <p>Esta fórmula de oro del jazz y la música popular conecta un acorde de subdominante menor con un dominante de intercambio modal antes de resolver en la tónica mayor:</p>
+      <div class="card-sub">
+        <p><strong>Fórmula estructural:</strong> IVm7 → bVII7 → Imaj7</p>
+        <p><strong>En C(I) mayor:</strong> <strong>Fm7 → Bb7 → Cmaj7</strong></p>
+        <p style="margin-bottom:0;"><strong>Mecánica sonora:</strong> Bb7 contiene las notas Bb(bVII), D(II), F(IV) y Ab(bVI). Resuelve hacia Cmaj7 [C(I) - E(III) - G(V) - B(VII)] mediante suaves resoluciones por semitono: Ab(bVI) desciende a G(V), y Bb(bVII) asciende o resuelve directamente sobre el entorno de C(I).</p>
+      </div>
+
+      <h3>4.3 Procedimiento 3: Movimientos de Bajo Fuertes en el Piano</h3>
+      <p>El bajo de la mano izquierda gobierna la solidez armónica. Los movimientos de bajo más robustos e incontestables son:</p>
+      <ol>
+        <li><strong>Distancia de Tono:</strong> Desde C(I), mover el bajo a D(II) con <strong>Dm7b5</strong>, o a Bb(bVII) con <strong>Bb7</strong>.</li>
+        <li><strong>Distancia de Cuarta Ascendente / Quinta Descendente:</strong> Desde C(I), saltar una cuarta justa hacia arriba a F(IV) con <strong>Fm7</strong>.</li>
+        <li><strong>Permanencia en la Misma Nota (Unísono):</strong> Mantener el bajo en C(I) y cambiar inmediatamente la cualidad de <strong>Cmaj7</strong> a <strong>Cm7</strong>.</li>
+      </ol>
+    </div>
+
+    <div class="tab-footer-nav" id="footer-nav-4"></div>
+  </section>
+
+  <!-- PESTAÑA 5: ESCALAS Y MODOS -->
+  <section class="tab-panel" id="sec-5" data-t="Asignación Modal y Escalas Correspondientes">
+    <div class="card">
+      <h2>5. Asignación Modal y Escalas Correspondientes</h2>
+      <p>Al improvisar melodías o diseñar voicings al piano sobre acordes de intercambio modal, debemos utilizar la escala que le corresponde a dicho acorde dentro de su tonalidad de origen (la escala con 3 bemoles).</p>
+
+      <h3>5.1 El Principio de Derivación Escalar</h3>
+      <p><strong>La regla es uniforme:</strong> si el acorde fue extraído de la armadura de 3 bemoles (Eb, Ab, Bb), la escala que se toca sobre él son las 7 notas de esa misma armadura comenzando desde la fundamental del acorde prestado.</p>
+
+      <h3>5.2 Correspondencia de Modos para Cada Grado Prestado</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Acorde Prestado</th>
+              <th>Modo Correspondiente</th>
+              <th>Notas de la Escala</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Dm7b5</strong></td>
+              <td>Modo Lócrido</td>
+              <td>D(II) - Eb(bIII) - F(IV) - G(V) - Ab(bVI) - Bb(bVII) - C(I)</td>
+            </tr>
+            <tr>
+              <td><strong>Ebmaj7</strong></td>
+              <td>Modo Jónico de Eb(bIII) mayor</td>
+              <td>Eb(bIII) - F(IV) - G(V) - Ab(bVI) - Bb(bVII) - C(I) - D(II)</td>
+            </tr>
+            <tr>
+              <td><strong>Fm7</strong></td>
+              <td>Modo Dórico de F(IV)</td>
+              <td>F(IV) - G(V) - Ab(bVI) - Bb(bVII) - C(I) - D(II) - Eb(bIII)</td>
+            </tr>
+            <tr>
+              <td><strong>Gm7</strong></td>
+              <td>Modo Frigio de G(V)</td>
+              <td>G(V) - Ab(bVI) - Bb(bVII) - C(I) - D(II) - Eb(bIII) - F(IV)</td>
+            </tr>
+            <tr>
+              <td><strong>Abmaj7</strong></td>
+              <td>Modo Lidio de Ab(bVI) <em>(4ª aum. D(II))</em></td>
+              <td>Ab(bVI) - Bb(bVII) - C(I) - D(II) - Eb(bIII) - F(IV) - G(V)</td>
+            </tr>
+            <tr>
+              <td><strong>Bb7</strong></td>
+              <td>Modo Mixolidio de Bb(bVII)</td>
+              <td>Bb(bVII) - C(I) - D(II) - Eb(bIII) - F(IV) - G(V) - Ab(bVI)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>5.3 Digitación y Rutinas de Escalas para Teclado</h3>
+      <p>Practica cada modo en una octava ascendente y descendente con metrónomo a 80-90 BPM, prestando especial atención al paso del pulgar (dedo 1) tras los bemoles Eb(bIII), Ab(bVI) y Bb(bVII), y escuchando cómo la nota <strong>D(II) natural</strong> sobre Abmaj7 produce la sonoridad luminosa del modo Lidio.</p>
+    </div>
+
+    <div class="tab-footer-nav" id="footer-nav-5"></div>
+  </section>
+
+  <!-- PESTAÑA 6: 10 CASOS PRÁCTICOS -->
+  <section class="tab-panel" id="sec-6" data-t="10 Casos Prácticos al Piano Paso a Paso">
+    <div class="card">
+      <h2>7. 10 Ejemplos Prácticos al Piano Paso a Paso</h2>
+      <p>Cada ejemplo está diseñado en tonalidad de <strong>C(I) mayor</strong>, especificando notas y grados exactos para ambas manos. Marca cada casilla conforme los domines al teclado:</p>
+
+      <div class="card-sub">
+        <label class="check-item"><input type="checkbox" class="progress-check" data-key="ex1"><span><strong>Ejemplo 1: Sustitución de Dm7 por Dm7b5</strong> — <em>Concepto: Aumento de tensión en el segundo grado.</em></span></label>
+        <ul>
+          <li><strong>Compás 1 (Dm7b5):</strong> Mano izquierda en D(II); mano derecha: F(IV) - Ab(bVI) - C(I).</li>
+          <li><strong>Compás 2 (G7):</strong> Mano izquierda en G(V); mano derecha: F(IV) - B(VII) - D(II).</li>
+          <li><strong>Compás 3 (Cmaj7):</strong> Mano izquierda en C(I); mano derecha: E(III) - G(V) - B(VII).</li>
+        </ul>
+      </div>
+
+      <div class="card-sub">
+        <label class="check-item"><input type="checkbox" class="progress-check" data-key="ex2"><span><strong>Ejemplo 2: Color Romántico con Abmaj7 sustituyendo a Dm7</strong> — <em>Concepto: Inicio de subdominante menor en el sexto grado bemol.</em></span></label>
+        <ul>
+          <li><strong>Compás 1 (Abmaj7):</strong> Mano izquierda en Ab(bVI); mano derecha: C(I) - Eb(bIII) - G(V).</li>
+          <li><strong>Compás 2 (G7):</strong> Mano izquierda en G(V); mano derecha: B(VII) - D(II) - F(IV).</li>
+          <li><strong>Compás 3 (Cmaj7):</strong> Mano izquierda en C(I); mano derecha: E(III) - G(V) - C(I).</li>
+        </ul>
+      </div>
+
+      <div class="card-sub">
+        <label class="check-item"><input type="checkbox" class="progress-check" data-key="ex3"><span><strong>Ejemplo 3: El Giro Emblemático IV - iv - I</strong> — <em>Concepto: Contraste directo entre subdominante mayor y subdominante menor.</em></span></label>
+        <ul>
+          <li><strong>Compás 1 (Fmaj7):</strong> Mano izquierda en F(IV); mano derecha: A(VI) - C(I) - E(III).</li>
+          <li><strong>Compás 2 (Fm7):</strong> Mano izquierda en F(IV); mano derecha: Ab(bVI) - C(I) - Eb(bIII).</li>
+          <li><strong>Compás 3 (Cmaj7):</strong> Mano izquierda en C(I); mano derecha: G(V) - B(VII) - E(III).</li>
+        </ul>
+      </div>
+
+      <div class="card-sub">
+        <label class="check-item"><input type="checkbox" class="progress-check" data-key="ex4"><span><strong>Ejemplo 4: Cadencia Completa Backdoor (Fm7 - Bb7 - Cmaj7)</strong> — <em>Concepto: La resolución indirecta favorita del jazz.</em></span></label>
+        <ul>
+          <li><strong>Compás 1 (Fm7):</strong> Mano izquierda en F(IV); mano derecha: Ab(bVI) - C(I) - Eb(bIII).</li>
+          <li><strong>Compás 2 (Bb7):</strong> Mano izquierda en Bb(bVII); mano derecha: Ab(bVI) - D(II) - F(IV).</li>
+          <li><strong>Compás 3 (Cmaj7):</strong> Mano izquierda en C(I); mano derecha: G(V) - B(VII) - E(III).</li>
+        </ul>
+      </div>
+
+      <div class="card-sub">
+        <label class="check-item"><input type="checkbox" class="progress-check" data-key="ex5"><span><strong>Ejemplo 5: Descenso Cromático de Bajo (Abmaj7 - G7 - Cmaj7)</strong> — <em>Concepto: El bajo desciende por semitono hacia el dominante.</em></span></label>
+        <ul>
+          <li><strong>Compás 1 (Abmaj7):</strong> Mano izquierda en Ab(bVI); mano derecha: G(V) - C(I) - Eb(bIII).</li>
+          <li><strong>Compás 2 (G7):</strong> Mano izquierda en G(V); mano derecha: F(IV) - B(VII) - D(II).</li>
+          <li><strong>Compás 3 (Cmaj7):</strong> Mano izquierda en C(I); mano derecha: E(III) - G(V) - C(I).</li>
+        </ul>
+      </div>
+
+      <div class="card-sub">
+        <label class="check-item"><input type="checkbox" class="progress-check" data-key="ex6"><span><strong>Ejemplo 6: Llegada por Tono Superior al Dominante (Dm7b5 - G7 - Cmaj7)</strong> — <em>Concepto: Movimiento de bajo de tono entero descendente de D(II) a C(I) a través de G(V).</em></span></label>
+        <ul>
+          <li><strong>Compás 1 (Dm7b5):</strong> Mano izquierda en D(II); mano derecha: C(I) - F(IV) - Ab(bVI).</li>
+          <li><strong>Compás 2 (G7b9):</strong> Mano izquierda en G(V); mano derecha: B(VII) - F(IV) - Ab(bVI).</li>
+          <li><strong>Compás 3 (Cmaj7):</strong> Mano izquierda en C(I); mano derecha: B(VII) - E(III) - G(V).</li>
+        </ul>
+      </div>
+
+      <div class="card-sub">
+        <label class="check-item"><input type="checkbox" class="progress-check" data-key="ex7"><span><strong>Ejemplo 7: Retención de Raíz Inmediata (Cmaj7 a Cm7)</strong> — <em>Concepto: El choque emotivo de oscurecer la tónica sin mover el bajo.</em></span></label>
+        <ul>
+          <li><strong>Compás 1 (Cmaj7):</strong> Mano izquierda en C(I); mano derecha: E(III) - G(V) - B(VII).</li>
+          <li><strong>Compás 2 (Cm7):</strong> Mano izquierda en C(I); mano derecha: Eb(bIII) - G(V) - Bb(bVII).</li>
+          <li><strong>Compás 3 (F7):</strong> Mano izquierda en F(IV); mano derecha: Eb(bIII) - A(VI) - C(I).</li>
+          <li><strong>Compás 4 (Cmaj7):</strong> Mano izquierda en C(I); mano derecha: E(III) - G(V) - B(VII).</li>
+        </ul>
+      </div>
+
+      <div class="card-sub">
+        <label class="check-item"><input type="checkbox" class="progress-check" data-key="ex8"><span><strong>Ejemplo 8: Salto de Cuarta Ascendente Directo a Subdominante Menor</strong> — <em>Concepto: Movimiento de bajo fuerte desde la tónica a la cuarta.</em></span></label>
+        <ul>
+          <li><strong>Compás 1 (Cmaj7):</strong> Mano izquierda en C(I); mano derecha: G(V) - C(I) - E(III).</li>
+          <li><strong>Compás 2 (Fm7):</strong> Mano izquierda en F(IV); mano derecha: Ab(bVI) - C(I) - Eb(bIII).</li>
+          <li><strong>Compás 3 (Cmaj7):</strong> Mano izquierda en C(I); mano derecha: G(V) - C(I) - E(III).</li>
+        </ul>
+      </div>
+
+      <div class="card-sub">
+        <label class="check-item"><input type="checkbox" class="progress-check" data-key="ex9"><span><strong>Ejemplo 9: Salto al bIII Majestuoso (Cmaj7 - Ebmaj7 - Cmaj7)</strong> — <em>Concepto: Impacto sonoro heroico y cinematográfico.</em></span></label>
+        <ul>
+          <li><strong>Compás 1 (Cmaj7):</strong> Mano izquierda en C(I); mano derecha: E(III) - G(V) - B(VII).</li>
+          <li><strong>Compás 2 (Ebmaj7):</strong> Mano izquierda en Eb(bIII); mano derecha: G(V) - Bb(bVII) - D(II).</li>
+          <li><strong>Compás 3 (Cmaj7):</strong> Mano izquierda en C(I); mano derecha: E(III) - G(V) - B(VII).</li>
+        </ul>
+      </div>
+
+      <div class="card-sub">
+        <label class="check-item"><input type="checkbox" class="progress-check" data-key="ex10"><span><strong>Ejemplo 10: Cadencia Épica Pop / Balada (Cmaj7 - Abmaj7 - Bb7 - Cmaj7)</strong> — <em>Concepto: La cadencia "Mario Bros / Épica", con doble préstamo modal en ascenso.</em></span></label>
+        <ul>
+          <li><strong>Compás 1 (Cmaj7):</strong> Mano izquierda en C(I); mano derecha: E(III) - G(V) - C(I).</li>
+          <li><strong>Compás 2 (Abmaj7):</strong> Mano izquierda en Ab(bVI); mano derecha: Eb(bIII) - G(V) - C(I).</li>
+          <li><strong>Compás 3 (Bb7):</strong> Mano izquierda en Bb(bVII); mano derecha: F(IV) - Ab(bVI) - D(II).</li>
+          <li><strong>Compás 4 (Cmaj7):</strong> Mano izquierda en C(I); mano derecha: E(III) - G(V) - C(I).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tab-footer-nav" id="footer-nav-6"></div>
+  </section>
+
+  <!-- PESTAÑA 7: 10 PROYECTOS -->
+  <section class="tab-panel" id="sec-7" data-t="10 Proyectos Integradores de Composición y Arreglo">
+    <div class="card">
+      <h2>8. 10 Proyectos Integradores de Composición y Arreglo</h2>
+      <p>Aplica lo aprendido en contextos reales de composición, jazz standards, música popular y bandas sonoras:</p>
+
+      <div class="card-sub">
+        <label class="check-item"><input type="checkbox" class="progress-check" data-key="pr1"><span><strong>Proyecto 1: Re-armonización de Balada Pop</strong></span></label>
+        <p>Reemplaza una cadencia repetitiva <strong>Cmaj7 - Am7 - Fmaj7 - G7</strong> transformándola en <strong>Cmaj7 - Am7 - Fm7 - G7</strong>. Observa cómo la llegada de Ab(bVI) en el compás 3 eleva instantáneamente la madurez emocional de la melodía.</p>
+      </div>
+
+      <div class="card-sub">
+        <label class="check-item"><input type="checkbox" class="progress-check" data-key="pr2"><span><strong>Proyecto 2: Estudio de Backdoor estilo Jazz Standard ("Lady Bird")</strong></span></label>
+        <p>Inspirado en la obra maestra de Tadd Dameron analizada por Rubén Sbarsky. Construye una progresión de 8 compases donde en el compás 1 y 2 tocas <strong>Cmaj7</strong>, seguido inmediatamente en el compás 3 y 4 por <strong>Fm7 - Bb7</strong> (el Backdoor ii-V), resolviendo de nuevo a <strong>Cmaj7</strong> en el compás 5.</p>
+      </div>
+
+      <div class="card-sub">
+        <label class="check-item"><input type="checkbox" class="progress-check" data-key="pr3"><span><strong>Proyecto 3: Bossa Nova con Tinte Menor</strong></span></label>
+        <p>Aplica el ritmo sincopado característico de Bossa Nova en compás de 2/4 alternando bajo en fundamentales y quintas: <strong>Cmaj7 (2 compases) → Dm7b5 (1 compás) → G7b9 (1 compás) → Cmaj7</strong>.</p>
+      </div>
+
+      <div class="card-sub">
+        <label class="check-item"><input type="checkbox" class="progress-check" data-key="pr4"><span><strong>Proyecto 4: Progresión Cinemática de Ciencia Ficción</strong></span></label>
+        <p>Utiliza el salto de terceras menores entre acordes mayores de intercambio: <strong>Cmaj7 → Ebmaj7 → Cmaj7 → Abmaj7</strong>. Toca arpegios fluidos con pedal de sustain en la mano derecha para evocar viajes espaciales y misticismo.</p>
+      </div>
+
+      <div class="card-sub">
+        <label class="check-item"><input type="checkbox" class="progress-check" data-key="pr5"><span><strong>Proyecto 5: Arreglo de Cole Porter ("Night and Day")</strong></span></label>
+        <p>Como señala Rubén Sbarsky, "Night and Day" es el ejemplo cumbre de intercambio modal. Modela la sección B del tema alternando rítmicamente entre <strong>Cmaj7</strong> y <strong>Abmaj7</strong> en compases de 4 tiempos con acordes en bloque.</p>
+      </div>
+
+      <div class="card-sub">
+        <label class="check-item"><input type="checkbox" class="progress-check" data-key="pr6"><span><strong>Proyecto 6: Neo-Soul con Voicings Abiertos y Fm7</strong></span></label>
+        <p>Toca voicings de 5 notas (raíz + 7ª en mano izquierda, 9ª + 3ª + 5ª en mano derecha): <strong>Fm9</strong> [Mano izquierda: F(IV) - Eb(bIII); Mano derecha: G(V) - Ab(bVI) - C(I)] resolviendo suavemente a <strong>Cmaj9</strong>.</p>
+      </div>
+
+      <div class="card-sub">
+        <label class="check-item"><input type="checkbox" class="progress-check" data-key="pr7"><span><strong>Proyecto 7: Cadencia de Videojuego (bVI - bVII - I)</strong></span></label>
+        <p>Construye la fanfarria heroica de victoria: <strong>Abmaj7 (compás 1) → Bb7 (compás 2) → Cmaj7 (compás 3)</strong>. Excelente para clímax enérgicos en bandas sonoras.</p>
+      </div>
+
+      <div class="card-sub">
+        <label class="check-item"><input type="checkbox" class="progress-check" data-key="pr8"><span><strong>Proyecto 8: Balada R&amp;B con Acordes Extendidos y Dm7b5</strong></span></label>
+        <p>Diseña un groove lento con swing: <strong>Cmaj7 - Em7 - Dm7b5 - G7(b13) - Cmaj9</strong>. En Dm7b5, añade la oncena G(V) en la melodía para crear un timbre aterciopelado.</p>
+      </div>
+
+      <div class="card-sub">
+        <label class="check-item"><input type="checkbox" class="progress-check" data-key="pr9"><span><strong>Proyecto 9: Pieza Minimalista con Pedal de Tónica C(I)</strong></span></label>
+        <p>Mantén ininterrumpidamente una nota C(I) en el bajo mientras la mano derecha transita lentamente entre tríadas superiores: <strong>C [C(I) - E(III) - G(V)] → Fm/C [C(I) - F(IV) - Ab(bVI)] → C [C(I) - E(III) - G(V)]</strong>.</p>
+      </div>
+
+      <div class="card-sub">
+        <label class="check-item"><input type="checkbox" class="progress-check" data-key="pr10"><span><strong>Proyecto 10: Coral Clásico Re-armonizado con Acordes Prestados</strong></span></label>
+        <p>Toma un himno tradicional a 4 voces y sustituye la cadencia plagal tradicional <strong>Fmaj7 → Cmaj7</strong> por la cadencia plagal menor <strong>Fm6 → Cmaj7</strong>, asegurando que la voz de soprano conduzca suavemente de Ab(bVI) a G(V).</p>
+      </div>
+    </div>
+
+    <div class="tab-footer-nav" id="footer-nav-7"></div>
+  </section>
+
+  <!-- PESTAÑA 8: GLOSARIO -->
+  <section class="tab-panel" id="sec-8" data-t="Glosario de Términos Técnicos">
+    <div class="card">
+      <h2>9. Glosario de Términos Técnicos</h2>
+      <p>Referencia rápida de conceptos armónicos y pianísticos empleados en todo el manual:</p>
+      <div class="card-sub">
+        <p><strong>Avoid Note (Nota a Evitar):</strong> Nota de la escala que genera una disonancia áspera de novena menor no resuelta contra una nota del acorde base; se utiliza como nota de paso y no se reposa sobre ella.</p>
+      </div>
+      <div class="card-sub">
+        <p><strong>Backdoor ii-V:</strong> Cadencia de sustitución donde se emplean el IV menor y el bVII dominante (ej. Fm7 - Bb7) para resolver por la "puerta trasera" a la tónica mayor Cmaj7.</p>
+      </div>
+      <div class="card-sub">
+        <p><strong>Cuatriada:</strong> Acorde formado por cuatro notas superpuestas por terceras (fundamental, 3ª, 5ª y 7ª).</p>
+      </div>
+      <div class="card-sub">
+        <p><strong>Intercambio Modal:</strong> Técnica armónica que importa acordes y sonoridades de una escala o modo paralelo sin abandonar la tónica principal.</p>
+      </div>
+      <div class="card-sub">
+        <p><strong>Modo Dórico:</strong> Segundo modo de la escala mayor; escala menor con sexta mayor característica.</p>
+      </div>
+      <div class="card-sub">
+        <p><strong>Modo Lidio:</strong> Cuarto modo de la escala mayor; escala mayor con cuarta aumentada característica.</p>
+      </div>
+      <div class="card-sub">
+        <p><strong>Modo Lócrido:</strong> Séptimo modo de la escala mayor; escala menor con segunda menor y quinta disminuida.</p>
+      </div>
+      <div class="card-sub">
+        <p><strong>Modo Mixolidio:</strong> Quinto modo de la escala mayor; escala mayor con séptima menor.</p>
+      </div>
+      <div class="card-sub">
+        <p><strong>Movimiento de Bajo Fuerte:</strong> Desplazamiento interválico del bajo por tono, semitono, cuarta ascendente/quinta descendente o permanencia en unísono que confiere solidez a la progresión.</p>
+      </div>
+      <div class="card-sub">
+        <p><strong>Paralelo Menor:</strong> Escala menor que comparte exactamente la misma tónica fundamental que la escala mayor de referencia (ej. C menor respecto a C mayor).</p>
+      </div>
+      <div class="card-sub">
+        <p><strong>Relativo Menor:</strong> Escala menor construida sobre el sexto grado de la escala mayor, compartiendo su misma armadura de clave pero con distinta tónica (ej. A menor respecto a C mayor).</p>
+      </div>
+      <div class="card-sub">
+        <p><strong>Subdominante Menor:</strong> Función armónica que reúne los acordes del modo menor que contienen el grado bVI (como Fm7 y Abmaj7 en C menor).</p>
+      </div>
+      <div class="card-sub">
+        <p style="margin-bottom:0;"><strong>Tono y Semitono:</strong> Unidades básicas de distancia interválica en el sistema temperado occidental.</p>
+      </div>
+    </div>
+
+    <div class="tab-footer-nav" id="footer-nav-8"></div>
+  </section>
+
+  <!-- PESTAÑA 9: 33 PREGUNTAS (Q&A) -->
+  <section class="tab-panel" id="sec-9" data-t="33 Preguntas (Q&A) por Nivel de Dificultad">
+    <div class="card">
+      <h2>10. Banco de 33 Preguntas y Respuestas (Nivel 1, Nivel 2 y Nivel 3)</h2>
+      <p>Pon a prueba y consolida tus conocimientos. Por defecto las respuestas están plegadas para que puedas autoevaluarte antes de abrir cada tarjeta.</p>
+
+      <div class="qa-controls">
+        <button class="btn-action" id="btn-expand-all">+ Desplegar todas respuestas</button>
+        <button class="btn-secondary" id="btn-collapse-all">- Plegar todas las respuestas</button>
+      </div>
+
+      <h3><span class="badge">NIVEL 1 — BÁSICO (Preguntas 1 a 11)</span></h3>
+
+      <details class="qa-item">
+        <summary>1. ¿Qué es exactamente el intercambio modal?</summary>
+        <div class="qa-answer">Es tomar prestados acordes de una tonalidad menor paralela mientras nos encontramos en una tonalidad mayor, enriqueciendo la paleta de colores armónicos sin cambiar de centro tonal.</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>2. ¿Cuál es la diferencia entre tonalidad paralela y relativa?</summary>
+        <div class="qa-answer">La paralela comparte la misma tónica con distinta armadura (C mayor y C menor); la relativa comparte la misma armadura con distinta tónica (C mayor y A menor).</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>3. ¿De qué tonalidad se toman los acordes de intercambio modal más comunes en C(I) mayor?</summary>
+        <div class="qa-answer">De la tonalidad de C(I) menor, cuya armadura tiene 3 bemoles [Bb(bVII), Eb(bIII) y Ab(bVI)].</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>4. ¿Cuáles son las tres notas bemoles presentes en C(I) menor?</summary>
+        <div class="qa-answer">Son Bb(bVII), Eb(bIII) y Ab(bVI).</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>5. ¿Qué es un acorde de cuatriada?</summary>
+        <div class="qa-answer">Un acorde compuesto por cuatro notas: fundamental, tercera, quinta y séptima.</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>6. ¿Cuáles son las tres áreas tonales en una tonalidad mayor?</summary>
+        <div class="qa-answer">Área de tónica (estable), área de subdominante (tensión media) y área de dominante (alta tensión).</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>7. ¿Qué acordes componen el área de subdominante en C(I) mayor?</summary>
+        <div class="qa-answer">Dm7 [grado II] y Fmaj7 [grado IV].</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>8. ¿Cuáles son los acordes de subdominante menor más usados de C(I) menor?</summary>
+        <div class="qa-answer">Fm7 y Abmaj7.</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>9. ¿Por qué la nota Ab(bVI) suena tan emotiva al resolver a C(I) mayor?</summary>
+        <div class="qa-answer">Porque genera una fuerte atracción de semitono descendente que resuelve de forma natural hacia G(V), la quinta de C(I) mayor.</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>10. ¿Qué significa el sistema americano de notas?</summary>
+        <div class="qa-answer">Es el sistema alfanumérico que designa las notas musicales con letras de la A a la G: A, B, C, D, E, F, G.</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>11. ¿Qué grado de la escala de C representa la nota G?</summary>
+        <div class="qa-answer">Representa el quinto grado, denotado como G(V).</div>
+      </details>
+
+      <h3><span class="badge badge-warm">NIVEL 2 — AVANZADO (Preguntas 12 a 22)</span></h3>
+
+      <details class="qa-item">
+        <summary>12. ¿Cómo se define la cadencia Backdoor ii-V?</summary>
+        <div class="qa-answer">Es una progresión formada por el cuarto grado menor y el séptimo grado bemol dominante [IVm7 - bVII7] que resuelve en el primer grado mayor [Imaj7].</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>13. ¿Cuáles son los acordes del Backdoor ii-V en la tonalidad de C(I) mayor?</summary>
+        <div class="qa-answer">Fm7 seguido de Bb7, resolviendo a Cmaj7.</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>14. ¿Qué notas componen el acorde Bb7?</summary>
+        <div class="qa-answer">Está formado por Bb(bVII), D(II), F(IV) y Ab(bVI).</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>15. ¿Cómo resuelve por voces el acorde Bb7 sobre Cmaj7?</summary>
+        <div class="qa-answer">Ab(bVI) desciende por semitono a G(V), y F(IV) desciende a E(III), mientras Bb(bVII) resuelve melódicamente hacia C(I).</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>16. ¿Qué modo corresponde tocar sobre el acorde Dm7b5?</summary>
+        <div class="qa-answer">El modo Lócrido de D(II) [segundo modo de la escala de Eb mayor / armadura de 3 bemoles].</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>17. ¿Qué modo corresponde sobre el acorde Abmaj7 de intercambio modal?</summary>
+        <div class="qa-answer">El modo Lidio de Ab(bVI), que incluye su cuarta aumentada D(II).</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>18. ¿Por qué Abmaj7 lleva modo Lidio y no Jónico?</summary>
+        <div class="qa-answer">Porque al mantener la armadura de 3 bemoles, la cuarta nota a partir de Ab(bVI) es D(II) natural, generando el intervalo característico de cuarta aumentada.</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>19. ¿Qué es un movimiento de bajo fuerte según Rubén Sbarsky?</summary>
+        <div class="qa-answer">Un salto de bajo a distancia de tono, semitono, cuarta ascendente, quinta descendente o el mantenimiento en la misma nota (unísono).</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>20. Desde C(I) mayor, ¿cuáles son los movimientos de bajo fuertes hacia acordes de intercambio modal?</summary>
+        <div class="qa-answer">A distancia de tono: Dm7b5 o Bb7; a distancia de cuarta ascendente: Fm7; en la misma nota: Cm7.</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>21. ¿Hay algún acorde de intercambio modal diatónico a distancia de semitono del bajo C(I)?</summary>
+        <div class="qa-answer">No, en el paralelo menor de C(I) no existen fundamentales a medio tono directo de C(I).</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>22. ¿Qué estándar de jazz inicia directamente con la progresión Backdoor?</summary>
+        <div class="qa-answer">El estándar "Lady Bird" de Tadd Dameron, en tonalidad de C(I) mayor.</div>
+      </details>
+
+      <h3><span class="badge" style="border-color:#a855f7;color:#c084fc;background:rgba(168,85,247,0.16);">NIVEL 3 — PRO (Preguntas 23 a 33)</span></h3>
+
+      <details class="qa-item">
+        <summary>23. ¿Cómo se analiza funcionalmente el tema "Night and Day" de Cole Porter respecto al intercambio modal?</summary>
+        <div class="qa-answer">Está concebido estructuralmente sobre la tensión constante entre la tónica C(I) mayor y acordes de intercambio modal, oscilando en su sección B directamente entre Cmaj7 y Abmaj7.</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>24. ¿Por qué Gm7 [Vm7] se utiliza con menos frecuencia que G7 en música tonal funcional?</summary>
+        <div class="qa-answer">Porque carece de la sensible B(VII), perdiendo el tritono y la fuerza resolutiva dominante hacia la tónica mayor.</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>25. ¿Cuál es la función del acorde Ebmaj7 [bIIImaj7] en C(I) mayor?</summary>
+        <div class="qa-answer">Actúa como un sustituto con función de tónica menor, aportando un sonido expansivo y solemne.</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>26. ¿Cómo se aplica la sustitución armónica en una progresión ii - V - I mayor?</summary>
+        <div class="qa-answer">Se reemplaza el acorde del área de subdominante mayor Dm7 por uno de subdominante menor (Fm7 o Abmaj7), o por Dm7b5.</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>27. ¿Qué notas forman el tritono en el acorde Bb7 y cómo resuelve al área de tónica?</summary>
+        <div class="qa-answer">Las notas D(II) y Ab(bVI). Ab(bVI) resuelve descendentemente a G(V), mientras D(II) puede sostenerse o resolver a C(I) o E(III).</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>28. ¿Cuál es la diferencia entre el uso de Fm6 y Fm7 en una cadencia plagal menor?</summary>
+        <div class="qa-answer">Fm6 incluye la nota D(II) [la sexta mayor], que anticipa la novena de Cmaj7 y refuerza la sonoridad clásica/jazzística sin chocar con la tonalidad.</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>29. ¿Qué precauciones melódicas deben tomarse al improvisar con la escala de C(I) mayor sobre Fm7?</summary>
+        <div class="qa-answer">No debe tocarse la nota E(III) natural ni la nota A(VI) natural, pues chocarían frontalmente con las notas constitutivas Eb(bIII) y Ab(bVI) del acorde menor.</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>30. ¿Cómo se estructuran los voicings abiertos en piano para evitar saturación en el registro grave?</summary>
+        <div class="qa-answer">Se sitúa la fundamental en la mano izquierda por debajo de C(I)3, mientras la mano derecha ejecuta las notas guía (3ª y 7ª) y extensiones por encima de C(I)4.</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>31. ¿Qué relación existe entre la escala menor melódica y el intercambio modal avanzado?</summary>
+        <div class="qa-answer">Aunque el intercambio modal básico proviene del modo eólico (menor natural), variantes avanzadas importan acordes del menor melódico o armónico (como el acorde IV7 de intercambio modal, ej. F7 con modo Lidio Dominante).</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>32. ¿Qué función armónica ejerce la progresión bVImaj7 - bVII7 - Imaj7 en la música de videojuegos y cine?</summary>
+        <div class="qa-answer">Funciona como una cadencia eólica o de doble préstamo ascendente que evita el tritono tradicional del dominante V7, produciendo un efecto heroico y triunfal.</div>
+      </details>
+
+      <details class="qa-item">
+        <summary>33. ¿Cuál es la regla de oro para retornar con éxito a la tonalidad mayor tras un intercambio modal?</summary>
+        <div class="qa-answer">Resolver siempre las notas alteradas [Eb(bIII), Ab(bVI), Bb(bVII)] de forma melódica suave hacia notas del acorde de tónica Cmaj7 o mediante un dominante V7 claro.</div>
+      </details>
+    </div>
+
+    <div class="tab-footer-nav" id="footer-nav-9"></div>
+  </section>
+
+  <!-- PESTAÑA 10: ERRORES -->
+  <section class="tab-panel" id="sec-10" data-t="Buenas Prácticas, Seguridad Armónica y Errores">
+    <div class="card">
+      <h2>6. Buenas Prácticas, Seguridad Armónica y Resolución de Errores</h2>
+
+      <h3>6.1 Reglas de Conducción de Voces</h3>
+      <ul>
+        <li><strong>Conducción de la nota Ab(bVI):</strong> Siempre que suene Ab(bVI) en un acorde prestado (Fm7, Abmaj7, Dm7b5 o Bb7), condúcela preferentemente hacia <strong>G(V)</strong> en el acorde siguiente. Esa resolución de medio tono descendente es la firma sonora del intercambio modal.</li>
+        <li><strong>Mantener notas comunes:</strong> Si pasas de Fmaj7 a Fm7, mantén en la mano derecha las notas C(I) y F(IV), cambiando únicamente la tercera A(VI) a Ab(bVI).</li>
+      </ul>
+
+      <h3>6.2 Evitar Choques Armónicos y Fricciones Indeseadas</h3>
+      <ul>
+        <li>Evita duplicar en la mano derecha la nota sensible <strong>B(VII)</strong> mientras el bajo o la armonía sostienen un acorde de intercambio que contenga <strong>Bb(bVII)</strong>, pues generará una disonancia áspera e incontrolada de novena menor.</li>
+        <li>En el acorde <strong>Abmaj7</strong>, ten cuidado de no tocar la nota Eb(bIII) en un registro grave simultáneamente con el bajo en Ab(bVI) para no enturbiar la claridad armónica.</li>
+      </ul>
+
+      <h3>6.3 Diagnóstico y Solución de Errores Comunes</h3>
+      <div class="card-sub">
+        <p><strong>❌ Problema 1:</strong> El acorde prestado suena como una modulación definitiva y se pierde la tonalidad original.</p>
+        <p style="margin-bottom:0;"><strong>✅ Solución:</strong> Resuelve inmediatamente a un acorde pilar de C(I) mayor (Cmaj7 o G7) y no permanezcas más de 1 o 2 compases en el acorde prestado.</p>
+      </div>
+      <div class="card-sub">
+        <p><strong>❌ Problema 2:</strong> La mano derecha suena saturada y pesada.</p>
+        <p style="margin-bottom:0;"><strong>✅ Solución:</strong> Utiliza voicings abiertos ("Shell voicings" o voicings tipo A/B de Bill Evans), colocando raíz en el bajo (mano izquierda) y 3ª y 7ª en la mano derecha.</p>
+      </div>
+      <div class="card-sub">
+        <p><strong>❌ Problema 3:</strong> Confundir el relativo menor (A menor) con el paralelo menor (C menor).</p>
+        <p style="margin-bottom:0;"><strong>✅ Solución:</strong> Verifica siempre que el acorde importado provenga de la armadura de 3 bemoles de C(I) menor [Bb, Eb, Ab], compartiendo la misma tónica C(I).</p>
+      </div>
+    </div>
+
+    <div class="tab-footer-nav" id="footer-nav-10"></div>
+  </section>
+
+  <!-- PESTAÑA 11: FUENTES -->
+  <section class="tab-panel" id="sec-11" data-t="Fuentes Fiables y Documentación Oficial">
+    <div class="card">
+      <h2>12. Fuentes Fiables y Documentación Oficial</h2>
+      <p>Toda la estructura teórica, ejemplos musicales y nomenclatura de este tutorial se basan en la siguiente fuente primaria oficial:</p>
+
+      <div class="card-sub">
+        <h3>1. Vídeo Tutorial Oficial en YouTube</h3>
+        <ul>
+          <li><strong>Título:</strong> Graduado en Berklee explica INTERCAMBIO MODAL</li>
+          <li><strong>Canal:</strong> Comamusical (Rubén Sbarsky)</li>
+          <li><strong>Contenido:</strong> Lección completa impartida por graduado de Berklee College of Music abordando la definición de intercambio modal de menor, áreas tonales, sustituciones armónicas, cadencia Backdoor ii-V, movimientos de bajo fuertes, modos y análisis de estándares ("Lady Bird", "Night and Day").</li>
+        </ul>
+        <div class="copy-box">
+          <div class="copy-text" id="url-youtube">https://youtube.com/watch?v=oRZZrVcKL68&amp;is=UPG1A1NLEB-7rrqX</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <a href="https://youtube.com/watch?v=oRZZrVcKL68&is=UPG1A1NLEB-7rrqX" target="_blank" rel="noopener noreferrer" class="btn-action">↗ Abrir enlace en nueva ventana</a>
+            <button class="btn-secondary copy-btn" data-copy-target="url-youtube">📋 Copiar URL</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-footer-nav" id="footer-nav-11"></div>
+  </section>
+
+  <!-- PESTAÑA 12: CRÉDITOS -->
+  <section class="tab-panel" id="sec-12" data-t="Créditos y Ficha Técnica">
+    <div class="card" style="text-align:center;">
+      <h2>CRÉDITOS</h2>
+
+      <!-- Segunda instancia sincronizada del SVG Animado -->
+      <div class="svg-stage" id="svg-host-credits" aria-label="Ilustración vectorial animada compartida sobre intercambio modal en el piano"></div>
+
+      <p style="font-size:0.92rem;color:var(--text-muted);max-width:520px;margin:10px auto 18px;">
+        Representación vectorial interactiva del puente armónico entre <strong>C(I) Mayor</strong> y su paralelo <strong>C(I) Menor</strong>, destacando los tres bemoles importados (Eb, Ab, Bb) sobre un teclado iluminado.
+      </p>
+
+      <div style="margin:20px 0;padding:18px;border-radius:14px;background:var(--bg-card-alt);border:1px solid var(--border-accent);">
+        <div style="font-size:2rem;font-weight:900;color:var(--accent);letter-spacing:0.5px;line-height:1.2;">
+          Rubén Sbarsky
+        </div>
+        <div style="font-size:1.1rem;font-weight:600;color:var(--text-main);margin-top:6px;">
+          Autor del tutorial
+        </div>
+      </div>
+
+      <div style="font-size:0.9rem;color:var(--text-muted);line-height:1.8;">
+        <p><strong>Método Pedagógico:</strong> Metodología Berklee College of Music • Comamusical</p>
+        <p><strong>Versión del Entregable:</strong> V001 (<code>tutorial_intercambio_modal_V001.html</code>)</p>
+        <p><strong>Fecha y Hora de Sincronización:</strong> 26/11/2026 — 16:50:05</p>
+      </div>
+    </div>
+
+    <div class="tab-footer-nav" id="footer-nav-12"></div>
+  </section>
+
+</main>
+
+<!-- Botones Flotantes Arrastrables -->
+<button class="fab-draggable" id="fab-home" aria-label="Ir a Inicio" title="Arrastrar o pulsar para ir a INICIO">🏠 INICIO</button>
+<button class="fab-draggable" id="fab-top" aria-label="Subir al comienzo de la pestaña" title="Arrastrar o pulsar para subir ARRIBA">⬆️ ARRIBA</button>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  const STORAGE_KEY = 'intercambio_modal_v001_state';
+  const sections = Array.from(document.querySelectorAll('section.tab-panel'));
+  const navChips = Array.from(document.querySelectorAll('.nav-scroll .chip[data-target]'));
+  const drawer = document.getElementById('dr');
+  const menuBtn = document.getElementById('mb');
+  const toastEl = document.getElementById('toast');
+
+  let currentTabIndex = 0;
+  let fontScale = 1;
+  let isLightTheme = false;
+  let animPaused = false;
+  let checkedItems = {};
+
+  function showToast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add('show');
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => {
+      toastEl.classList.remove('show');
+    }, 2600);
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (typeof parsed.fontScale === 'number') fontScale = parsed.fontScale;
+      if (typeof parsed.isLightTheme === 'boolean') isLightTheme = parsed.isLightTheme;
+      if (parsed.checkedItems && typeof parsed.checkedItems === 'object') {
+        checkedItems = parsed.checkedItems;
+      }
+    } catch (e) {
+      // Fallback silencioso si localStorage está bloqueado
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        fontScale,
+        isLightTheme,
+        checkedItems
+      }));
+    } catch (e) {
+      // Fallback silencioso
+    }
+  }
+
+  // Montaje único y con IDs únicos del SVG Hero y Créditos
+  const svgTemplateEl = document.getElementById('hero-svg-template');
+  const svgRawTemplate = svgTemplateEl ? svgTemplateEl.innerHTML : '';
+  if (svgTemplateEl) {
+    svgTemplateEl.remove();
+  }
+
+  function mountSvgInstance(containerId, suffix) {
+    const host = document.getElementById(containerId);
+    if (!host || !svgRawTemplate) return;
+    const uniqueSvg = svgRawTemplate
+      .replace(/__BG_GRAD__/g, 'bgGrad_' + suffix)
+      .replace(/__BRIDGE_GRAD__/g, 'bridgeGrad_' + suffix)
+      .replace(/__ORB_MAJOR__/g, 'orbMajor_' + suffix)
+      .replace(/__ORB_MINOR__/g, 'orbMinor_' + suffix)
+      .replace(/__GLOW__/g, 'glowFilter_' + suffix);
+    host.innerHTML = uniqueSvg;
+    if (animPaused) {
+      host.classList.add('svg-paused');
+    }
+  }
+
+  function ensureSvgsMounted() {
+    const homeHost = document.getElementById('svg-host-home');
+    const creditsHost = document.getElementById('svg-host-credits');
+    if (homeHost && !homeHost.querySelector('svg')) {
+      mountSvgInstance('svg-host-home', 'home_' + Date.now());
+    }
+    if (creditsHost && !creditsHost.querySelector('svg')) {
+      mountSvgInstance('svg-host-credits', 'credits_' + Date.now());
+    }
+  }
+
+  // Construcción del Drawer lateral de Índice
+  function buildDrawerIndex() {
+    sections.forEach((sec, idx) => {
+      const link = document.createElement('a');
+      link.href = '#sec-' + idx;
+      const label = sec.dataset.t || (sec.querySelector('h2') ? sec.querySelector('h2').textContent : 'Sección ' + idx);
+      link.textContent = (idx === 0 ? '' : idx + '. ') + label;
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        goToTab(idx);
+        toggleDrawer(false);
+      });
+      drawer.appendChild(link);
+    });
+  }
+
+  function toggleDrawer(forceState) {
+    const isOpen = typeof forceState === 'boolean' ? forceState : !drawer.classList.contains('o');
+    drawer.classList.toggle('o', isOpen);
+    menuBtn.setAttribute('aria-expanded', String(isOpen));
+  }
+
+  // Construcción de botones fijos Anterior / Siguiente al final de cada pestaña
+  function buildFooterNavs() {
+    sections.forEach((_, idx) => {
+      const container = document.getElementById('footer-nav-' + idx);
+      if (!container) return;
+
+      if (idx > 0) {
+        const prevTitle = navChips[idx - 1] ? navChips[idx - 1].textContent : 'Anterior';
+        const prevBtn = document.createElement('button');
+        prevBtn.className = 'btn-secondary';
+        prevBtn.textContent = '← Anterior: ' + prevTitle;
+        prevBtn.addEventListener('click', () => goToTab(idx - 1));
+        container.appendChild(prevBtn);
+      }
+
+      if (idx < sections.length - 1) {
+        const nextTitle = navChips[idx + 1] ? navChips[idx + 1].textContent : 'Siguiente';
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'btn-action';
+        nextBtn.textContent = 'Siguiente: ' + nextTitle + ' →';
+        nextBtn.addEventListener('click', () => goToTab(idx + 1));
+        container.appendChild(nextBtn);
+      }
+    });
+  }
+
+  // Navegación principal SPA
+  function goToTab(index) {
+    if (index < 0 || index >= sections.length) return;
+    currentTabIndex = index;
+
+    sections.forEach((sec, i) => {
+      sec.classList.toggle('active', i === index);
+    });
+
+    navChips.forEach((chip, i) => {
+      const active = i === index;
+      chip.classList.toggle('active', active);
+      if (active) {
+        chip.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }
+    });
+
+    Array.from(drawer.children).forEach((a, i) => {
+      a.classList.toggle('on', i === index);
+    });
+
+    if (index === 0) mountSvgInstance('svg-host-home', 'home');
+    if (index === 12) mountSvgInstance('svg-host-credits', 'credits');
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    updateProgressBar();
+  }
+
+  function updateProgressBar() {
+    const bar = document.getElementById('progress-bar');
+    const pct = ((currentTabIndex + 1) / sections.length) * 100;
+    bar.style.width = pct + '%';
+  }
+
+  // Buscador interno en tiempo real
+  const searchInput = document.getElementById('search-input');
+  searchInput.addEventListener('input', () => {
+    const query = searchInput.value.trim().toLowerCase();
+    if (!query) return;
+
+    const matchIndex = sections.findIndex(sec => sec.textContent.toLowerCase().includes(query));
+    if (matchIndex !== -1 && matchIndex !== currentTabIndex) {
+      goToTab(matchIndex);
+      showToast('Coincidencia encontrada en: ' + (navChips[matchIndex]?.textContent || 'Sección'));
+    }
+  });
+
+  // Controles de tamaño de fuente y tema
+  function applyVisualPrefs() {
+    document.documentElement.style.setProperty('--font-scale', String(fontScale));
+    document.body.classList.toggle('light-theme', isLightTheme);
+  }
+
+  document.getElementById('btn-font-inc').addEventListener('click', () => {
+    fontScale = Math.min(1.3, +(fontScale + 0.08).toFixed(2));
+    applyVisualPrefs();
+    saveState();
+  });
+
+  document.getElementById('btn-font-dec').addEventListener('click', () => {
+    fontScale = Math.max(0.84, +(fontScale - 0.08).toFixed(2));
+    applyVisualPrefs();
+    saveState();
+  });
+
+  document.getElementById('btn-theme').addEventListener('click', () => {
+    isLightTheme = !isLightTheme;
+    applyVisualPrefs();
+    saveState();
+  });
+
+  // Impresión y PDF con apertura temporal de desplegables y montaje de SVGs
+  document.getElementById('btn-print').addEventListener('click', () => {
+    mountSvgInstance('svg-host-home', 'print_home');
+    mountSvgInstance('svg-host-credits', 'print_credits');
+    const allDetails = Array.from(document.querySelectorAll('details.qa-item'));
+    const previouslyClosed = allDetails.filter(d => !d.open);
+    previouslyClosed.forEach(d => { d.open = true; });
+
+    try {
+      window.print();
+    } catch (err) {
+      showToast('Abre este archivo directamente en el navegador y utiliza Ctrl+P o Cmd+P');
+    }
+
+    setTimeout(() => {
+      previouslyClosed.forEach(d => { d.open = false; });
+    }, 500);
+  });
+
+  // Botones Desplegar / Plegar todas las respuestas Q&A
+  document.getElementById('btn-expand-all').addEventListener('click', () => {
+    document.querySelectorAll('details.qa-item').forEach(d => { d.open = true; });
+  });
+
+  document.getElementById('btn-collapse-all').addEventListener('click', () => {
+    document.querySelectorAll('details.qa-item').forEach(d => { d.open = false; });
+  });
+
+  // Botón Pausar / Reanudar animación SVG
+  document.getElementById('btn-toggle-anim').addEventListener('click', () => {
+    animPaused = !animPaused;
+    document.querySelectorAll('.svg-stage').forEach(stage => {
+      stage.classList.toggle('svg-paused', animPaused);
+    });
+    showToast(animPaused ? 'Animación pausada' : 'Animación reanudada');
+  });
+
+  // Copiar al portapapeles con fallback document.execCommand('copy')
+  function copyTextToClipboard(text) {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (e) {
+      ok = false;
+    }
+    document.body.removeChild(textarea);
+    if (ok) {
+      showToast('Texto copiado al portapapeles');
+    } else {
+      showToast('Selecciona y copia manualmente el texto del recuadro');
+    }
+  }
+
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-copy-target');
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) {
+        copyTextToClipboard(targetEl.textContent.trim());
+      }
+    });
+  });
+
+  // Persistencia de Checklists
+  document.querySelectorAll('.progress-check').forEach(chk => {
+    const key = chk.getAttribute('data-key');
+    if (checkedItems[key]) chk.checked = true;
+    chk.addEventListener('change', () => {
+      checkedItems[key] = chk.checked;
+      saveState();
+    });
+  });
+
+  // Botones flotantes arrastrables (INICIO y ARRIBA) compatibles con touch y mouse
+  function makeDraggableFab(el, onClickAction) {
+    let isDragging = false;
+    let moved = false;
+    let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+    function onStart(clientX, clientY) {
+      isDragging = true;
+      moved = false;
+      const rect = el.getBoundingClientRect();
+      startX = clientX;
+      startY = clientY;
+      origLeft = rect.left;
+      origTop = rect.top;
+      el.style.right = 'auto';
+      el.style.bottom = 'auto';
+      el.style.left = origLeft + 'px';
+      el.style.top = origTop + 'px';
+    }
+
+    function onMove(clientX, clientY) {
+      if (!isDragging) return;
+      const dx = clientX - startX;
+      const dy = clientY - startY;
+      if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+      const maxLeft = window.innerWidth - el.offsetWidth - 6;
+      const maxTop = window.innerHeight - el.offsetHeight - 6;
+      const nextLeft = Math.max(6, Math.min(maxLeft, origLeft + dx));
+      const nextTop = Math.max(64, Math.min(maxTop, origTop + dy));
+      el.style.left = nextLeft + 'px';
+      el.style.top = nextTop + 'px';
+    }
+
+    function onEnd() {
+      if (!isDragging) return;
+      isDragging = false;
+      if (!moved) {
+        onClickAction();
+      }
+    }
+
+    el.addEventListener('mousedown', (e) => onStart(e.clientX, e.clientY));
+    window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+    window.addEventListener('mouseup', onEnd);
+
+    el.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        onStart(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    el.addEventListener('touchmove', (e) => {
+      if (isDragging && e.touches.length === 1) {
+        onMove(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    el.addEventListener('touchend', onEnd);
+  }
+
+  makeDraggableFab(document.getElementById('fab-home'), () => goToTab(0));
+  makeDraggableFab(document.getElementById('fab-top'), () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // Eventos de navegación y drawer
+  navChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const target = Number(chip.getAttribute('data-target'));
+      goToTab(target);
+      toggleDrawer(false);
+    });
+  });
+
+  menuBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleDrawer();
+  });
+
+  document.getElementById('ix').addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleDrawer(true);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') toggleDrawer(false);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#dr') && !e.target.closest('#mb') && !e.target.closest('#ix')) {
+      toggleDrawer(false);
+    }
+  });
+
+  // Inicialización general
+  loadState();
+  applyVisualPrefs();
+  buildDrawerIndex();
+  buildFooterNavs();
+  mountSvgInstance('svg-host-home', 'home');
+  mountSvgInstance('svg-host-credits', 'credits');
+  goToTab(0);
+  setInterval(ensureSvgsMounted, 2000);
+})();
+</script>
+</body>
+</html>
