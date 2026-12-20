@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>V7 → V7#5 → Destinos Armónicos | Tutorial Interactivo de Armonía</title>
+
+  <!-- Tipografía Inter y JetBrains Mono para cifrados y notas -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tone.js para reproducción musical real de acordes y voces -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <!-- Configuración de Tailwind con la Paleta Oficial Terracota y Expreso -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            palette: {
+              pastel: '#FFD7D9',
+              salmon: '#F99490',
+              terracotta: '#DD6450',
+              sienna: '#A74926',
+              espresso: '#603218',
+              cream: '#FFF8F7',
+              blush: '#FFECEE',
+              bark: '#1F1008',
+              barkCard: '#2D170C',
+              barkBorder: '#4D2815',
+              mahogany: '#7D361C',
+              clay: '#C4553B',
+              rust: '#843B1F',
+              darkText: '#FFF1F0',
+              darkTextMuted: '#F8DDDC',
+              darkAlert: '#FFE7E8'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Estilos personalizados de scroll y transiciones suaves */
+    ::selection {
+      background-color: #FFD7D9;
+      color: #603218;
+    }
+
+    .hero-gradient {
+      background: linear-gradient(135deg, #603218 0%, #7D361C 50%, #A74926 100%);
+    }
+
+    .progress-gradient {
+      background: linear-gradient(90deg, #A74926 0%, #DD6450 50%, #F99490 100%);
+    }
+
+    .logo-badge-gradient {
+      background: linear-gradient(135deg, #DD6450 0%, #603218 100%);
+    }
+
+    /* Estilo del piano visual */
+    .piano-key-white {
+      transition: all 0.15s ease;
+    }
+    .piano-key-black {
+      transition: all 0.15s ease;
+    }
+
+    /* Animación pulso suave para botones de audio activos */
+    @keyframes soundWave {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    .playing-chord {
+      animation: soundWave 0.6s ease-in-out;
+      box-shadow: 0 0 0 4px rgba(221, 100, 80, 0.35);
+    }
+  </style>
+</head>
+<body class="bg-palette-cream text-palette-espresso dark:bg-palette-bark dark:text-palette-darkText font-sans antialiased transition-colors duration-300">
+
+  <!-- Barra de Progreso de Lectura Fija Superior -->
+  <div class="fixed top-0 left-0 right-0 h-1.5 z-50 bg-palette-blush dark:bg-palette-barkCard">
+    <div id="readingProgress" class="h-full progress-gradient transition-all duration-150" style="width: 0%;"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MENÚ SÁNDWICH ACCESIBLE DESDE CUALQUIER LUGAR DEL TUTORIAL            -->
+  <!-- ===================================================================== -->
+  <!-- Botón Flotante Superior Derecho (Siempre visible) -->
+  <div class="fixed top-4 right-4 z-50 flex items-center gap-2">
+    <!-- Botón de Cambio de Tema Claro / Oscuro -->
+    <button
+      id="themeToggleBtn"
+      onclick="toggleTheme()"
+      aria-label="Cambiar modo claro/oscuro"
+      title="Alternar tema claro / oscuro"
+      class="p-3 rounded-2xl bg-white/95 dark:bg-palette-barkCard/95 text-palette-espresso dark:text-palette-pastel border border-palette-pastel dark:border-palette-barkBorder shadow-lg hover:bg-palette-pastel/60 dark:hover:bg-palette-espresso transition-all backdrop-blur-md">
+      <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="5"></circle>
+        <path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+      </svg>
+      <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+      </svg>
+    </button>
+
+    <!-- Botón Menú Sándwich (Hamburguesa) -->
+    <button
+      id="sandwichBtn"
+      onclick="toggleMenu()"
+      aria-label="Abrir índice de navegación"
+      class="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-palette-sienna hover:bg-palette-espresso text-white font-semibold shadow-xl border border-palette-terracotta/40 transition-all active:scale-95">
+      <svg id="menuOpenIcon" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+      <svg id="menuCloseIcon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+      <span class="hidden sm:inline text-sm tracking-wide">Índice</span>
+    </button>
+  </div>
+
+  <!-- Overlay Oscuro para el Menú Sándwich -->
+  <div
+    id="menuOverlay"
+    onclick="toggleMenu(false)"
+    class="fixed inset-0 bg-palette-bark/60 backdrop-blur-xs z-40 hidden opacity-0 transition-opacity duration-300">
+  </div>
+
+  <!-- Panel Lateral Deslizable (Drawer del Menú Sándwich) -->
+  <aside
+    id="sandwichDrawer"
+    aria-label="Navegación del tutorial"
+    class="fixed top-0 right-0 h-full w-80 sm:w-96 max-w-[90vw] bg-white dark:bg-palette-barkCard border-l border-palette-pastel dark:border-palette-barkBorder z-50 transform translate-x-full transition-transform duration-300 ease-out flex flex-col shadow-2xl">
+
+    <!-- Cabecera del Drawer -->
+    <div class="p-5 hero-gradient text-white flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <!-- SVG Representativo IA Tutoriales / Música -->
+        <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-palette-pastel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+            <polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <span class="text-[11px] uppercase tracking-widest text-palette-pastel font-bold block">IA TUTORIALES</span>
+          <h2 class="font-bold text-base leading-tight">Índice del Tutorial</h2>
+        </div>
+      </div>
+      <button onclick="toggleMenu(false)" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Acciones rápidas dentro del Menú Sándwich -->
+    <div class="p-4 bg-palette-blush dark:bg-palette-bark border-b border-palette-pastel dark:border-palette-barkBorder flex gap-2">
+      <button
+        onclick="downloadHTMLDocument()"
+        class="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-palette-terracotta hover:bg-palette-sienna text-white text-xs font-bold shadow transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+        </svg>
+        Descargar HTML
+      </button>
+      <a
+        href="#laboratorio"
+        onclick="toggleMenu(false)"
+        class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder text-palette-espresso dark:text-palette-pastel text-xs font-bold hover:bg-palette-pastel/50 transition">
+        🎹 Piano Lab
+      </a>
+    </div>
+
+    <!-- Lista de Secciones -->
+    <nav class="flex-1 overflow-y-auto p-4 space-y-1.5 text-sm">
+      <a href="#inicio" onclick="toggleMenu(false)" class="nav-item block px-3.5 py-2.5 rounded-xl font-medium hover:bg-palette-blush dark:hover:bg-palette-bark text-palette-espresso dark:text-palette-darkText transition">🏠 Portada e Introducción</a>
+      <a href="#sec-1" onclick="toggleMenu(false)" class="nav-item block px-3.5 py-2.5 rounded-xl font-medium hover:bg-palette-blush dark:hover:bg-palette-bark text-palette-espresso dark:text-palette-darkText transition">1. Qué vamos a estudiar</a>
+      <a href="#sec-2" onclick="toggleMenu(false)" class="nav-item block px-3.5 py-2.5 rounded-xl font-medium hover:bg-palette-blush dark:hover:bg-palette-bark text-palette-espresso dark:text-palette-darkText transition">2. Qué es V7 (Estructura y Tritono)</a>
+      <a href="#sec-3" onclick="toggleMenu(false)" class="nav-item block px-3.5 py-2.5 rounded-xl font-medium hover:bg-palette-blush dark:hover:bg-palette-bark text-palette-espresso dark:text-palette-darkText transition">3. Cómo se construye V7#5</a>
+      <a href="#sec-4" onclick="toggleMenu(false)" class="nav-item block px-3.5 py-2.5 rounded-xl font-medium hover:bg-palette-blush dark:hover:bg-palette-bark text-palette-espresso dark:text-palette-darkText transition">4. Progresión principal: V7 → V7#5 → Imaj7</a>
+      <a href="#sec-5" onclick="toggleMenu(false)" class="nav-item block px-3.5 py-2.5 rounded-xl font-medium hover:bg-palette-blush dark:hover:bg-palette-bark text-palette-espresso dark:text-palette-darkText transition">5. Mapa general de otros destinos</a>
+      <a href="#sec-6" onclick="toggleMenu(false)" class="nav-item block px-3.5 py-2.5 rounded-xl font-medium hover:bg-palette-blush dark:hover:bg-palette-bark text-palette-espresso dark:text-palette-darkText transition">6. Análisis detallado destino por destino</a>
+      <a href="#sec-7" onclick="toggleMenu(false)" class="nav-item block px-3.5 py-2.5 rounded-xl font-medium hover:bg-palette-blush dark:hover:bg-palette-bark text-palette-espresso dark:text-palette-darkText transition">7. Función armónica vs. Conducción de voces</a>
+      <a href="#sec-8" onclick="toggleMenu(false)" class="nav-item block px-3.5 py-2.5 rounded-xl font-medium hover:bg-palette-blush dark:hover:bg-palette-bark text-palette-espresso dark:text-palette-darkText transition">8. Cómo practicarlo en el piano</a>
+      <a href="#sec-9" onclick="toggleMenu(false)" class="nav-item block px-3.5 py-2.5 rounded-xl font-medium hover:bg-palette-blush dark:hover:bg-palette-bark text-palette-espresso dark:text-palette-darkText transition">9. Otras tonalidades mayores (Sol, Fa, Re)</a>
+      <a href="#sec-10" onclick="toggleMenu(false)" class="nav-item block px-3.5 py-2.5 rounded-xl font-medium hover:bg-palette-blush dark:hover:bg-palette-bark text-palette-espresso dark:text-palette-darkText transition">10. Método universal en cualquier tono</a>
+      <a href="#sec-11" onclick="toggleMenu(false)" class="nav-item block px-3.5 py-2.5 rounded-xl font-medium hover:bg-palette-blush dark:hover:bg-palette-bark text-palette-espresso dark:text-palette-darkText transition">11. Los 5 errores frecuentes</a>
+      <a href="#sec-12" onclick="toggleMenu(false)" class="nav-item block px-3.5 py-2.5 rounded-xl font-medium hover:bg-palette-blush dark:hover:bg-palette-bark text-palette-espresso dark:text-palette-darkText transition">12. Hoja de práctica y checklist interactivo</a>
+      <a href="#sec-13" onclick="toggleMenu(false)" class="nav-item block px-3.5 py-2.5 rounded-xl font-medium hover:bg-palette-blush dark:hover:bg-palette-bark text-palette-espresso dark:text-palette-darkText transition">13. Resumen final y créditos</a>
+    </nav>
+
+    <!-- Pie del Drawer con Créditos -->
+    <div class="p-4 border-t border-palette-pastel dark:border-palette-barkBorder bg-palette-cream dark:bg-palette-bark text-[11px] text-palette-sienna dark:text-palette-salmon font-medium">
+      CRÉDITOS: RUBÉN SBARSKY.<br/>
+      FECHA 📆 : 13/12/2026. HORA 🕰: 19:25:32. VALENCIA
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- CONTENEDOR PRINCIPAL DEL TUTORIAL                                     -->
+  <!-- ===================================================================== -->
+  <main id="inicio" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-24 space-y-12">
+
+    <!-- =================================================================== -->
+    <!-- HERO / CABECERA EDITORIAL                                           -->
+    <!-- =================================================================== -->
+    <header class="hero-gradient rounded-3xl p-6 sm:p-10 text-white shadow-2xl relative overflow-hidden border border-palette-terracotta/30">
+      <!-- Decoración geométrica sutil de fondo -->
+      <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-palette-salmon/10 blur-2xl pointer-events-none"></div>
+      <div class="absolute -left-12 -bottom-12 w-56 h-56 rounded-full bg-palette-pastel/10 blur-2xl pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col gap-6">
+        <!-- Insignia superior con Logo SVG IA Tutoriales -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pr-24 sm:pr-32">
+          <div class="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-2xl bg-white/10 border border-white/20 backdrop-blur-sm">
+            <!-- Icono SVG inspirado en el escudo IA Tutoriales -->
+            <svg class="w-6 h-6 text-palette-pastel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+              <polygon points="10 8.5 15.5 12 10 15.5 10 8.5" fill="currentColor"/>
+            </svg>
+            <span class="text-xs font-bold tracking-widest uppercase text-palette-pastel">IA TUTORIALES · ARMONÍA APLICADA</span>
+          </div>
+
+          <span class="text-xs font-semibold px-3 py-1 rounded-full bg-palette-terracotta text-white shadow-sm">
+            Guía Autodidacta Paso a Paso
+          </span>
+        </div>
+
+        <!-- Título y Subtítulo -->
+        <div class="space-y-3">
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+            V7 → V7#5 → <span class="text-palette-pastel">destinos armónicos</span>
+          </h1>
+          <p class="text-lg sm:text-xl text-palette-pastel/95 font-medium max-w-3xl">
+            Tutorial completo de armonía funcional y conducción de voces.
+          </p>
+          <p class="text-sm sm:text-base text-white/85 bg-black/20 inline-block px-4 py-2 rounded-xl border border-white/10">
+            📐 <strong>Regla pedagógica:</strong> Primero estudiaremos los grados armónicos; después, ejemplos concretos en distintas tonalidades con audio interactivo.
+          </p>
+        </div>
+
+        <!-- Botones de Acción Principales -->
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <button
+            onclick="downloadHTMLDocument()"
+            class="inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-white text-palette-espresso hover:bg-palette-pastel font-bold text-sm shadow-lg transition transform active:scale-95">
+            <svg class="w-5 h-5 text-palette-sienna" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Descargar Documento HTML (.html)
+          </button>
+
+          <a
+            href="#laboratorio"
+            class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-palette-terracotta hover:bg-palette-clay text-white font-bold text-sm shadow-lg border border-white/15 transition transform active:scale-95">
+            🎹 Probar en el Piano Interactivo
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- LABORATORIO INTERACTIVO DE AUDIO Y CONDUCCIÓN DE VOCES              -->
+    <!-- =================================================================== -->
+    <section id="laboratorio" class="bg-white dark:bg-palette-barkCard rounded-3xl p-6 sm:p-8 border border-palette-pastel dark:border-palette-barkBorder shadow-xl space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-palette-pastel dark:border-palette-barkBorder pb-5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-palette-sienna dark:text-palette-salmon">Herramienta de Estudio Autónomo</span>
+          <h2 class="text-2xl font-bold mt-0.5">🎹 Laboratorio Sonoro de Progresiones y Voces</h2>
+          <p class="text-sm text-palette-espresso/80 dark:text-palette-darkTextMuted mt-1">
+            Selecciona una tonalidad y un destino para escuchar la progresión completa, tocar cada acorde individualmente o aislar las voces internas.
+          </p>
+        </div>
+
+        <!-- Selector de Tonalidad y Destino -->
+        <div class="flex flex-wrap gap-3">
+          <div>
+            <label for="keySelector" class="block text-xs font-bold text-palette-sienna dark:text-palette-salmon mb-1">Tonalidad</label>
+            <select id="keySelector" onchange="updateLab()" class="px-3.5 py-2.5 rounded-xl bg-palette-blush dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder text-sm font-bold focus:outline-none focus:ring-2 focus:ring-palette-terracotta">
+              <option value="C">Do Mayor (C)</option>
+              <option value="G">Sol Mayor (G)</option>
+              <option value="F">Fa Mayor (F)</option>
+              <option value="D">Re Mayor (D)</option>
+            </select>
+          </div>
+          <div>
+            <label for="destSelector" class="block text-xs font-bold text-palette-sienna dark:text-palette-salmon mb-1">Acorde de Destino</label>
+            <select id="destSelector" onchange="updateLab()" class="px-3.5 py-2.5 rounded-xl bg-palette-blush dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder text-sm font-bold focus:outline-none focus:ring-2 focus:ring-palette-terracotta">
+              <option value="Imaj7">Imaj7 (Resolución principal)</option>
+              <option value="vi7">vi7 (Desviación deceptiva)</option>
+              <option value="iii7">iii7 (Desvío de color)</option>
+              <option value="ii7">ii7 (Desvío predominante)</option>
+              <option value="IVmaj7">IVmaj7 (Cambio de dirección)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjetas Visuales de los 3 Acordes de la Progresión -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+        <!-- Paso 1: V7 -->
+        <div id="card-step-1" class="rounded-2xl p-5 bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder flex flex-col justify-between transition-all">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-palette-pastel text-palette-espresso">1. Dominante Base</span>
+              <span class="font-mono text-xs font-bold text-palette-sienna dark:text-palette-salmon">V7</span>
+            </div>
+            <h3 id="lab-chord1-name" class="text-2xl font-extrabold">G7</h3>
+            <p id="lab-chord1-notes" class="font-mono text-sm mt-1 text-palette-sienna dark:text-palette-pastel font-semibold">Sol – Si – Re – Fa</p>
+            <p class="text-xs mt-2 text-palette-espresso/75 dark:text-palette-darkTextMuted">Fórmula: <strong>1 – 3 – 5 – b7</strong>. Contiene el tritono natural entre la 3ª y la b7.</p>
+          </div>
+          <button onclick="playStep(0)" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-palette-pastel/60 hover:bg-palette-pastel dark:bg-palette-barkCard dark:hover:bg-palette-espresso text-palette-espresso dark:text-palette-pastel font-bold text-xs flex items-center justify-center gap-2 transition">
+            🔊 Escuchar V7
+          </button>
+        </div>
+
+        <!-- Paso 2: V7#5 -->
+        <div id="card-step-2" class="rounded-2xl p-5 bg-palette-blush dark:bg-palette-bark border-2 border-palette-terracotta flex flex-col justify-between transition-all relative">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-palette-terracotta text-white">2. Alteración (+1 st)</span>
+              <span class="font-mono text-xs font-bold text-palette-terracotta">V7#5</span>
+            </div>
+            <h3 id="lab-chord2-name" class="text-2xl font-extrabold text-palette-sienna dark:text-palette-salmon">G7#5</h3>
+            <p id="lab-chord2-notes" class="font-mono text-sm mt-1 font-bold">Sol – Si – Re# – Fa</p>
+            <p id="lab-alteration-hint" class="text-xs mt-2 text-palette-espresso/85 dark:text-palette-darkTextMuted">La quinta sube un semitono (<strong>Re → Re#</strong>), aumentando la urgencia cromática.</p>
+          </div>
+          <button onclick="playStep(1)" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-palette-terracotta hover:bg-palette-sienna text-white font-bold text-xs flex items-center justify-center gap-2 shadow transition">
+            🔊 Escuchar V7#5
+          </button>
+        </div>
+
+        <!-- Paso 3: Destino -->
+        <div id="card-step-3" class="rounded-2xl p-5 bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder flex flex-col justify-between transition-all">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span id="lab-dest-badge" class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-palette-sienna text-white">3. Destino Elegido</span>
+              <span id="lab-dest-degree" class="font-mono text-xs font-bold text-palette-sienna dark:text-palette-salmon">Imaj7</span>
+            </div>
+            <h3 id="lab-chord3-name" class="text-2xl font-extrabold">Cmaj7</h3>
+            <p id="lab-chord3-notes" class="font-mono text-sm mt-1 text-palette-sienna dark:text-palette-pastel font-semibold">Do – Mi – Sol – Si</p>
+            <p id="lab-dest-desc" class="text-xs mt-2 text-palette-espresso/75 dark:text-palette-darkTextMuted">Resolución tonal directa y estable hacia la tónica.</p>
+          </div>
+          <button onclick="playStep(2)" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-palette-pastel/60 hover:bg-palette-pastel dark:bg-palette-barkCard dark:hover:bg-palette-espresso text-palette-espresso dark:text-palette-pastel font-bold text-xs flex items-center justify-center gap-2 transition">
+            🔊 Escuchar Destino
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de Controles de Reproducción de Progresión -->
+      <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-palette-blush dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="playFullProgression()" class="px-5 py-2.5 rounded-xl bg-palette-sienna hover:bg-palette-espresso text-white font-bold text-sm flex items-center gap-2 shadow-md transition active:scale-95">
+            ▶️ Reproducir Progresión Completa
+          </button>
+          <button onclick="playArpeggioProgression()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder hover:bg-palette-pastel/50 font-bold text-xs flex items-center gap-2 transition">
+            🎵 Escuchar Arpegiado (Voz por voz)
+          </button>
+        </div>
+        <div id="audioStatus" class="text-xs font-mono text-palette-sienna dark:text-palette-salmon">
+          Listo para sonar · Pulsa cualquier botón
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECCIÓN 1: QUÉ VAMOS A ESTUDIAR                                     -->
+    <!-- =================================================================== -->
+    <section id="sec-1" class="scroll-mt-16 bg-white dark:bg-palette-barkCard rounded-3xl p-6 sm:p-8 border border-palette-pastel dark:border-palette-barkBorder shadow-sm space-y-5">
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-xl bg-palette-sienna text-white font-bold flex items-center justify-center shrink-0">1</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">Qué vamos a estudiar</h2>
+      </div>
+
+      <p class="leading-relaxed">
+        Vamos a analizar en profundidad y paso a paso una de las herramientas expresivas más elegantes de la armonía tonal y moderna:
+      </p>
+
+      <div class="p-5 rounded-2xl bg-palette-blush dark:bg-palette-bark border-l-4 border-palette-terracotta text-center">
+        <span class="font-mono text-xl sm:text-2xl font-extrabold text-palette-sienna dark:text-palette-salmon">
+          V7 → V7#5 → acorde de destino
+        </span>
+      </div>
+
+      <p class="leading-relaxed">
+        El mecanismo es claro: partimos de un <strong>acorde dominante de séptima (V7)</strong>, elevamos exactamente un semitono su quinta justa para convertirlo en <strong>V7#5</strong> y, desde ese punto máximo de tensión cromática, conducimos las voces individuales hacia un acorde de destino.
+      </p>
+
+      <div class="bg-palette-cream dark:bg-palette-bark rounded-2xl p-5 border border-palette-pastel dark:border-palette-barkBorder space-y-3">
+        <h3 class="font-bold text-base text-palette-sienna dark:text-palette-salmon">Preguntas clave que responderemos en este tutorial:</h3>
+        <ul class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+          <li class="flex items-start gap-2.5 p-3 rounded-xl bg-white dark:bg-palette-barkCard border border-palette-pastel/60 dark:border-palette-barkBorder">
+            <span class="text-palette-terracotta font-bold">01.</span>
+            <span>¿Qué notas cambian exactamente al pasar de <strong>V7</strong> a <strong>V7#5</strong>?</span>
+          </li>
+          <li class="flex items-start gap-2.5 p-3 rounded-xl bg-white dark:bg-palette-barkCard border border-palette-pastel/60 dark:border-palette-barkBorder">
+            <span class="text-palette-terracotta font-bold">02.</span>
+            <span>¿Por qué la <strong>quinta aumentada (#5)</strong> crea una tensión tan especial?</span>
+          </li>
+          <li class="flex items-start gap-2.5 p-3 rounded-xl bg-white dark:bg-palette-barkCard border border-palette-pastel/60 dark:border-palette-barkBorder">
+            <span class="text-palette-terracotta font-bold">03.</span>
+            <span>¿Qué ocurre en las voces internas cuando resolvemos en <strong>I</strong> o <strong>Imaj7</strong>?</span>
+          </li>
+          <li class="flex items-start gap-2.5 p-3 rounded-xl bg-white dark:bg-palette-barkCard border border-palette-pastel/60 dark:border-palette-barkBorder">
+            <span class="text-palette-terracotta font-bold">04.</span>
+            <span>¿Qué otros destinos (<strong>vi7, iii7, ii7, IVmaj7</strong>) podemos utilizar?</span>
+          </li>
+          <li class="flex items-start gap-2.5 p-3 rounded-xl bg-white dark:bg-palette-barkCard border border-palette-pastel/60 dark:border-palette-barkBorder">
+            <span class="text-palette-terracotta font-bold">05.</span>
+            <span>¿Cuáles producen una <strong>resolución tonal clara</strong> y cuáles son desviaciones de color?</span>
+          </li>
+          <li class="flex items-start gap-2.5 p-3 rounded-xl bg-white dark:bg-palette-barkCard border border-palette-pastel/60 dark:border-palette-barkBorder">
+            <span class="text-palette-terracotta font-bold">06.</span>
+            <span>¿Cómo podemos <strong>conducir las voces</strong> en el piano de manera natural y convincente?</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECCIÓN 2: QUÉ ES V7                                                -->
+    <!-- =================================================================== -->
+    <section id="sec-2" class="scroll-mt-16 bg-white dark:bg-palette-barkCard rounded-3xl p-6 sm:p-8 border border-palette-pastel dark:border-palette-barkBorder shadow-sm space-y-6">
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-xl bg-palette-sienna text-white font-bold flex items-center justify-center shrink-0">2</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">Qué es V7 (El Dominante de Séptima)</h2>
+      </div>
+
+      <p class="leading-relaxed">
+        En cualquier tonalidad mayor, el acorde construido sobre el quinto grado cumple la función de <strong>dominante</strong>. Su estructura interválica, medida siempre desde la fundamental del propio acorde, es:
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="p-5 rounded-2xl bg-palette-blush dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+          <span class="text-xs font-bold uppercase text-palette-sienna dark:text-palette-salmon">Fórmula Interválica (desde su raíz)</span>
+          <p class="font-mono text-2xl font-extrabold mt-1">1 – 3 – 5 – b7</p>
+          <p class="text-xs mt-2 opacity-80">Fundamental, tercera mayor, quinta justa y séptima menor.</p>
+        </div>
+        <div class="p-5 rounded-2xl bg-palette-blush dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+          <span class="text-xs font-bold uppercase text-palette-sienna dark:text-palette-salmon">Grados dentro de la escala mayor</span>
+          <p class="font-mono text-2xl font-extrabold mt-1">V – VII – II – IV</p>
+          <p class="text-xs mt-2 opacity-80">Contiene la sensible (VII) y la subdominante (IV) de la tonalidad.</p>
+        </div>
+      </div>
+
+      <div class="p-5 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder space-y-2">
+        <h3 class="font-bold text-palette-sienna dark:text-palette-salmon">⚡ El motor de la tensión: El Tritono</h3>
+        <p class="text-sm leading-relaxed">
+          Entre la <strong>tercera</strong> del acorde V7 (sensible de la tonalidad, VII) y su <strong>séptima menor</strong> (grado IV de la tonalidad) se forma un intervalo de <strong>tritono</strong> (tres tonos enteros, equivalente a una cuarta aumentada o quinta disminuida). Este intervalo es inestable por naturaleza:
+        </p>
+        <ul class="text-sm space-y-1 pl-5 list-disc">
+          <li>La <strong>tercera del dominante (sensible)</strong> tiende a subir un semitono hacia la tónica (grado I).</li>
+          <li>La <strong>séptima del dominante</strong> tiende a descender por grado conjunto hacia la tercera del acorde de tónica (grado III).</li>
+        </ul>
+      </div>
+
+      <!-- Ejemplo concreto en Do Mayor -->
+      <div class="rounded-2xl border border-palette-pastel dark:border-palette-barkBorder overflow-hidden">
+        <div class="bg-palette-sienna text-white px-5 py-3 font-bold text-sm flex items-center justify-between">
+          <span>Ejemplo Paso a Paso en Do Mayor</span>
+          <button onclick="playNotes(['G3', 'B3', 'D4', 'F4'], 'G7 (Sol - Si - Re - Fa)')" class="px-3 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-xs font-bold transition">🔊 Oír G7</button>
+        </div>
+        <div class="p-5 bg-white dark:bg-palette-barkCard space-y-4">
+          <p class="text-sm"><strong>Escala de Do mayor:</strong> <span class="font-mono">Do (I) – Re (II) – Mi (III) – Fa (IV) – Sol (V) – La (VI) – Si (VII)</span>.</p>
+          <p class="text-sm">El quinto grado es <strong>Sol</strong>. Por tanto: <span class="font-mono font-bold text-palette-sienna dark:text-palette-salmon">V7 = G7 = Sol – Si – Re – Fa</span></p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-xs">
+            <div class="p-3 rounded-xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+              <span class="font-mono text-lg font-extrabold block">Sol</span>
+              <span>Fundamental (1)</span>
+            </div>
+            <div class="p-3 rounded-xl bg-palette-blush dark:bg-palette-bark border border-palette-terracotta/50">
+              <span class="font-mono text-lg font-extrabold text-palette-sienna dark:text-palette-salmon block">Si</span>
+              <span>3ª mayor · Sensible</span>
+            </div>
+            <div class="p-3 rounded-xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+              <span class="font-mono text-lg font-extrabold block">Re</span>
+              <span>5ª justa (5)</span>
+            </div>
+            <div class="p-3 rounded-xl bg-palette-blush dark:bg-palette-bark border border-palette-terracotta/50">
+              <span class="font-mono text-lg font-extrabold text-palette-sienna dark:text-palette-salmon block">Fa</span>
+              <span>7ª menor (b7)</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-3 pt-2 text-sm">
+            <span class="px-3.5 py-2 rounded-xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+              Resolución tríada: <strong>V7 → I</strong> (G7 → C)
+            </span>
+            <span class="px-3.5 py-2 rounded-xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+              Resolución cuatríada: <strong>V7 → Imaj7</strong> (G7 → Cmaj7)
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECCIÓN 3: CÓMO SE CONSTRUYE V7#5                                   -->
+    <!-- =================================================================== -->
+    <section id="sec-3" class="scroll-mt-16 bg-white dark:bg-palette-barkCard rounded-3xl p-6 sm:p-8 border border-palette-pastel dark:border-palette-barkBorder shadow-sm space-y-6">
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-xl bg-palette-sienna text-white font-bold flex items-center justify-center shrink-0">3</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">Cómo se construye V7#5</h2>
+      </div>
+
+      <p class="leading-relaxed">
+        <strong>V7#5</strong> es un acorde de séptima dominante con la <strong>quinta aumentada</strong>. Es fundamental comprender que no es simplemente una tríada aumentada: conserva intacta la tercera mayor y la séptima menor del acorde dominante, y únicamente eleva un semitono su quinta.
+      </p>
+
+      <!-- Comparativa Visual V7 vs V7#5 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-5 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder flex items-center justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider opacity-70">Antes</span>
+            <p class="font-mono text-xl font-bold mt-0.5">V7: 1 – 3 – 5 – b7</p>
+            <p class="font-mono text-sm text-palette-sienna dark:text-palette-salmon mt-1">G7: Sol – Si – Re – Fa</p>
+          </div>
+          <button onclick="playNotes(['G3', 'B3', 'D4', 'F4'], 'G7')" class="p-3 rounded-xl bg-palette-pastel/60 hover:bg-palette-pastel text-palette-espresso font-bold text-xs">🔊 Oír</button>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-palette-blush dark:bg-palette-bark border-2 border-palette-terracotta flex items-center justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-palette-terracotta">Después (Quinta elevada)</span>
+            <p class="font-mono text-xl font-bold mt-0.5">V7#5: 1 – 3 – <span class="text-palette-terracotta underline">#5</span> – b7</p>
+            <p class="font-mono text-sm text-palette-sienna dark:text-palette-salmon mt-1">G7#5: Sol – Si – <span class="text-palette-terracotta font-extrabold">Re#</span> – Fa</p>
+          </div>
+          <button onclick="playNotes(['G3', 'B3', 'D#4', 'F4'], 'G7#5')" class="p-3 rounded-xl bg-palette-terracotta hover:bg-palette-sienna text-white font-bold text-xs">🔊 Oír</button>
+        </div>
+      </div>
+
+      <!-- Tabla comparativa en Do Mayor -->
+      <div class="overflow-x-auto rounded-2xl border border-palette-pastel dark:border-palette-barkBorder">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-palette-blush dark:bg-palette-bark text-palette-espresso dark:text-palette-pastel font-bold">
+            <tr>
+              <th class="p-4">Grado</th>
+              <th class="p-4">Acorde</th>
+              <th class="p-4">Notas</th>
+              <th class="p-4">Modificación</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-palette-pastel/60 dark:divide-palette-barkBorder">
+            <tr>
+              <td class="p-4 font-mono font-bold">V7</td>
+              <td class="p-4 font-mono font-bold">G7</td>
+              <td class="p-4 font-mono">Sol – Si – Re – Fa</td>
+              <td class="p-4 text-xs opacity-80">Estado natural del dominante</td>
+            </tr>
+            <tr class="bg-palette-cream/60 dark:bg-palette-bark/40">
+              <td class="p-4 font-mono font-bold text-palette-terracotta">V7#5</td>
+              <td class="p-4 font-mono font-bold text-palette-terracotta">G7#5</td>
+              <td class="p-4 font-mono font-bold">Sol – Si – <span class="text-palette-terracotta">Re#</span> – Fa</td>
+              <td class="p-4 font-bold text-palette-sienna dark:text-palette-salmon">Re → Re# (+1 semitono)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Nota Ortográfica Musical -->
+      <div class="p-5 rounded-2xl bg-palette-espresso text-white space-y-2">
+        <h3 class="font-bold text-palette-pastel flex items-center gap-2">
+          <span>✍️</span> Importante: Ortografía musical (Re# frente a Mib)
+        </h3>
+        <p class="text-sm text-palette-darkAlert leading-relaxed">
+          En <strong>G7#5</strong> escribimos <strong>Re sostenido (D#)</strong> y nunca Mi bemol (Eb), porque estamos alterando ascendentemente la quinta de Sol (Re). Aunque en el teclado del piano ambas teclas suenan exactamente igual (enarmonía), su escritura teórica expresa funciones opuestas: <strong>Re#</strong> indica una nota alterada al alza que pide seguir subiendo hacia Mi.
+        </p>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECCIÓN 4: LA PROGRESIÓN PRINCIPAL: V7 → V7#5 → Imaj7               -->
+    <!-- =================================================================== -->
+    <section id="sec-4" class="scroll-mt-16 bg-white dark:bg-palette-barkCard rounded-3xl p-6 sm:p-8 border border-palette-pastel dark:border-palette-barkBorder shadow-sm space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl bg-palette-sienna text-white font-bold flex items-center justify-center shrink-0">4</span>
+          <h2 class="text-2xl sm:text-3xl font-bold">La progresión principal: V7 → V7#5 → Imaj7</h2>
+        </div>
+        <button onclick="playCustomSequence([['G3','B3','D4','F4'], ['G3','B3','D#4','F4'], ['C3','G3','C4','E4','B4']], 'G7 → G7#5 → Cmaj7')" class="px-4 py-2 rounded-xl bg-palette-terracotta hover:bg-palette-sienna text-white text-xs font-bold shadow transition">
+          ▶️ Escuchar G7 → G7#5 → Cmaj7
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+        <div class="p-4 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+          <span class="text-xs font-bold text-palette-sienna dark:text-palette-salmon">Acorde 1 (V7)</span>
+          <h3 class="text-xl font-extrabold mt-1">G7</h3>
+          <p class="font-mono text-sm mt-1">Sol – Si – Re – Fa</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-palette-blush dark:bg-palette-bark border border-palette-terracotta">
+          <span class="text-xs font-bold text-palette-terracotta">Acorde 2 (V7#5)</span>
+          <h3 class="text-xl font-extrabold mt-1">G7#5</h3>
+          <p class="font-mono text-sm mt-1">Sol – Si – Re# – Fa</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+          <span class="text-xs font-bold text-palette-sienna dark:text-palette-salmon">Acorde 3 (Imaj7)</span>
+          <h3 class="text-xl font-extrabold mt-1">Cmaj7</h3>
+          <p class="font-mono text-sm mt-1">Do – Mi – Sol – Si</p>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <h3 class="text-lg font-bold text-palette-sienna dark:text-palette-salmon">¿Qué sucede exactamente en la conducción de voces?</h3>
+        <p class="text-sm leading-relaxed">
+          La quinta aumentada <strong>Re#</strong> tiende a subir un semitono hacia <strong>Mi</strong>. Al mismo tiempo, la séptima menor <strong>Fa</strong> tiende a bajar un semitono hacia <strong>Mi</strong>. Se produce una <strong>convergencia cromática en pinza</strong>: dos voces rodean por semitono superior e inferior a la tercera de la tónica (Mi) y aterrizan en ella. Paralelamente, la sensible <strong>Si</strong> sube un semitono hacia <strong>Do</strong> y el bajo salta de <strong>Sol</strong> a <strong>Do</strong>.
+        </p>
+      </div>
+
+      <!-- Tabla de Conducción a 5 Voces -->
+      <div class="overflow-x-auto rounded-2xl border border-palette-pastel dark:border-palette-barkBorder">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-palette-sienna text-white font-bold">
+            <tr>
+              <th class="p-4">Voz</th>
+              <th class="p-4">En G7#5</th>
+              <th class="p-4">En Cmaj7</th>
+              <th class="p-4">Tipo de Movimiento</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-palette-pastel/60 dark:divide-palette-barkBorder">
+            <tr>
+              <td class="p-4 font-bold">Bajo</td>
+              <td class="p-4 font-mono">Sol</td>
+              <td class="p-4 font-mono font-bold">Do</td>
+              <td class="p-4">4ª ascendente o 5ª descendente (cadencial)</td>
+            </tr>
+            <tr class="bg-palette-cream/50 dark:bg-palette-bark/30">
+              <td class="p-4 font-bold">Voz 1</td>
+              <td class="p-4 font-mono">Sol</td>
+              <td class="p-4 font-mono font-bold">Sol</td>
+              <td class="p-4"><span class="px-2 py-0.5 rounded bg-palette-pastel/60 dark:bg-palette-bark text-xs font-semibold">Nota común</span></td>
+            </tr>
+            <tr>
+              <td class="p-4 font-bold">Voz 2 (Sensible)</td>
+              <td class="p-4 font-mono">Si</td>
+              <td class="p-4 font-mono font-bold text-palette-sienna dark:text-palette-salmon">Do</td>
+              <td class="p-4"><span class="px-2 py-0.5 rounded bg-palette-terracotta/20 text-palette-sienna dark:text-palette-salmon text-xs font-semibold">Semitono ascendente (↑)</span></td>
+            </tr>
+            <tr class="bg-palette-cream/50 dark:bg-palette-bark/30">
+              <td class="p-4 font-bold">Voz 3 (#5)</td>
+              <td class="p-4 font-mono">Re#</td>
+              <td class="p-4 font-mono font-bold text-palette-terracotta">Mi</td>
+              <td class="p-4"><span class="px-2 py-0.5 rounded bg-palette-terracotta/20 text-palette-terracotta text-xs font-semibold">Semitono ascendente (↑) → Converge</span></td>
+            </tr>
+            <tr>
+              <td class="p-4 font-bold">Voz 4 (b7)</td>
+              <td class="p-4 font-mono">Fa</td>
+              <td class="p-4 font-mono font-bold text-palette-terracotta">Mi</td>
+              <td class="p-4"><span class="px-2 py-0.5 rounded bg-palette-terracotta/20 text-palette-terracotta text-xs font-semibold">Semitono descendente (↓) → Converge</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-palette-blush dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder text-sm">
+        💡 <strong>Nota práctica:</strong> Observa cómo <strong>Re#</strong> y <strong>Fa</strong> convergen en <strong>Mi</strong>. En una interpretación real al piano, las voces pueden duplicarse, cambiar de octava o repartirse entre ambas manos. La llegada a <strong>Imaj7</strong> suena tan satisfactoria porque combina una resolución funcional inequívoca con múltiples desplazamientos mínimos de semitono.
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECCIÓN 5: ¿A QUÉ OTROS ACORDES PUEDE IR V7#5?                      -->
+    <!-- =================================================================== -->
+    <section id="sec-5" class="scroll-mt-16 bg-white dark:bg-palette-barkCard rounded-3xl p-6 sm:p-8 border border-palette-pastel dark:border-palette-barkBorder shadow-sm space-y-6">
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-xl bg-palette-sienna text-white font-bold flex items-center justify-center shrink-0">5</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">¿A qué otros acordes puede ir V7#5?</h2>
+      </div>
+
+      <p class="leading-relaxed">
+        No todos los destinos armónicos cumplen el mismo papel. Para evaluarlos con criterio musical, debemos analizar siempre tres dimensiones:
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="p-4 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+          <span class="font-bold text-palette-sienna dark:text-palette-salmon block mb-1">1. Función armónica</span>
+          <p class="text-xs leading-relaxed">Qué papel estructural desempeña el acorde dentro de la tonalidad (tónica, predominante, prolongación).</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+          <span class="font-bold text-palette-sienna dark:text-palette-salmon block mb-1">2. Conducción de voces</span>
+          <p class="text-xs leading-relaxed">Cómo se desplaza cada nota individual hacia el acorde siguiente (semitonos, notas comunes, saltos).</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+          <span class="font-bold text-palette-sienna dark:text-palette-salmon block mb-1">3. Efecto musical</span>
+          <p class="text-xs leading-relaxed">Qué sensación expresiva produce el enlace dentro del fraseo, el ritmo y la melodía superior.</p>
+        </div>
+      </div>
+
+      <!-- Mapa General de Destinos -->
+      <div class="overflow-x-auto rounded-2xl border border-palette-pastel dark:border-palette-barkBorder">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-palette-espresso text-white">
+            <tr>
+              <th class="p-4">Progresión en grados</th>
+              <th class="p-4">Lectura general y función</th>
+              <th class="p-4 text-right">Audición (Do M)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-palette-pastel/60 dark:divide-palette-barkBorder">
+            <tr>
+              <td class="p-4 font-mono font-bold text-palette-sienna dark:text-palette-salmon">V7 → V7#5 → I o Imaj7</td>
+              <td class="p-4"><strong>Resolución tonal principal.</strong> Descanso y cierre armónico total.</td>
+              <td class="p-4 text-right">
+                <button onclick="playCustomSequence([['G3','B3','D4','F4'], ['G3','B3','D#4','F4'], ['C3','G3','B3','E4']], 'G7 → G7#5 → Cmaj7')" class="px-3 py-1.5 rounded-lg bg-palette-sienna text-white text-xs font-bold hover:bg-palette-espresso transition">🔊 Oír</button>
+              </td>
+            </tr>
+            <tr class="bg-palette-cream/50 dark:bg-palette-bark/30">
+              <td class="p-4 font-mono font-bold text-palette-sienna dark:text-palette-salmon">V7 → V7#5 → vi o vi7</td>
+              <td class="p-4"><strong>Desviación hacia el relativo menor;</strong> funciona como resolución deceptiva cromática.</td>
+              <td class="p-4 text-right">
+                <button onclick="playCustomSequence([['G3','B3','D4','F4'], ['G3','B3','D#4','F4'], ['A2','G3','C4','E4']], 'G7 → G7#5 → Am7')" class="px-3 py-1.5 rounded-lg bg-palette-sienna text-white text-xs font-bold hover:bg-palette-espresso transition">🔊 Oír</button>
+              </td>
+            </tr>
+            <tr>
+              <td class="p-4 font-mono font-bold text-palette-sienna dark:text-palette-salmon">V7 → V7#5 → iii o iii7</td>
+              <td class="p-4"><strong>Desvío de color;</strong> su eficacia depende de la melodía y de la continuación de la frase.</td>
+              <td class="p-4 text-right">
+                <button onclick="playCustomSequence([['G3','B3','D4','F4'], ['G3','B3','D#4','F4'], ['E3','G3','B3','D4']], 'G7 → G7#5 → Em7')" class="px-3 py-1.5 rounded-lg bg-palette-sienna text-white text-xs font-bold hover:bg-palette-espresso transition">🔊 Oír</button>
+              </td>
+            </tr>
+            <tr class="bg-palette-cream/50 dark:bg-palette-bark/30">
+              <td class="p-4 font-mono font-bold text-palette-sienna dark:text-palette-salmon">V7 → V7#5 → ii o ii7</td>
+              <td class="p-4"><strong>Desviación hacia el predominante;</strong> retrasa la resolución reiniciando una cadencia.</td>
+              <td class="p-4 text-right">
+                <button onclick="playCustomSequence([['G3','B3','D4','F4'], ['G3','B3','D#4','F4'], ['D3','A3','C4','F4']], 'G7 → G7#5 → Dm7')" class="px-3 py-1.5 rounded-lg bg-palette-sienna text-white text-xs font-bold hover:bg-palette-espresso transition">🔊 Oír</button>
+              </td>
+            </tr>
+            <tr>
+              <td class="p-4 font-mono font-bold text-palette-sienna dark:text-palette-salmon">V7 → V7#5 → IV o IVmaj7</td>
+              <td class="p-4"><strong>Cambio de dirección y de color armónico;</strong> sonoridad amplia y modal/cinematográfica.</td>
+              <td class="p-4 text-right">
+                <button onclick="playCustomSequence([['G3','B3','D4','F4'], ['G3','B3','D#4','F4'], ['F3','A3','C4','E4']], 'G7 → G7#5 → Fmaj7')" class="px-3 py-1.5 rounded-lg bg-palette-sienna text-white text-xs font-bold hover:bg-palette-espresso transition">🔊 Oír</button>
+              </td>
+            </tr>
+            <tr class="bg-palette-cream/50 dark:bg-palette-bark/30">
+              <td class="p-4 font-mono font-bold text-palette-sienna dark:text-palette-salmon">V7 → V7#5 → V</td>
+              <td class="p-4"><strong>Prolongación o gesto cromático;</strong> la tensión dominante continúa sin resolverse aún.</td>
+              <td class="p-4 text-right">
+                <button onclick="playCustomSequence([['G3','B3','D4','F4'], ['G3','B3','D#4','F4'], ['G3','B3','D4']], 'G7 → G7#5 → G')" class="px-3 py-1.5 rounded-lg bg-palette-sienna text-white text-xs font-bold hover:bg-palette-espresso transition">🔊 Oír</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECCIÓN 6: ANÁLISIS DE LOS DESTINOS UNO POR UNO                     -->
+    <!-- =================================================================== -->
+    <section id="sec-6" class="scroll-mt-16 bg-white dark:bg-palette-barkCard rounded-3xl p-6 sm:p-8 border border-palette-pastel dark:border-palette-barkBorder shadow-sm space-y-6">
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-xl bg-palette-sienna text-white font-bold flex items-center justify-center shrink-0">6</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">Análisis detallado de los destinos uno por uno</h2>
+      </div>
+
+      <!-- Pestañas interactivas de sub-análisis -->
+      <div class="space-y-5">
+        <!-- 6.1 -->
+        <article class="p-5 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-lg font-extrabold text-palette-sienna dark:text-palette-salmon">6.1. V7 → V7#5 → Imaj7 (G7 → G7#5 → Cmaj7)</h3>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-palette-sienna text-white">Resolución Tonal Principal</span>
+          </div>
+          <p class="text-sm leading-relaxed">
+            Es la resolución más directa y estable. <strong>G7#5</strong> (Sol, Si, Re#, Fa) se transforma en <strong>Cmaj7</strong> (Do, Mi, Sol, Si) mediante movimientos mínimos: <strong>Si → Do</strong> (↑1 st), <strong>Re# → Mi</strong> (↑1 st), <strong>Fa → Mi</strong> (↓1 st), mientras <strong>Sol</strong> permanece como nota común y el bajo salta de <strong>Sol a Do</strong>.
+          </p>
+        </article>
+
+        <!-- 6.2 -->
+        <article class="p-5 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-lg font-extrabold text-palette-sienna dark:text-palette-salmon">6.2. V7 → V7#5 → vi7 (G7 → G7#5 → Am7)</h3>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-palette-terracotta text-white">Resolución Deceptiva</span>
+          </div>
+          <p class="text-sm leading-relaxed">
+            <strong>Am7 = La – Do – Mi – Sol.</strong> La llegada a <strong>vi7</strong> esquiva la resolución esperada en I. En armonía clásica, <em>V → vi</em> es la cadencia rota o deceptiva por excelencia; añadir la quinta aumentada (#5) intensifica la sorpresa cromática.
+          </p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono bg-white dark:bg-palette-barkCard p-3 rounded-xl border border-palette-pastel/60 dark:border-palette-barkBorder">
+            <div><strong>Sol → Sol</strong> (Común)</div>
+            <div><strong>Si → Do</strong> (↑ Semitono)</div>
+            <div><strong>Re# → Mi</strong> (↑ Semitono)</div>
+            <div class="text-palette-terracotta font-bold"><strong>Fa → La</strong> (↑ 3ª menor)</div>
+          </div>
+          <p class="text-xs opacity-85">
+            ⚠️ <strong>Observación importante:</strong> No todas las voces resuelven por semitono: <em>Fa → La</em> realiza un salto de tercera menor. Su efectividad depende de la disposición de las voces y de la melodía.
+          </p>
+        </article>
+
+        <!-- 6.3 -->
+        <article class="p-5 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-lg font-extrabold text-palette-sienna dark:text-palette-salmon">6.3. V7 → V7#5 → iii7 (G7 → G7#5 → Em7)</h3>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-palette-pastel text-palette-espresso">Destino de Color</span>
+          </div>
+          <p class="text-sm leading-relaxed">
+            <strong>Em7 = Mi – Sol – Si – Re.</strong> Desde G7#5 (Sol, Si, Re#, Fa), <strong>Sol</strong> y <strong>Si</strong> pueden mantenerse como notas comunes, <strong>Re#</strong> sube un semitono a <strong>Mi</strong>, y <strong>Fa</strong> baja a <strong>Mi</strong> (o desciende un tono hasta <strong>Re</strong>). Aunque hay gran cercanía entre notas, <strong>iii7</strong> no transmite cierre definitivo: suele actuar como prolongación o puente hacia otro acorde (por ejemplo, hacia vi7 o IVmaj7).
+          </p>
+        </article>
+
+        <!-- 6.4 -->
+        <article class="p-5 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-lg font-extrabold text-palette-sienna dark:text-palette-salmon">6.4. V7 → V7#5 → ii7 (G7 → G7#5 → Dm7)</h3>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-palette-pastel text-palette-espresso">Desvío Predominante</span>
+          </div>
+          <p class="text-sm leading-relaxed">
+            <strong>Dm7 = Re – Fa – La – Do.</strong> Resulta muy atractivo por su suavidad lineal: <strong>Sol → La</strong> (↑ tono), <strong>Si → Do</strong> (↑ semitono), <strong>Re# → Re</strong> (↓ semitono) y <strong>Fa → Fa</strong> (nota común). Sin embargo, <strong>ii7</strong> tiene función predominante: normalmente prepara al V, no lo resuelve. Por eso funciona de maravilla cuando continúa hacia una cadencia completa:
+          </p>
+          <div class="p-3 rounded-xl bg-palette-blush dark:bg-palette-barkCard font-mono text-xs sm:text-sm font-bold text-center text-palette-sienna dark:text-palette-salmon">
+            G7 → G7#5 → Dm7 → G7 → Cmaj7
+          </div>
+        </article>
+
+        <!-- 6.5 -->
+        <article class="p-5 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-lg font-extrabold text-palette-sienna dark:text-palette-salmon">6.5. V7 → V7#5 → IVmaj7 (G7 → G7#5 → Fmaj7)</h3>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-palette-pastel text-palette-espresso">Cambio de Dirección</span>
+          </div>
+          <p class="text-sm leading-relaxed">
+            <strong>Fmaj7 = Fa – La – Do – Mi.</strong> Produce un giro armónico amplio, luminoso y expresivo, pero no constituye una resolución cadencial clásica del dominante. Requiere cuidar especialmente el movimiento del bajo y la nota superior de la melodía para que suene intencionado y fluido.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECCIÓN 7: FUNCIÓN ARMÓNICA Y CONDUCCIÓN DE VOCES                   -->
+    <!-- =================================================================== -->
+    <section id="sec-7" class="scroll-mt-16 bg-white dark:bg-palette-barkCard rounded-3xl p-6 sm:p-8 border border-palette-pastel dark:border-palette-barkBorder shadow-sm space-y-5">
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-xl bg-palette-sienna text-white font-bold flex items-center justify-center shrink-0">7</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">Función armónica y conducción de voces: no son lo mismo</h2>
+      </div>
+
+      <p class="leading-relaxed">
+        Distinguir ambos conceptos es el salto cualitativo que separa a quien simplemente memoriza acordes de quien comprende la armonía:
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="p-5 rounded-2xl bg-palette-blush dark:bg-palette-bark border border-palette-terracotta/40 space-y-2">
+          <h3 class="font-extrabold text-lg text-palette-sienna dark:text-palette-salmon">🏛️ Función Armónica</h3>
+          <p class="text-sm leading-relaxed">
+            Pregunta: <strong>¿Qué papel desempeña el acorde dentro de la tonalidad?</strong> ¿Prepara, genera tensión, resuelve, prolonga o desvía el discurso?
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-palette-blush dark:bg-palette-bark border border-palette-terracotta/40 space-y-2">
+          <h3 class="font-extrabold text-lg text-palette-sienna dark:text-palette-salmon">🧵 Conducción de Voces</h3>
+          <p class="text-sm leading-relaxed">
+            Pregunta: <strong>¿Cómo se desplaza cada nota individual hacia la siguiente?</strong> ¿Hay notas comunes, grados conjuntos o saltos bruscos?
+          </p>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-palette-espresso text-white text-sm">
+        <strong>Conclusión esencial:</strong> Un enlace puede tener una conducción de voces impecable (como <em>V7#5 → ii7</em>) y, aun así, ser una desviación funcional. Nunca confundas «las notas encajan suavemente» con «la función armónica es de reposo».
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECCIÓN 8: CÓMO PRACTICARLO EN EL PIANO                             -->
+    <!-- =================================================================== -->
+    <section id="sec-8" class="scroll-mt-16 bg-white dark:bg-palette-barkCard rounded-3xl p-6 sm:p-8 border border-palette-pastel dark:border-palette-barkBorder shadow-sm space-y-6">
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-xl bg-palette-sienna text-white font-bold flex items-center justify-center shrink-0">8</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">Cómo practicarlo en el piano (4 Ejercicios Progresivos)</h2>
+      </div>
+
+      <p class="text-sm opacity-90">
+        No empieces intentando tocar bloque tras bloque con cuatro notas a la vez. Educa primero tu oído escuchando el movimiento individual de cada voz:
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-5 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder space-y-2">
+          <span class="text-xs font-bold uppercase text-palette-terracotta">Ejercicio 1 · La Alteración</span>
+          <h3 class="font-bold">Escuchar el paso Re → Re#</h3>
+          <ol class="text-xs space-y-1 list-decimal pl-4 leading-relaxed">
+            <li>Toca <strong>G7</strong> (Sol – Si – Re – Fa).</li>
+            <li>Repite el acorde elevando únicamente <strong>Re a Re#</strong>.</li>
+            <li>Siente cómo cambia la tensión y resuelve en <strong>Cmaj7</strong>.</li>
+          </ol>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder space-y-2">
+          <span class="text-xs font-bold uppercase text-palette-terracotta">Ejercicio 2 · Voces Internas</span>
+          <h3 class="font-bold">Aislar las líneas melódicas</h3>
+          <p class="text-xs leading-relaxed">
+            Toca lentamente <strong>G7 → G7#5 → Cmaj7</strong> y después toca únicamente las tres voces móviles: <strong>Si → Do</strong>, <strong>Re# → Mi</strong> y <strong>Fa → Mi</strong>.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder space-y-2">
+          <span class="text-xs font-bold uppercase text-palette-terracotta">Ejercicio 3 · Comparativa</span>
+          <h3 class="font-bold">Mantener G7 → G7#5 y variar el final</h3>
+          <p class="text-xs leading-relaxed">
+            Prueba uno tras otro: <strong>Cmaj7, Am7, Em7, Dm7 y Fmaj7</strong>. Pregúntate: ¿Llegó a casa o se desvió? ¿El acorde final pide continuar?
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder space-y-2">
+          <span class="text-xs font-bold uppercase text-palette-terracotta">Ejercicio 4 · Enlace Cercano</span>
+          <h3 class="font-bold">Economía de movimiento</h3>
+          <p class="text-xs leading-relaxed">
+            Enlaza cada acorde en posiciones cercanas sin saltos innecesarios. Mantén ligadas las notas comunes antes de mover las voces que cambian.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECCIÓN 9: EL MISMO PROCEDIMIENTO EN OTRAS TONALIDADES MAYORES      -->
+    <!-- =================================================================== -->
+    <section id="sec-9" class="scroll-mt-16 bg-white dark:bg-palette-barkCard rounded-3xl p-6 sm:p-8 border border-palette-pastel dark:border-palette-barkBorder shadow-sm space-y-6">
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-xl bg-palette-sienna text-white font-bold flex items-center justify-center shrink-0">9</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">El mismo procedimiento en otras tonalidades mayores</h2>
+      </div>
+
+      <p class="text-sm leading-relaxed">
+        Comprobemos cómo funciona el sistema en <strong>Sol mayor</strong>, <strong>Fa mayor</strong> y <strong>Re mayor</strong>. Puedes escuchar cada tonalidad pulsando sus botones de audio:
+      </p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- SOL MAYOR -->
+        <div class="rounded-2xl border border-palette-pastel dark:border-palette-barkBorder bg-palette-cream dark:bg-palette-bark p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-extrabold text-palette-sienna dark:text-palette-salmon">Sol Mayor</h3>
+              <button onclick="playCustomSequence([['D3','F#3','A3','C4'], ['D3','F#3','A#3','C4'], ['G3','B3','D4','F#4']], 'Sol Mayor: D7 → D7#5 → Gmaj7')" class="px-2.5 py-1 rounded-lg bg-palette-terracotta text-white text-xs font-bold">🔊 Oír</button>
+            </div>
+            <p class="text-xs font-mono opacity-80">Sol – La – Si – Do – Re – Mi – Fa#</p>
+            <div class="p-2.5 rounded-xl bg-white dark:bg-palette-barkCard text-xs font-mono space-y-1 border border-palette-pastel/60 dark:border-palette-barkBorder">
+              <div><strong>V7:</strong> D7 = Re – Fa# – La – Do</div>
+              <div class="text-palette-terracotta font-bold"><strong>V7#5:</strong> D7#5 = Re – Fa# – La# – Do</div>
+            </div>
+            <ul class="text-xs font-mono space-y-1.5 pt-2">
+              <li>• Imaj7: D7 → D7#5 → <strong>Gmaj7</strong></li>
+              <li>• vi7: D7 → D7#5 → <strong>Em7</strong></li>
+              <li>• iii7: D7 → D7#5 → <strong>Bm7</strong></li>
+              <li>• ii7: D7 → D7#5 → <strong>Am7</strong></li>
+              <li>• IVmaj7: D7 → D7#5 → <strong>Cmaj7</strong></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- FA MAYOR -->
+        <div class="rounded-2xl border border-palette-pastel dark:border-palette-barkBorder bg-palette-cream dark:bg-palette-bark p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-extrabold text-palette-sienna dark:text-palette-salmon">Fa Mayor</h3>
+              <button onclick="playCustomSequence([['C3','E3','G3','Bb3'], ['C3','E3','G#3','Bb3'], ['F3','A3','C4','E4']], 'Fa Mayor: C7 → C7#5 → Fmaj7')" class="px-2.5 py-1 rounded-lg bg-palette-terracotta text-white text-xs font-bold">🔊 Oír</button>
+            </div>
+            <p class="text-xs font-mono opacity-80">Fa – Sol – La – Sib – Do – Re – Mi</p>
+            <div class="p-2.5 rounded-xl bg-white dark:bg-palette-barkCard text-xs font-mono space-y-1 border border-palette-pastel/60 dark:border-palette-barkBorder">
+              <div><strong>V7:</strong> C7 = Do – Mi – Sol – Sib</div>
+              <div class="text-palette-terracotta font-bold"><strong>V7#5:</strong> C7#5 = Do – Mi – Sol# – Sib</div>
+            </div>
+            <ul class="text-xs font-mono space-y-1.5 pt-2">
+              <li>• Imaj7: C7 → C7#5 → <strong>Fmaj7</strong></li>
+              <li>• vi7: C7 → C7#5 → <strong>Dm7</strong></li>
+              <li>• iii7: C7 → C7#5 → <strong>Am7</strong></li>
+              <li>• ii7: C7 → C7#5 → <strong>Gm7</strong></li>
+              <li>• IVmaj7: C7 → C7#5 → <strong>Bbmaj7</strong></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- RE MAYOR -->
+        <div class="rounded-2xl border border-palette-pastel dark:border-palette-barkBorder bg-palette-cream dark:bg-palette-bark p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-extrabold text-palette-sienna dark:text-palette-salmon">Re Mayor</h3>
+              <button onclick="playCustomSequence([['A2','C#3','E3','G3'], ['A2','C#3','F3','G3'], ['D3','F#3','A3','C#4']], 'Re Mayor: A7 → A7#5 → Dmaj7')" class="px-2.5 py-1 rounded-lg bg-palette-terracotta text-white text-xs font-bold">🔊 Oír</button>
+            </div>
+            <p class="text-xs font-mono opacity-80">Re – Mi – Fa# – Sol – La – Si – Do#</p>
+            <div class="p-2.5 rounded-xl bg-white dark:bg-palette-barkCard text-xs font-mono space-y-1 border border-palette-pastel/60 dark:border-palette-barkBorder">
+              <div><strong>V7:</strong> A7 = La – Do# – Mi – Sol</div>
+              <div class="text-palette-terracotta font-bold"><strong>V7#5:</strong> A7#5 = La – Do# – Mi# – Sol</div>
+            </div>
+            <ul class="text-xs font-mono space-y-1.5 pt-2">
+              <li>• Imaj7: A7 → A7#5 → <strong>Dmaj7</strong></li>
+              <li>• vi7: A7 → A7#5 → <strong>Bm7</strong></li>
+              <li>• iii7: A7 → A7#5 → <strong>F#m7</strong></li>
+              <li>• ii7: A7 → A7#5 → <strong>Em7</strong></li>
+              <li>• IVmaj7: A7 → A7#5 → <strong>Gmaj7</strong></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-palette-blush dark:bg-palette-bark border-l-4 border-palette-sienna text-xs sm:text-sm">
+        <strong>Atención a la escritura en Re Mayor:</strong> En <strong>A7#5</strong>, la quinta aumentada es <strong>Mi#</strong> (enarmónico de Fa natural), porque la quinta justa de La es Mi. Escribir Mi# mantiene intacta la identidad de quinta alterada y anuncia su resolución ascendente hacia Fa# (tercera de Dmaj7).
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECCIÓN 10: CÓMO CONSTRUIR V7#5 EN CUALQUIER TONALIDAD MAYOR        -->
+    <!-- =================================================================== -->
+    <section id="sec-10" class="scroll-mt-16 bg-white dark:bg-palette-barkCard rounded-3xl p-6 sm:p-8 border border-palette-pastel dark:border-palette-barkBorder shadow-sm space-y-5">
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-xl bg-palette-sienna text-white font-bold flex items-center justify-center shrink-0">10</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">Cómo construir V7#5 en cualquier tonalidad mayor</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+        <div class="p-4 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+          <span class="font-extrabold text-palette-terracotta">Paso 1 y 2</span>
+          <p class="mt-1">Identifica la tonalidad mayor y localiza exactamente su <strong>quinto grado (V)</strong>.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+          <span class="font-extrabold text-palette-terracotta">Paso 3</span>
+          <p class="mt-1">Construye sobre ese quinto grado el dominante: <strong>1 – 3 – 5 – b7</strong>.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+          <span class="font-extrabold text-palette-terracotta">Paso 4 y 5</span>
+          <p class="mt-1">Eleva <strong>un semitono la quinta (#5)</strong> conservando 1, 3 y b7 intactas.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-palette-cream dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+          <span class="font-extrabold text-palette-terracotta">Paso 6 y 7</span>
+          <p class="mt-1">Elige el acorde de destino y comprueba la conducción individual de cada voz.</p>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-palette-blush dark:bg-palette-bark text-sm">
+        ⚠️ <strong>Recordatorio clave:</strong> No confundas el <strong>#5</strong> del acorde dominante con el quinto grado de la tonalidad. La alteración se calcula siempre <em>desde la fundamental del acorde V</em>.
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECCIÓN 11: ERRORES FRECUENTES                                      -->
+    <!-- =================================================================== -->
+    <section id="sec-11" class="scroll-mt-16 bg-white dark:bg-palette-barkCard rounded-3xl p-6 sm:p-8 border border-palette-pastel dark:border-palette-barkBorder shadow-sm space-y-5">
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-xl bg-palette-sienna text-white font-bold flex items-center justify-center shrink-0">11</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">5 Errores frecuentes que debes evitar</h2>
+      </div>
+
+      <div class="space-y-3">
+        <div class="p-4 rounded-2xl bg-palette-cream dark:bg-palette-bark border-l-4 border-palette-terracotta">
+          <h3 class="font-bold text-sm">Error 1: Pensar que V7#5 es una tríada aumentada sin más</h3>
+          <p class="text-xs mt-1 opacity-85">Falso. V7#5 conserva la tercera mayor y la séptima menor del dominante (1 – 3 – #5 – b7).</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-palette-cream dark:bg-palette-bark border-l-4 border-palette-terracotta">
+          <h3 class="font-bold text-sm">Error 2: Creer que V7#5 siempre debe resolver en I</h3>
+          <p class="text-xs mt-1 opacity-85">I es el destino tonal más directo, pero desviarse hacia vi, iii, ii o IV abre colores expresivos muy ricos.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-palette-cream dark:bg-palette-bark border-l-4 border-palette-terracotta">
+          <h3 class="font-bold text-sm">Error 3: Pensar que una conducción suave garantiza resolución funcional</h3>
+          <p class="text-xs mt-1 opacity-85">Conducción de voces y función armónica son planos de análisis independientes.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-palette-cream dark:bg-palette-bark border-l-4 border-palette-terracotta">
+          <h3 class="font-bold text-sm">Error 4: Escribir enarmónicamente sin atender a la función</h3>
+          <p class="text-xs mt-1 opacity-85">En G7#5 se escribe Re# (no Mib) para reflejar el ascenso de la quinta hacia Mi.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-palette-cream dark:bg-palette-bark border-l-4 border-palette-terracotta">
+          <h3 class="font-bold text-sm">Error 5: Tocar todos los acordes siempre en estado fundamental</h3>
+          <p class="text-xs mt-1 opacity-85">Prueba inversiones y distintas disposiciones colocando el #5 tanto en voces interiores como en la melodía superior.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECCIÓN 12: HOJA DE PRÁCTICA Y LISTA DE COMPROBACIÓN INTERACTIVA    -->
+    <!-- =================================================================== -->
+    <section id="sec-12" class="scroll-mt-16 bg-white dark:bg-palette-barkCard rounded-3xl p-6 sm:p-8 border border-palette-pastel dark:border-palette-barkBorder shadow-sm space-y-6">
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-xl bg-palette-sienna text-white font-bold flex items-center justify-center shrink-0">12</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">Hoja de práctica: primero grados, después acordes</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Esquema de referencia -->
+        <div class="overflow-hidden rounded-2xl border border-palette-pastel dark:border-palette-barkBorder">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-palette-sienna text-white">
+              <tr>
+                <th class="p-3.5">Función Armónica</th>
+                <th class="p-3.5">Grado</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-palette-pastel/60 dark:divide-palette-barkBorder">
+              <tr><td class="p-3">Dominante de séptima</td><td class="p-3 font-mono font-bold">V7</td></tr>
+              <tr class="bg-palette-cream/50 dark:bg-palette-bark/30"><td class="p-3">Dominante con quinta aumentada</td><td class="p-3 font-mono font-bold text-palette-terracotta">V7#5</td></tr>
+              <tr><td class="p-3">Tónica mayor con séptima mayor</td><td class="p-3 font-mono font-bold">Imaj7</td></tr>
+              <tr class="bg-palette-cream/50 dark:bg-palette-bark/30"><td class="p-3">Relativo menor</td><td class="p-3 font-mono font-bold">vi7</td></tr>
+              <tr><td class="p-3">Mediante menor</td><td class="p-3 font-mono font-bold">iii7</td></tr>
+              <tr class="bg-palette-cream/50 dark:bg-palette-bark/30"><td class="p-3">Supertónica menor</td><td class="p-3 font-mono font-bold">ii7</td></tr>
+              <tr><td class="p-3">Subdominante mayor con séptima mayor</td><td class="p-3 font-mono font-bold">IVmaj7</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Lista de Comprobación Interactiva -->
+        <div class="p-5 rounded-2xl bg-palette-blush dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base text-palette-sienna dark:text-palette-salmon">✅ Lista de comprobación de estudio</h3>
+            <span id="checklistCounter" class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-white dark:bg-palette-barkCard">0 / 8</span>
+          </div>
+          <div class="space-y-2 text-xs sm:text-sm" id="checklistContainer">
+            <label class="flex items-center gap-2.5 p-2 rounded-xl bg-white/80 dark:bg-palette-barkCard cursor-pointer hover:bg-white transition">
+              <input type="checkbox" onchange="updateChecklist()" class="w-4 h-4 accent-palette-terracotta rounded" />
+              <span>Identifiqué correctamente el V de la tonalidad.</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-2 rounded-xl bg-white/80 dark:bg-palette-barkCard cursor-pointer hover:bg-white transition">
+              <input type="checkbox" onchange="updateChecklist()" class="w-4 h-4 accent-palette-terracotta rounded" />
+              <span>Construí V7 con la fórmula 1 – 3 – 5 – b7.</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-2 rounded-xl bg-white/80 dark:bg-palette-barkCard cursor-pointer hover:bg-white transition">
+              <input type="checkbox" onchange="updateChecklist()" class="w-4 h-4 accent-palette-terracotta rounded" />
+              <span>Elevé solamente la quinta para formar V7#5.</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-2 rounded-xl bg-white/80 dark:bg-palette-barkCard cursor-pointer hover:bg-white transition">
+              <input type="checkbox" onchange="updateChecklist()" class="w-4 h-4 accent-palette-terracotta rounded" />
+              <span>Escribí correctamente la quinta aumentada (#5).</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-2 rounded-xl bg-white/80 dark:bg-palette-barkCard cursor-pointer hover:bg-white transition">
+              <input type="checkbox" onchange="updateChecklist()" class="w-4 h-4 accent-palette-terracotta rounded" />
+              <span>Probé al menos tres destinos diferentes.</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-2 rounded-xl bg-white/80 dark:bg-palette-barkCard cursor-pointer hover:bg-white transition">
+              <input type="checkbox" onchange="updateChecklist()" class="w-4 h-4 accent-palette-terracotta rounded" />
+              <span>Analicé cada voz, no solamente el nombre de los acordes.</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-2 rounded-xl bg-white/80 dark:bg-palette-barkCard cursor-pointer hover:bg-white transition">
+              <input type="checkbox" onchange="updateChecklist()" class="w-4 h-4 accent-palette-terracotta rounded" />
+              <span>Distinguí resolución tonal de desviación armónica.</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-2 rounded-xl bg-white/80 dark:bg-palette-barkCard cursor-pointer hover:bg-white transition">
+              <input type="checkbox" onchange="updateChecklist()" class="w-4 h-4 accent-palette-terracotta rounded" />
+              <span>Probé inversiones y distintas posiciones en el piano.</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECCIÓN 13: RESUMEN FINAL Y CRÉDITOS OFICIALES                      -->
+    <!-- =================================================================== -->
+    <section id="sec-13" class="scroll-mt-16 hero-gradient rounded-3xl p-6 sm:p-10 text-white shadow-xl space-y-6">
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-xl bg-white/20 text-white font-bold flex items-center justify-center shrink-0">13</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">Resumen final</h2>
+      </div>
+
+      <p class="text-palette-pastel/95 leading-relaxed">
+        La idea central de este estudio se sintetiza en la fórmula <strong>V7 → V7#5 → destino</strong>. Al elevar un semitono la quinta del acorde dominante, multiplicamos su tensión cromática y abrimos un abanico expresivo hacia distintos grados de la tonalidad:
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+        <div class="p-3.5 rounded-2xl bg-black/25 border border-white/15">
+          <strong class="text-palette-pastel block text-sm mb-1">I o Imaj7</strong>
+          <span>Resolución tonal más clara y estable.</span>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-black/25 border border-white/15">
+          <strong class="text-palette-pastel block text-sm mb-1">vi o vi7</strong>
+          <span>Desviación deceptiva muy reconocible.</span>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-black/25 border border-white/15">
+          <strong class="text-palette-pastel block text-sm mb-1">iii o iii7</strong>
+          <span>Desvío de color con notas comunes.</span>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-black/25 border border-white/15">
+          <strong class="text-palette-pastel block text-sm mb-1">ii o ii7</strong>
+          <span>Desvío hacia el predominante para reiniciar cadencia.</span>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-black/25 border border-white/15">
+          <strong class="text-palette-pastel block text-sm mb-1">IV o IVmaj7</strong>
+          <span>Cambio de dirección y amplitud armónica.</span>
+        </div>
+      </div>
+
+      <p class="text-sm text-white/90 border-t border-white/20 pt-4">
+        La clave del dominio armónico es escuchar simultáneamente dos planos: <strong>la función global de los acordes</strong> y <strong>el movimiento individual de cada voz</strong>.
+      </p>
+
+      <!-- Tarjeta de Créditos Solicitada -->
+      <footer class="mt-6 p-5 rounded-2xl bg-palette-bark/75 border border-palette-salmon/40 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl logo-badge-gradient border border-palette-pastel/40 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-palette-pastel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+              <polygon points="10 8.5 15.5 12 10 15.5 10 8.5" fill="currentColor"/>
+            </svg>
+          </div>
+          <p class="font-mono text-xs sm:text-sm font-bold tracking-wide text-palette-pastel">
+            CRÉDITOS: RUBÉN SBARSKY. FECHA 📆 : 13/12/2026. HORA 🕰: 19:25:32. VALENCIA
+          </p>
+        </div>
+
+        <button
+          onclick="downloadHTMLDocument()"
+          class="shrink-0 px-4 py-2.5 rounded-xl bg-palette-terracotta hover:bg-palette-clay text-white font-bold text-xs shadow transition">
+          ⬇️ Descargar HTML
+        </button>
+      </footer>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- SCRIPTS DE INTERACTIVIDAD, AUDIO MUSICAL Y DESCARGA DEL ARCHIVO       -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. GESTIÓN DEL MENÚ SÁNDWICH DESLIZABLE
+    // -----------------------------------------------------------------------
+    let menuOpen = false;
+    function toggleMenu(forceState) {
+      menuOpen = typeof forceState === 'boolean' ? forceState : !menuOpen;
+      const drawer = document.getElementById('sandwichDrawer');
+      const overlay = document.getElementById('menuOverlay');
+      const openIcon = document.getElementById('menuOpenIcon');
+      const closeIcon = document.getElementById('menuCloseIcon');
+
+      if (menuOpen) {
+        drawer.classList.remove('translate-x-full');
+        overlay.classList.remove('hidden');
+        setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+        openIcon.classList.add('hidden');
+        closeIcon.classList.remove('hidden');
+      } else {
+        drawer.classList.add('translate-x-full');
+        overlay.classList.add('opacity-0');
+        setTimeout(() => overlay.classList.add('hidden'), 300);
+        openIcon.classList.remove('hidden');
+        closeIcon.classList.add('hidden');
+      }
+    }
+
+    // Cerrar menú sándwich con tecla Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menuOpen) toggleMenu(false);
+    });
+
+    // -----------------------------------------------------------------------
+    // 2. CAMBIO DE TEMA CLARO / OSCURO Y BARRA DE PROGRESO
+    // -----------------------------------------------------------------------
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.round((scrollTop / docHeight) * 100)) : 0;
+      document.getElementById('readingProgress').style.width = pct + '%';
+    });
+
+    // -----------------------------------------------------------------------
+    // 3. CONTADOR CHECKLIST DE PRÁCTICA
+    // -----------------------------------------------------------------------
+    function updateChecklist() {
+      const boxes = document.querySelectorAll('#checklistContainer input[type="checkbox"]');
+      const checked = Array.from(boxes).filter(b => b.checked).length;
+      document.getElementById('checklistCounter').textContent = `${checked} / ${boxes.length}`;
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. BASE DE DATOS ARMÓNICA Y LABORATORIO DE AUDIO (TONE.JS)
+    // -----------------------------------------------------------------------
+    const harmonyData = {
+      C: {
+        v7Name: 'G7',
+        v7NotesText: 'Sol – Si – Re – Fa',
+        v7Pitch: ['G3', 'B3', 'D4', 'F4'],
+        v7a5Name: 'G7#5',
+        v7a5NotesText: 'Sol – Si – Re# – Fa',
+        v7a5Pitch: ['G3', 'B3', 'D#4', 'F4'],
+        altHint: 'La quinta sube un semitono (Re → Re#), creando urgencia hacia Mi.',
+        dests: {
+          Imaj7: { name: 'Cmaj7', notesText: 'Do – Mi – Sol – Si', pitch: ['C3', 'G3', 'B3', 'E4'], desc: 'Resolución tonal directa y estable hacia la tónica.' },
+          vi7: { name: 'Am7', notesText: 'La – Do – Mi – Sol', pitch: ['A2', 'G3', 'C4', 'E4'], desc: 'Resolución deceptiva hacia el relativo menor.' },
+          iii7: { name: 'Em7', notesText: 'Mi – Sol – Si – Re', pitch: ['E3', 'G3', 'B3', 'D4'], desc: 'Desvío de color con notas comunes Sol y Si.' },
+          ii7: { name: 'Dm7', notesText: 'Re – Fa – La – Do', pitch: ['D3', 'A3', 'C4', 'F4'], desc: 'Desviación hacia el predominante; pide continuar hacia G7.' },
+          IVmaj7: { name: 'Fmaj7', notesText: 'Fa – La – Do – Mi', pitch: ['F3', 'A3', 'C4', 'E4'], desc: 'Cambio de dirección armónica amplio y luminoso.' }
+        }
+      },
+      G: {
+        v7Name: 'D7',
+        v7NotesText: 'Re – Fa# – La – Do',
+        v7Pitch: ['D3', 'F#3', 'A3', 'C4'],
+        v7a5Name: 'D7#5',
+        v7a5NotesText: 'Re – Fa# – La# – Do',
+        v7a5Pitch: ['D3', 'F#3', 'A#3', 'C4'],
+        altHint: 'La quinta sube un semitono (La → La#), apuntando hacia Si.',
+        dests: {
+          Imaj7: { name: 'Gmaj7', notesText: 'Sol – Si – Re – Fa#', pitch: ['G2', 'F#3', 'B3', 'D4'], desc: 'Resolución tonal principal en Sol mayor.' },
+          vi7: { name: 'Em7', notesText: 'Mi – Sol – Si – Re', pitch: ['E3', 'G3', 'B3', 'D4'], desc: 'Resolución deceptiva hacia el sexto grado menor.' },
+          iii7: { name: 'Bm7', notesText: 'Si – Re – Fa# – La', pitch: ['B2', 'F#3', 'A3', 'D4'], desc: 'Desvío de color sobre la mediante menor.' },
+          ii7: { name: 'Am7', notesText: 'La – Do – Mi – Sol', pitch: ['A2', 'G3', 'C4', 'E4'], desc: 'Desviación hacia el predominante Am7.' },
+          IVmaj7: { name: 'Cmaj7', notesText: 'Do – Mi – Sol – Si', pitch: ['C3', 'G3', 'B3', 'E4'], desc: 'Cambio de dirección hacia la subdominante.' }
+        }
+      },
+      F: {
+        v7Name: 'C7',
+        v7NotesText: 'Do – Mi – Sol – Sib',
+        v7Pitch: ['C3', 'E3', 'G3', 'Bb3'],
+        v7a5Name: 'C7#5',
+        v7a5NotesText: 'Do – Mi – Sol# – Sib',
+        v7a5Pitch: ['C3', 'E3', 'G#3', 'Bb3'],
+        altHint: 'La quinta sube un semitono (Sol → Sol#), resolviendo en La.',
+        dests: {
+          Imaj7: { name: 'Fmaj7', notesText: 'Fa – La – Do – Mi', pitch: ['F2', 'E3', 'A3', 'C4'], desc: 'Resolución tonal principal en Fa mayor.' },
+          vi7: { name: 'Dm7', notesText: 'Re – Fa – La – Do', pitch: ['D3', 'F3', 'A3', 'C4'], desc: 'Resolución deceptiva hacia Dm7.' },
+          iii7: { name: 'Am7', notesText: 'La – Do – Mi – Sol', pitch: ['A2', 'G3', 'C4', 'E4'], desc: 'Desvío de color hacia Am7.' },
+          ii7: { name: 'Gm7', notesText: 'Sol – Sib – Re – Fa', pitch: ['G2', 'F3', 'Bb3', 'D4'], desc: 'Desviación predominante hacia Gm7.' },
+          IVmaj7: { name: 'Bbmaj7', notesText: 'Sib – Re – Fa – La', pitch: ['Bb2', 'F3', 'A3', 'D4'], desc: 'Cambio de dirección hacia Bbmaj7.' }
+        }
+      },
+      D: {
+        v7Name: 'A7',
+        v7NotesText: 'La – Do# – Mi – Sol',
+        v7Pitch: ['A2', 'C#3', 'E3', 'G3'],
+        v7a5Name: 'A7#5',
+        v7a5NotesText: 'La – Do# – Mi# – Sol',
+        v7a5Pitch: ['A2', 'C#3', 'F3', 'G3'],
+        altHint: 'La quinta sube un semitono (Mi → Mi#), resolviendo en Fa#.',
+        dests: {
+          Imaj7: { name: 'Dmaj7', notesText: 'Re – Fa# – La – Do#', pitch: ['D3', 'F#3', 'A3', 'C#4'], desc: 'Resolución tonal principal en Re mayor.' },
+          vi7: { name: 'Bm7', notesText: 'Si – Re – Fa# – La', pitch: ['B2', 'F#3', 'A3', 'D4'], desc: 'Resolución deceptiva hacia Bm7.' },
+          iii7: { name: 'F#m7', notesText: 'Fa# – La – Do# – Mi', pitch: ['F#2', 'E3', 'A3', 'C#4'], desc: 'Desvío de color hacia F#m7.' },
+          ii7: { name: 'Em7', notesText: 'Mi – Sol – Si – Re', pitch: ['E3', 'G3', 'B3', 'D4'], desc: 'Desviación predominante hacia Em7.' },
+          IVmaj7: { name: 'Gmaj7', notesText: 'Sol – Si – Re – Fa#', pitch: ['G2', 'F#3', 'B3', 'D4'], desc: 'Cambio de dirección hacia Gmaj7.' }
+        }
+      }
+    };
+
+    function updateLab() {
+      const key = document.getElementById('keySelector').value;
+      const destKey = document.getElementById('destSelector').value;
+      const data = harmonyData[key];
+      const dest = data.dests[destKey];
+
+      document.getElementById('lab-chord1-name').textContent = data.v7Name;
+      document.getElementById('lab-chord1-notes').textContent = data.v7NotesText;
+
+      document.getElementById('lab-chord2-name').textContent = data.v7a5Name;
+      document.getElementById('lab-chord2-notes').textContent = data.v7a5NotesText;
+      document.getElementById('lab-alteration-hint').textContent = data.altHint;
+
+      document.getElementById('lab-dest-degree').textContent = destKey;
+      document.getElementById('lab-chord3-name').textContent = dest.name;
+      document.getElementById('lab-chord3-notes').textContent = dest.notesText;
+      document.getElementById('lab-dest-desc').textContent = dest.desc;
+    }
+
+    // Inicializar sintetizador polifónico cálido con Tone.js
+    let synth = null;
+    async function ensureAudio() {
+      if (typeof Tone !== 'undefined') {
+        await Tone.start();
+        if (!synth) {
+          synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'triangle' },
+            envelope: { attack: 0.04, decay: 0.3, sustain: 0.5, release: 1.2 },
+            volume: -8
+          }).toDestination();
+        }
+      }
+    }
+
+    function highlightCard(stepIndex) {
+      [1, 2, 3].forEach(i => {
+        const el = document.getElementById(`card-step-${i}`);
+        if (el) el.classList.remove('playing-chord');
+      });
+      if (stepIndex >= 0) {
+        const target = document.getElementById(`card-step-${stepIndex + 1}`);
+        if (target) target.classList.add('playing-chord');
+      }
+    }
+
+    async function playNotes(notes, label) {
+      await ensureAudio();
+      if (!synth) return;
+      document.getElementById('audioStatus').textContent = `Sonando: ${label}`;
+      synth.triggerAttackRelease(notes, '1.2s');
+    }
+
+    async function playStep(index) {
+      const key = document.getElementById('keySelector').value;
+      const destKey = document.getElementById('destSelector').value;
+      const data = harmonyData[key];
+      const chords = [
+        { pitch: data.v7Pitch, label: data.v7Name },
+        { pitch: data.v7a5Pitch, label: data.v7a5Name },
+        { pitch: data.dests[destKey].pitch, label: data.dests[destKey].name }
+      ];
+      highlightCard(index);
+      await playNotes(chords[index].pitch, chords[index].label);
+    }
+
+    async function playFullProgression() {
+      const key = document.getElementById('keySelector').value;
+      const destKey = document.getElementById('destSelector').value;
+      const data = harmonyData[key];
+      const sequence = [data.v7Pitch, data.v7a5Pitch, data.dests[destKey].pitch];
+      const names = `${data.v7Name} → ${data.v7a5Name} → ${data.dests[destKey].name}`;
+      await playCustomSequence(sequence, names, true);
+    }
+
+    async function playCustomSequence(chordsArray, label, highlightLab = false) {
+      await ensureAudio();
+      if (!synth) return;
+      document.getElementById('audioStatus').textContent = `Progresión: ${label}`;
+      const now = Tone.now();
+      chordsArray.forEach((notes, idx) => {
+        synth.triggerAttackRelease(notes, '1.1s', now + idx * 1.25);
+        if (highlightLab) {
+          setTimeout(() => highlightCard(idx), idx * 1250);
+        }
+      });
+      if (highlightLab) {
+        setTimeout(() => highlightCard(-1), chordsArray.length * 1250);
+      }
+    }
+
+    async function playArpeggioProgression() {
+      await ensureAudio();
+      if (!synth) return;
+      const key = document.getElementById('keySelector').value;
+      const destKey = document.getElementById('destSelector').value;
+      const data = harmonyData[key];
+      const sequence = [data.v7Pitch, data.v7a5Pitch, data.dests[destKey].pitch];
+      document.getElementById('audioStatus').textContent = 'Arpegiando voces una por una...';
+
+      const now = Tone.now();
+      let offset = 0;
+      sequence.forEach((chord, cIdx) => {
+        setTimeout(() => highlightCard(cIdx), offset * 1000);
+        chord.forEach((note) => {
+          synth.triggerAttackRelease(note, '0.45s', now + offset);
+          offset += 0.25;
+        });
+        offset += 0.35;
+      });
+      setTimeout(() => highlightCard(-1), offset * 1000);
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. FUNCIÓN DE DESCARGA DIRECTA DEL DOCUMENTO HTML AUTÓNOMO
+    // -----------------------------------------------------------------------
+    function downloadHTMLDocument() {
+      // Aseguramos que el menú sándwich esté cerrado en el archivo exportado
+      toggleMenu(false);
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Tutorial_Armonia_V7_V7a5_Destinos_Armonicos.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
