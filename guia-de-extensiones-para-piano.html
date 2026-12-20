@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Guía de Extensiones para Piano by Rubén Sbarsky</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            palette: {
+              pastel: '#FFD7D9',
+              salmon: '#F99490',
+              terracotta: '#DD6450',
+              sienna: '#A74926',
+              espresso: '#603218',
+              cream: '#FFF8F7',
+              blush: '#FFECEE',
+              bark: '#1F1008',
+              barkCard: '#2D170C',
+              barkBorder: '#4D2815',
+              mahogany: '#7D361C',
+              clay: '#C4553B',
+              rust: '#843B1F',
+              darkText: '#FFF1F0',
+              darkTextMuted: '#F8DDDC',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --color-pastel: #FFD7D9;
+      --color-salmon: #F99490;
+      --color-terracotta: #DD6450;
+      --color-sienna: #A74926;
+      --color-espresso: #603218;
+      --color-mahogany: #7D361C;
+      --bg-app: #FFF8F7;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #FFECEE;
+      --border-default: #FFD7D9;
+      --text-primary: #603218;
+      --text-accent: #A74926;
+    }
+
+    .dark {
+      --bg-app: #1F1008;
+      --bg-card: #2D170C;
+      --bg-subtle: #1F1008;
+      --border-default: #4D2815;
+      --text-primary: #FFF1F0;
+      --text-secondary: #F8DDDC;
+      --text-accent: #F99490;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Ocultar scrollbar en la barra de pestañas manteniendo desplazamiento táctil */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Animaciones SVG HERO */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes floatFast {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-12px) rotate(6deg); }
+    }
+    @keyframes wavePulse {
+      0%, 100% { opacity: 0.35; transform: scaleY(0.85); }
+      50% { opacity: 0.95; transform: scaleY(1.15); }
+    }
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes keyGlow {
+      0%, 100% { fill: #FFF1F0; filter: drop-shadow(0 0 0px rgba(249,148,144,0)); }
+      50% { fill: #FFD7D9; filter: drop-shadow(0 0 10px rgba(221,100,80,0.85)); }
+    }
+    @keyframes keyGlowAccent {
+      0%, 100% { fill: #DD6450; opacity: 0.85; }
+      50% { fill: #F99490; opacity: 1; }
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -120; }
+    }
+
+    .anim-float-slow { animation: floatSlow 6s ease-in-out infinite; }
+    .anim-float-fast { animation: floatFast 4.2s ease-in-out infinite; }
+    .anim-wave-1 { transform-origin: center; animation: wavePulse 2.8s ease-in-out infinite; }
+    .anim-wave-2 { transform-origin: center; animation: wavePulse 3.4s ease-in-out infinite 0.5s; }
+    .anim-wave-3 { transform-origin: center; animation: wavePulse 2.3s ease-in-out infinite 1s; }
+    .anim-orbit { transform-origin: 200px 210px; animation: orbitSpin 28s linear infinite; }
+    .anim-orbit-rev { transform-origin: 200px 210px; animation: orbitSpin 20s linear infinite reverse; }
+    .anim-key-1 { animation: keyGlow 3.2s ease-in-out infinite 0s; }
+    .anim-key-2 { animation: keyGlow 3.2s ease-in-out infinite 0.6s; }
+    .anim-key-3 { animation: keyGlow 3.2s ease-in-out infinite 1.2s; }
+    .anim-key-4 { animation: keyGlowAccent 3.2s ease-in-out infinite 1.8s; }
+    .anim-key-5 { animation: keyGlowAccent 3.2s ease-in-out infinite 2.4s; }
+    .anim-dash { stroke-dasharray: 8 8; animation: dashFlow 5s linear infinite; }
+
+    /* Alternativa de accesibilidad para reducir movimiento */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Botones flotantes arrastrables */
+    .floating-draggable {
+      position: fixed;
+      z-index: 60;
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+    }
+    .floating-draggable:active {
+      cursor: grabbing;
+    }
+
+    /* Animación de entrada de pestañas */
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+      animation: panelFade 0.25s ease-out;
+    }
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-palette-cream text-palette-espresso dark:bg-palette-bark dark:text-palette-darkText min-h-screen transition-colors duration-200">
+
+  <!-- Barra Superior Fija -->
+  <header class="sticky top-0 z-50 bg-white/90 dark:bg-palette-bark/95 backdrop-blur-md border-b border-palette-pastel dark:border-palette-barkBorder shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2">
+      <!-- Izquierda: Menú Sándwich + Logo SVG Integrado + Marca -->
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <button id="menu-toggle-btn" type="button" aria-label="Abrir índice y menú" class="p-2.5 rounded-xl bg-palette-blush dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder text-palette-espresso dark:text-palette-pastel hover:bg-palette-pastel/60 dark:hover:bg-palette-espresso transition shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <button type="button" onclick="navigateToTab('inicio')" class="flex items-center gap-2 min-w-0 text-left group">
+          <!-- Logo Tutoriales IA integrado en SVG -->
+          <span class="w-9 h-9 rounded-xl overflow-hidden shrink-0 border border-palette-terracotta/50 shadow-sm bg-[#061224] flex items-center justify-center">
+            <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Tutoriales IA">
+              <defs>
+                <linearGradient id="logoShieldGradTop" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#38BDF8" />
+                  <stop offset="50%" stop-color="#22D3EE" />
+                  <stop offset="100%" stop-color="#A855F7" />
+                </linearGradient>
+              </defs>
+              <rect width="64" height="64" fill="#061224" />
+              <path d="M32 7 C43 7 52 11 54 15 C54 34 45 48 32 56 C19 48 10 34 10 15 C12 11 21 7 32 7 Z" fill="#0B1F3A" stroke="url(#logoShieldGradTop)" stroke-width="2.8" />
+              <path d="M29 18 C22 18 19 23 21 28 C19 31 20 37 26 39 C28 39 29 37 29 35" fill="none" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" />
+              <circle cx="38" cy="22" r="2" fill="#A855F7" />
+              <circle cx="43" cy="29" r="2" fill="#22D3EE" />
+              <circle cx="39" cy="36" r="2" fill="#A855F7" />
+              <path d="M32 22 L38 22 M32 29 L43 29 M32 36 L39 36" stroke="#22D3EE" stroke-width="1.6" />
+              <circle cx="32" cy="29" r="7" fill="#061224" stroke="#38BDF8" stroke-width="1.8" />
+              <polygon points="30,25.5 36.5,29 30,32.5" fill="#22D3EE" />
+              <text x="32" y="51" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="9" fill="#67E8F9">IA</text>
+            </svg>
+          </span>
+          <div class="truncate">
+            <span class="block text-sm font-bold leading-tight text-palette-espresso dark:text-palette-darkText truncate">Extensiones para Piano</span>
+            <span class="block text-[10px] font-medium text-palette-sienna dark:text-palette-salmon truncate">Rubén Sbarsky · 17/12/2026</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Derecha: Botón Modo Claro / Oscuro + Sincronización -->
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-palette-pastel/60 dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder text-palette-espresso dark:text-palette-pastel">
+          <span class="w-1.5 h-1.5 rounded-full bg-palette-terracotta"></span>
+          17/12/2026 · 20:28:15
+        </span>
+        <button id="theme-toggle-btn" type="button" aria-label="Cambiar tema claro/oscuro" class="p-2.5 rounded-xl bg-palette-blush dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder text-palette-espresso dark:text-palette-pastel hover:bg-palette-pastel/60 dark:hover:bg-palette-espresso transition">
+          <svg id="theme-icon-sun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414M16.95 16.95l1.414 1.414M7.05 7.05L5.636 5.636M12 8a4 4 0 100 8 4 4 0 000-8z" />
+          </svg>
+          <svg id="theme-icon-moon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de Navegación por Pestañas (Desplazable horizontalmente en móvil) -->
+    <nav aria-label="Navegación principal del tutorial" class="border-t border-palette-pastel/70 dark:border-palette-barkBorder/80 bg-palette-cream/90 dark:bg-palette-bark/95">
+      <div id="tabs-bar" class="max-w-6xl mx-auto px-2 sm:px-4 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2">
+        <!-- Pestañas generadas dinámicamente por JS -->
+      </div>
+    </nav>
+  </header>
+
+  <!-- Menú Sándwich Lateral (Drawer Índice) -->
+  <div id="drawer-backdrop" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden opacity-0 transition-opacity duration-200"></div>
+  <aside id="drawer-menu" aria-label="Índice maestro del tutorial" class="fixed top-0 left-0 z-50 h-full w-[85vw] max-w-xs bg-white dark:bg-palette-barkCard border-r border-palette-pastel dark:border-palette-barkBorder shadow-2xl transform -translate-x-full transition-transform duration-250 flex flex-col">
+    <div class="p-4 border-b border-palette-pastel dark:border-palette-barkBorder flex items-center justify-between">
+      <div>
+        <h2 class="text-base font-extrabold text-palette-espresso dark:text-palette-pastel">Índice del Tutorial</h2>
+        <p class="text-[11px] text-palette-sienna dark:text-palette-salmon">14 secciones · Navegación directa</p>
+      </div>
+      <button id="drawer-close-btn" type="button" aria-label="Cerrar índice" class="p-2 rounded-xl bg-palette-blush dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder text-palette-espresso dark:text-palette-pastel">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <div id="drawer-links" class="flex-1 overflow-y-auto p-3 space-y-1.5">
+      <!-- Enlaces generados dinámicamente por JS -->
+    </div>
+    <div class="p-3 border-t border-palette-pastel dark:border-palette-barkBorder text-center text-[11px] text-palette-sienna dark:text-palette-salmon">
+      <div class="font-bold tracking-wider">RUBÉN SBARSKY</div>
+      <div>VENI, VIDI, COGITAVI.</div>
+    </div>
+  </aside>
+
+  <!-- Contenido Principal -->
+  <main id="main-content" class="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-6">
+
+    <!-- Pestaña: INICIO -->
+    <section id="tab-inicio" class="tab-panel active">
+      <div class="rounded-3xl overflow-hidden border border-palette-pastel dark:border-palette-barkBorder bg-gradient-to-br from-[#603218] via-[#7D361C] to-[#A74926] text-white shadow-xl">
+        <div class="p-5 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Columna de Texto Principal -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-semibold text-palette-pastel">
+              <span>Armonía aplicada al piano</span>
+              <span>·</span>
+              <span>Referencia C(I)</span>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <!-- Logo SVG integrado a la izquierda del título principal -->
+              <span class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl overflow-hidden shrink-0 border-2 border-palette-pastel/60 shadow-lg bg-[#061224] mt-1">
+                <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Tutoriales IA">
+                  <defs>
+                    <linearGradient id="logoShieldGradHero" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#38BDF8" />
+                      <stop offset="50%" stop-color="#22D3EE" />
+                      <stop offset="100%" stop-color="#A855F7" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="64" height="64" fill="#061224" />
+                  <path d="M32 7 C43 7 52 11 54 15 C54 34 45 48 32 56 C19 48 10 34 10 15 C12 11 21 7 32 7 Z" fill="#0B1F3A" stroke="url(#logoShieldGradHero)" stroke-width="2.8" />
+                  <path d="M29 18 C22 18 19 23 21 28 C19 31 20 37 26 39 C28 39 29 37 29 35" fill="none" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" />
+                  <circle cx="38" cy="22" r="2" fill="#A855F7" />
+                  <circle cx="43" cy="29" r="2" fill="#22D3EE" />
+                  <circle cx="39" cy="36" r="2" fill="#A855F7" />
+                  <path d="M32 22 L38 22 M32 29 L43 29 M32 36 L39 36" stroke="#22D3EE" stroke-width="1.6" />
+                  <circle cx="32" cy="29" r="7" fill="#061224" stroke="#38BDF8" stroke-width="1.8" />
+                  <polygon points="30,25.5 36.5,29 30,32.5" fill="#22D3EE" />
+                  <text x="32" y="51" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="9" fill="#67E8F9">IA</text>
+                </svg>
+              </span>
+              <h1 class="text-2xl sm:text-4xl font-extrabold leading-tight tracking-tight text-white">
+                Guía de Extensiones para Piano by Rubén Sbarsky
+              </h1>
+            </div>
+
+            <p class="text-sm sm:text-base text-[#FFE7E8] leading-relaxed">
+              Aprender a utilizar las extensiones en los acordes transforma la sonoridad del piano desde estructuras simples de tres notas hacia armonías ricas y expresivas. Esta guía paso a paso, estructurada para el aprendizaje autónomo desde cero hasta el dominio avanzado, descompone el sistema completo de extensiones —séptimas, novenas, oncenas y trecenas— tomando como referencia la tonalidad de <code class="px-1.5 py-0.5 rounded bg-black/25 text-palette-pastel font-mono text-xs sm:text-sm">C(I)</code> y aplicando estrictamente las reglas de compatibilidad entre tríadas y tensiones presentadas en la clase magistral de EmpirikMusic.
+            </p>
+
+            <div class="flex flex-wrap gap-2.5 pt-2">
+              <button type="button" onclick="navigateToTab('triadas')" class="px-4 py-3 rounded-xl bg-palette-terracotta hover:bg-palette-espresso text-white font-bold text-sm shadow-lg transition">
+                Empezar por las 5 Tríadas →
+              </button>
+              <button type="button" onclick="navigateToTab('indice')" class="px-4 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-semibold text-sm transition">
+                Ver Índice Maestro
+              </button>
+            </div>
+          </div>
+
+          <!-- Columna SVG HERO Multicapa Animado (Formato 4:5 vertical) -->
+          <div class="lg:col-span-5 flex justify-center">
+            <div class="w-full max-w-[300px] sm:max-w-[340px] aspect-[4/5] rounded-2xl bg-[#1F1008]/90 border border-palette-salmon/40 shadow-2xl overflow-hidden relative p-2">
+              <svg viewBox="0 0 400 500" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustración animada de piano y extensiones armónicas">
+                <defs>
+                  <linearGradient id="heroBgGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#2D170C" />
+                    <stop offset="55%" stop-color="#1F1008" />
+                    <stop offset="100%" stop-color="#140904" />
+                  </linearGradient>
+                  <radialGradient id="heroGlow" cx="50%" cy="40%" r="55%">
+                    <stop offset="0%" stop-color="#DD6450" stop-opacity="0.45" />
+                    <stop offset="60%" stop-color="#A74926" stop-opacity="0.15" />
+                    <stop offset="100%" stop-color="#1F1008" stop-opacity="0" />
+                  </radialGradient>
+                  <linearGradient id="waveGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#FFD7D9" stop-opacity="0.2" />
+                    <stop offset="50%" stop-color="#F99490" stop-opacity="0.95" />
+                    <stop offset="100%" stop-color="#DD6450" stop-opacity="0.2" />
+                  </linearGradient>
+                </defs>
+
+                <!-- Fondo y halo -->
+                <rect width="400" height="500" rx="18" fill="url(#heroBgGrad)" />
+                <circle cx="200" cy="210" r="175" fill="url(#heroGlow)" />
+
+                <!-- Órbitas armónicas rotativas -->
+                <g class="anim-orbit">
+                  <circle cx="200" cy="210" r="138" fill="none" stroke="#F99490" stroke-width="1.2" stroke-opacity="0.35" stroke-dasharray="6 10" />
+                  <circle cx="200" cy="72" r="5" fill="#FFD7D9" />
+                  <circle cx="338" cy="210" r="4" fill="#DD6450" />
+                  <circle cx="200" cy="348" r="5" fill="#F99490" />
+                </g>
+                <g class="anim-orbit-rev">
+                  <circle cx="200" cy="210" r="98" fill="none" stroke="#DD6450" stroke-width="1.5" stroke-opacity="0.45" stroke-dasharray="14 8" />
+                  <circle cx="298" cy="210" r="4.5" fill="#FFD7D9" />
+                  <circle cx="102" cy="210" r="3.5" fill="#F99490" />
+                </g>
+
+                <!-- Ondas armónicas animadas -->
+                <path class="anim-wave-1" d="M 30 205 Q 115 110 200 205 T 370 205" fill="none" stroke="url(#waveGrad)" stroke-width="3" />
+                <path class="anim-wave-2" d="M 30 205 Q 115 290 200 205 T 370 205" fill="none" stroke="#DD6450" stroke-width="2" stroke-opacity="0.65" />
+                <path class="anim-wave-3 anim-dash" d="M 45 190 Q 125 140 200 190 T 355 190" fill="none" stroke="#FFD7D9" stroke-width="1.5" stroke-opacity="0.7" />
+
+                <!-- Nodos de extensiones flotantes -->
+                <g class="anim-float-slow">
+                  <circle cx="92" cy="118" r="24" fill="#A74926" fill-opacity="0.88" stroke="#FFD7D9" stroke-width="1.5" />
+                  <text x="92" y="116" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800" font-family="Inter, sans-serif">7ª</text>
+                  <text x="92" y="130" text-anchor="middle" fill="#FFD7D9" font-size="9" font-family="Inter, sans-serif">B / Bb</text>
+                </g>
+
+                <g class="anim-float-fast">
+                  <circle cx="305" cy="108" r="24" fill="#DD6450" fill-opacity="0.9" stroke="#FFD7D9" stroke-width="1.5" />
+                  <text x="305" y="106" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800" font-family="Inter, sans-serif">9ª</text>
+                  <text x="305" y="120" text-anchor="middle" fill="#FFE7E8" font-size="9" font-family="Inter, sans-serif">D / Db / D#</text>
+                </g>
+
+                <g class="anim-float-fast" style="animation-delay: 0.7s;">
+                  <circle cx="118" cy="272" r="22" fill="#7D361C" fill-opacity="0.92" stroke="#F99490" stroke-width="1.5" />
+                  <text x="118" y="270" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800" font-family="Inter, sans-serif">11ª</text>
+                  <text x="118" y="284" text-anchor="middle" fill="#FFD7D9" font-size="9" font-family="Inter, sans-serif">F / F#</text>
+                </g>
+
+                <g class="anim-float-slow" style="animation-delay: 0.4s;">
+                  <circle cx="288" cy="272" r="22" fill="#603218" fill-opacity="0.95" stroke="#FFD7D9" stroke-width="1.8" />
+                  <text x="288" y="270" text-anchor="middle" fill="#FFD7D9" font-size="12" font-weight="800" font-family="Inter, sans-serif">13ª</text>
+                  <text x="288" y="284" text-anchor="middle" fill="#F99490" font-size="9" font-family="Inter, sans-serif">A(VI)</text>
+                </g>
+
+                <!-- Líneas de conexión armónica -->
+                <line x1="112" y1="134" x2="188" y2="195" stroke="#FFD7D9" stroke-width="1" stroke-opacity="0.45" />
+                <line x1="286" y1="126" x2="212" y2="195" stroke="#FFD7D9" stroke-width="1" stroke-opacity="0.45" />
+                <line x1="136" y1="258" x2="188" y2="215" stroke="#F99490" stroke-width="1" stroke-opacity="0.45" />
+                <line x1="270" y1="258" x2="212" y2="215" stroke="#F99490" stroke-width="1" stroke-opacity="0.45" />
+
+                <!-- Emblema central C(I) -->
+                <circle cx="200" cy="205" r="36" fill="#2D170C" stroke="#F99490" stroke-width="2.5" />
+                <text x="200" y="202" text-anchor="middle" fill="#FFD7D9" font-size="22" font-weight="800" font-family="Inter, sans-serif">C(I)</text>
+                <text x="200" y="220" text-anchor="middle" fill="#F99490" font-size="10" font-weight="600" font-family="Inter, sans-serif">TÓNICA</text>
+
+                <!-- Teclado de Piano estilizado en la base -->
+                <g transform="translate(36, 336)">
+                  <rect x="0" y="0" width="328" height="118" rx="14" fill="#140904" stroke="#4D2815" stroke-width="2" />
+                  <!-- Teclas blancas -->
+                  <rect class="anim-key-1" x="10" y="10" width="41" height="98" rx="5" fill="#FFF1F0" />
+                  <rect x="54" y="10" width="41" height="98" rx="5" fill="#FFF1F0" />
+                  <rect class="anim-key-2" x="98" y="10" width="41" height="98" rx="5" fill="#FFF1F0" />
+                  <rect x="142" y="10" width="41" height="98" rx="5" fill="#FFF1F0" />
+                  <rect class="anim-key-3" x="186" y="10" width="41" height="98" rx="5" fill="#FFF1F0" />
+                  <rect x="230" y="10" width="41" height="98" rx="5" fill="#FFF1F0" />
+                  <rect class="anim-key-1" x="274" y="10" width="41" height="98" rx="5" fill="#FFF1F0" />
+                  <!-- Teclas negras -->
+                  <rect class="anim-key-4" x="37" y="10" width="26" height="58" rx="4" fill="#603218" />
+                  <rect x="82" y="10" width="26" height="58" rx="4" fill="#2D170C" />
+                  <rect class="anim-key-5" x="169" y="10" width="26" height="58" rx="4" fill="#603218" />
+                  <rect x="214" y="10" width="26" height="58" rx="4" fill="#2D170C" />
+                  <rect class="anim-key-4" x="259" y="10" width="26" height="58" rx="4" fill="#603218" />
+                  <!-- Etiquetas de notas -->
+                  <text x="30" y="96" text-anchor="middle" fill="#603218" font-size="11" font-weight="800" font-family="Inter, sans-serif">C</text>
+                  <text x="74" y="96" text-anchor="middle" fill="#603218" font-size="11" font-weight="700" font-family="Inter, sans-serif">D</text>
+                  <text x="118" y="96" text-anchor="middle" fill="#603218" font-size="11" font-weight="800" font-family="Inter, sans-serif">E</text>
+                  <text x="162" y="96" text-anchor="middle" fill="#603218" font-size="11" font-weight="700" font-family="Inter, sans-serif">F</text>
+                  <text x="206" y="96" text-anchor="middle" fill="#603218" font-size="11" font-weight="800" font-family="Inter, sans-serif">G</text>
+                  <text x="250" y="96" text-anchor="middle" fill="#603218" font-size="11" font-weight="700" font-family="Inter, sans-serif">A</text>
+                  <text x="294" y="96" text-anchor="middle" fill="#603218" font-size="11" font-weight="800" font-family="Inter, sans-serif">B</text>
+                </g>
+
+                <text x="200" y="482" text-anchor="middle" fill="#F99490" font-size="10" font-weight="600" letter-spacing="1.6" font-family="Inter, sans-serif">SÉPTIMA · NOVENA · ONCENA · TRECENA</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjetas de resumen rápido en Inicio -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
+        <div class="p-4 rounded-2xl bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder">
+          <div class="text-2xl font-extrabold text-palette-sienna dark:text-palette-salmon">5</div>
+          <div class="text-xs font-semibold text-palette-espresso dark:text-palette-darkTextMuted">Tríadas básicas</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder">
+          <div class="text-2xl font-extrabold text-palette-sienna dark:text-palette-salmon">10</div>
+          <div class="text-xs font-semibold text-palette-espresso dark:text-palette-darkTextMuted">Casos prácticos</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder">
+          <div class="text-2xl font-extrabold text-palette-sienna dark:text-palette-salmon">10</div>
+          <div class="text-xs font-semibold text-palette-espresso dark:text-palette-darkTextMuted">Proyectos autónomos</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder">
+          <div class="text-2xl font-extrabold text-palette-sienna dark:text-palette-salmon">33</div>
+          <div class="text-xs font-semibold text-palette-espresso dark:text-palette-darkTextMuted">Preguntas (Q&A)</div>
+        </div>
+      </div>
+
+      <div class="nav-footer-container" data-tab="inicio"></div>
+    </section>
+
+    <!-- Pestaña: ÍNDICE -->
+    <section id="tab-indice" class="tab-panel">
+      <div class="p-5 sm:p-7 rounded-3xl bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder shadow-sm space-y-5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-palette-sienna dark:text-palette-salmon">Navegación completa</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">1. Índice Maestro Jerárquico</h2>
+          <p class="text-sm sm:text-base text-palette-espresso/85 dark:text-palette-darkTextMuted mt-2">
+            Este índice organiza el aprendizaje de manera progresiva, desde la construcción de los cinco tipos de acordes básicos hasta las combinaciones armónicas de treceava, incluyendo ejemplos, solución de errores, proyectos prácticos y autoevaluación.
+          </p>
+        </div>
+
+        <ol class="space-y-3 text-sm sm:text-base">
+          <li class="p-3.5 rounded-2xl bg-palette-blush/70 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder flex items-center justify-between gap-3">
+            <span><strong>1. Índice Maestro Jerárquico</strong></span>
+            <button type="button" onclick="navigateToTab('indice')" class="px-3 py-1.5 rounded-lg bg-palette-sienna text-white text-xs font-bold shrink-0">Ir</button>
+          </li>
+          <li class="p-3.5 rounded-2xl bg-palette-blush/70 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+            <div class="flex items-center justify-between gap-3">
+              <strong>2. Nivel 0: Requisitos Previos y las 5 Tríadas Básicas</strong>
+              <button type="button" onclick="navigateToTab('triadas')" class="px-3 py-1.5 rounded-lg bg-palette-sienna text-white text-xs font-bold shrink-0">Ir</button>
+            </div>
+            <ul class="mt-2 ml-4 space-y-1 text-xs sm:text-sm text-palette-espresso/80 dark:text-palette-darkTextMuted list-disc">
+              <li>2.1. Configuración inicial y sistema de lectura en el teclado</li>
+              <li>2.2. Los 5 tipos de acordes de tríada: Mayor, Menor, Disminuido, Aumentado y Suspendidos</li>
+              <li>2.3. División interna de los acordes suspendidos (<code>sus2</code> y <code>sus4</code>)</li>
+            </ul>
+          </li>
+          <li class="p-3.5 rounded-2xl bg-palette-blush/70 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+            <div class="flex items-center justify-between gap-3">
+              <strong>3. Nivel 1: La Séptima como Primera Extensión</strong>
+              <button type="button" onclick="navigateToTab('septimas')" class="px-3 py-1.5 rounded-lg bg-palette-sienna text-white text-xs font-bold shrink-0">Ir</button>
+            </div>
+            <ul class="mt-2 ml-4 space-y-1 text-xs sm:text-sm text-palette-espresso/80 dark:text-palette-darkTextMuted list-disc">
+              <li>3.1. Qué es la séptima y sus dos variantes: Séptima Mayor y Séptima Menor</li>
+              <li>3.2. Cómo localizar la séptima mayor (<code>B(VII)</code>) y aplicarla a las 5 tríadas</li>
+              <li>3.3. Cómo localizar la séptima menor (<code>Bb(bVII)</code>) y aplicarla a las 5 tríadas</li>
+            </ul>
+          </li>
+          <li class="p-3.5 rounded-2xl bg-palette-blush/70 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+            <div class="flex items-center justify-between gap-3">
+              <strong>4. Nivel 2: La Novena y sus Tres Variantes</strong>
+              <button type="button" onclick="navigateToTab('novenas')" class="px-3 py-1.5 rounded-lg bg-palette-sienna text-white text-xs font-bold shrink-0">Ir</button>
+            </div>
+            <ul class="mt-2 ml-4 space-y-1 text-xs sm:text-sm text-palette-espresso/80 dark:text-palette-darkTextMuted list-disc">
+              <li>4.1. Dependencia obligatoria entre la novena y la séptima</li>
+              <li>4.2. Novena natural (<code>D(II)</code>): compatibilidad universal con las 5 tríadas</li>
+              <li>4.3. Novena bemol (<code>Db(bII)</code>): regla estricta de séptima menor y tríada mayor</li>
+              <li>4.4. Novena sostenida (<code>D#(II#)</code> / <code>Eb(bIII)</code>): regla estricta de acorde dominante</li>
+            </ul>
+          </li>
+          <li class="p-3.5 rounded-2xl bg-palette-blush/70 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+            <div class="flex items-center justify-between gap-3">
+              <strong>5. Nivel 3: La Oncena Natural y Sostenida</strong>
+              <button type="button" onclick="navigateToTab('oncenas')" class="px-3 py-1.5 rounded-lg bg-palette-sienna text-white text-xs font-bold shrink-0">Ir</button>
+            </div>
+            <ul class="mt-2 ml-4 space-y-1 text-xs sm:text-sm text-palette-espresso/80 dark:text-palette-darkTextMuted list-disc">
+              <li>5.1. Método de conteo hasta la oncena en la escala de <code>C(I)</code></li>
+              <li>5.2. Oncena natural (<code>F(IV)</code>): requisitos, tríadas permitidas y combinaciones con novena</li>
+              <li>5.3. Oncena sostenida (<code>F#(IV#)</code>): aplicación exclusiva en acordes mayores</li>
+            </ul>
+          </li>
+          <li class="p-3.5 rounded-2xl bg-palette-blush/70 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+            <div class="flex items-center justify-between gap-3">
+              <strong>6. Nivel 4: La Trecena y las Combinaciones Profesionales</strong>
+              <button type="button" onclick="navigateToTab('trecenas')" class="px-3 py-1.5 rounded-lg bg-palette-sienna text-white text-xs font-bold shrink-0">Ir</button>
+            </div>
+            <ul class="mt-2 ml-4 space-y-1 text-xs sm:text-sm text-palette-espresso/80 dark:text-palette-darkTextMuted list-disc">
+              <li>6.1. Por qué se trabaja únicamente la trecena natural (<code>A(VI)</code>)</li>
+              <li>6.2. Dependencia de séptima, novena natural y carácter opcional de la oncena</li>
+              <li>6.3. Aplicación en acordes mayores con séptima mayor vs. séptima menor</li>
+              <li>6.4. Aplicación en acordes menores</li>
+            </ul>
+          </li>
+          <li class="p-3.5 rounded-2xl bg-palette-blush/70 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder flex items-center justify-between gap-3">
+            <strong>7. Diez Ejemplos Prácticos Paso a Paso (10 Casos Prácticos)</strong>
+            <button type="button" onclick="navigateToTab('casos')" class="px-3 py-1.5 rounded-lg bg-palette-sienna text-white text-xs font-bold shrink-0">Ir</button>
+          </li>
+          <li class="p-3.5 rounded-2xl bg-palette-blush/70 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder flex items-center justify-between gap-3">
+            <strong>8. Banco de 33 Preguntas y Respuestas (Nivel 1, Nivel 2 y Nivel 3)</strong>
+            <button type="button" onclick="navigateToTab('qa')" class="px-3 py-1.5 rounded-lg bg-palette-sienna text-white text-xs font-bold shrink-0">Ir</button>
+          </li>
+          <li class="p-3.5 rounded-2xl bg-palette-blush/70 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+            <div class="flex items-center justify-between gap-3">
+              <strong>9. Buenas Prácticas, Errores Frecuentes y Limitaciones</strong>
+              <button type="button" onclick="navigateToTab('errores')" class="px-3 py-1.5 rounded-lg bg-palette-sienna text-white text-xs font-bold shrink-0">Ir</button>
+            </div>
+            <ul class="mt-2 ml-4 space-y-1 text-xs sm:text-sm text-palette-espresso/80 dark:text-palette-darkTextMuted list-disc">
+              <li>8.1. Buenas prácticas de ejecución a dos manos</li>
+              <li>8.2. Solución de problemas y errores armónicos frecuentes</li>
+              <li>8.3. Limitaciones teóricas y combinaciones prohibidas</li>
+            </ul>
+          </li>
+          <li class="p-3.5 rounded-2xl bg-palette-blush/70 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder flex items-center justify-between gap-3">
+            <strong>10. Diez Proyectos Integradores para Práctica Autónoma</strong>
+            <button type="button" onclick="navigateToTab('proyectos')" class="px-3 py-1.5 rounded-lg bg-palette-sienna text-white text-xs font-bold shrink-0">Ir</button>
+          </li>
+          <li class="p-3.5 rounded-2xl bg-palette-blush/70 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder flex items-center justify-between gap-3">
+            <strong>11. Glosario de Términos Musicales</strong>
+            <button type="button" onclick="navigateToTab('glosario')" class="px-3 py-1.5 rounded-lg bg-palette-sienna text-white text-xs font-bold shrink-0">Ir</button>
+          </li>
+          <li class="p-3.5 rounded-2xl bg-palette-blush/70 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder flex items-center justify-between gap-3">
+            <strong>12. Fuentes Fiables y Referencias</strong>
+            <button type="button" onclick="navigateToTab('fuentes')" class="px-3 py-1.5 rounded-lg bg-palette-sienna text-white text-xs font-bold shrink-0">Ir</button>
+          </li>
+          <li class="p-3.5 rounded-2xl bg-palette-blush/70 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder flex items-center justify-between gap-3">
+            <strong>13. Créditos y Autoría</strong>
+            <button type="button" onclick="navigateToTab('creditos')" class="px-3 py-1.5 rounded-lg bg-palette-sienna text-white text-xs font-bold shrink-0">Ir</button>
+          </li>
+        </ol>
+      </div>
+      <div class="nav-footer-container" data-tab="indice"></div>
+    </section>
+
+    <!-- Pestaña: Las 5 Tríadas -->
+    <section id="tab-triadas" class="tab-panel">
+      <div class="p-5 sm:p-7 rounded-3xl bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder shadow-sm space-y-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-palette-sienna dark:text-palette-salmon">Nivel 0 · Base armónica</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">2. Requisitos Previos y las 5 Tríadas Básicas</h2>
+          <p class="text-sm sm:text-base mt-2 text-palette-espresso/90 dark:text-palette-darkTextMuted leading-relaxed">
+            Antes de agregar cualquier nota adicional a un acorde, es indispensable dominar la base sobre la cual se apoyan todas las extensiones: las tríadas. Sin una comprensión clara de los cinco tipos de acordes básicos, las extensiones pierden su estructura y su función armónica.
+          </p>
+        </div>
+
+        <article class="space-y-3">
+          <h3 class="text-lg sm:text-xl font-bold text-palette-sienna dark:text-palette-pastel">2.1. Configuración inicial y sistema de lectura en el teclado</h3>
+          <p class="text-sm sm:text-base leading-relaxed dark:text-palette-darkTextMuted">
+            Para seguir esta guía de forma autónoma frente al piano o teclado, el estudiante debe adoptar una disposición práctica de ambas manos y utilizar la escala de <code>C(I)</code> como punto de partida. En la clase de referencia, la mano izquierda se encarga de ejecutar la tríada básica, mientras que la mano derecha añade las extensiones en la parte superior, facilitando la visualización y el control de cada nota.
+          </p>
+          <p class="text-sm sm:text-base leading-relaxed dark:text-palette-darkTextMuted">
+            El conteo de grados parte siempre de la nota fundamental o tónica, que en este tutorial es <code>C(I)</code>. A partir de <code>C(I)</code>, los grados naturales de la escala son <code>C(I)</code>, <code>D(II)</code>, <code>E(III)</code>, <code>F(IV)</code>, <code>G(V)</code>, <code>A(VI)</code> y <code>B(VII)</code>. Cuando una nota se altera un semitono hacia abajo (bemol) o hacia arriba (sostenido), se indica directamente junto a su grado, como <code>Db(bII)</code>, <code>D#(II#)</code>, <code>Eb(bIII)</code>, <code>F#(IV#)</code> o <code>Bb(bVII)</code>.
+          </p>
+        </article>
+
+        <article class="space-y-3">
+          <h3 class="text-lg sm:text-xl font-bold text-palette-sienna dark:text-palette-pastel">2.2. Los 5 tipos de acordes de tríada</h3>
+          <p class="text-sm sm:text-base leading-relaxed dark:text-palette-darkTextMuted">
+            En la música existen cinco tipos fundamentales de acordes de tres notas o tríadas. Cada uno se distingue por la modificación de su tercera o de su quinta respecto a la tríada mayor básica.
+          </p>
+          <div class="overflow-x-auto rounded-2xl border border-palette-pastel dark:border-palette-barkBorder">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-palette-blush dark:bg-palette-bark text-palette-espresso dark:text-palette-pastel">
+                <tr>
+                  <th class="p-3 font-bold">Tipo de Tríada</th>
+                  <th class="p-3 font-bold">Transformación respecto a la tríada mayor</th>
+                  <th class="p-3 font-bold">Descripción paso a paso</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-palette-pastel/60 dark:divide-palette-barkBorder">
+                <tr>
+                  <td class="p-3 font-bold">Mayor</td>
+                  <td class="p-3">Base original</td>
+                  <td class="p-3">Tríada básica formada por la tónica <code>C(I)</code>, su tercera mayor <code>E(III)</code> y su quinta <code>G(V)</code>.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">Menor</td>
+                  <td class="p-3">Tercera menor</td>
+                  <td class="p-3">Se rebaja la tercera un semitono; su tercera es menor respecto a la tríada mayor.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">Disminuido</td>
+                  <td class="p-3">Tercera menor y quinta bemol</td>
+                  <td class="p-3">Su quinta está rebajada un semitono (quinta bemol) junto con su tercera menor.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">Aumentado</td>
+                  <td class="p-3">Quinta aumentada</td>
+                  <td class="p-3">Su quinta está aumentada medio tono arriba respecto a la tríada mayor.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">Suspendido</td>
+                  <td class="p-3">Suspensión de la tercera</td>
+                  <td class="p-3">La tercera se sustituye desplazándola hacia la segunda o hacia la cuarta.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="space-y-3">
+          <h3 class="text-lg sm:text-xl font-bold text-palette-sienna dark:text-palette-pastel">2.3. División interna de los acordes suspendidos (<code>sus2</code> y <code>sus4</code>)</h3>
+          <p class="text-sm sm:text-base leading-relaxed dark:text-palette-darkTextMuted">
+            El grupo de los acordes suspendidos se divide en dos variantes exactas según el lugar al que se desplace la tercera del acorde. No se trata de agregar una nota más, sino de suspender la tercera colocándola en otro grado vecino:
+          </p>
+          <ol class="space-y-2 text-sm sm:text-base list-decimal list-inside dark:text-palette-darkTextMuted">
+            <li><strong>Acorde <code>sus2</code></strong>: Se forma cuando la tercera del acorde se coloca en el segundo grado (<code>D(II)</code> respecto a <code>C(I)</code>).</li>
+            <li><strong>Acorde <code>sus4</code></strong>: Se forma cuando la tercera del acorde se coloca en el cuarto grado (<code>F(IV)</code> respecto a <code>C(I)</code>).</li>
+          </ol>
+          <p class="text-sm sm:text-base leading-relaxed dark:text-palette-darkTextMuted">
+            Con estas cinco familias de tríadas claras —mayor, menor, disminuido, aumentado y suspendidos (<code>sus2</code> y <code>sus4</code>)— queda listo el cimiento necesario para incorporar la primera extensión: la séptima.
+          </p>
+        </article>
+      </div>
+      <div class="nav-footer-container" data-tab="triadas"></div>
+    </section>
+
+    <!-- Pestaña: Séptimas -->
+    <section id="tab-septimas" class="tab-panel">
+      <div class="p-5 sm:p-7 rounded-3xl bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder shadow-sm space-y-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-palette-sienna dark:text-palette-salmon">Nivel 1 · Primera extensión</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">3. La Séptima como Primera Extensión</h2>
+          <p class="text-sm sm:text-base mt-2 dark:text-palette-darkTextMuted leading-relaxed">
+            La séptima es la puerta de entrada a todas las extensiones superiores. Como se explica en el tutorial, no es posible hablar de novenas, oncenas o trecenas sin comprender primero cómo funcionan las dos variantes de la séptima sobre cada tríada básica.
+          </p>
+        </div>
+
+        <article class="space-y-2">
+          <h3 class="text-lg sm:text-xl font-bold text-palette-sienna dark:text-palette-pastel">3.1. Qué es la séptima y sus dos variantes</h3>
+          <p class="text-sm sm:text-base leading-relaxed dark:text-palette-darkTextMuted">
+            La séptima posee únicamente dos variantes: <strong>séptima mayor</strong> y <strong>séptima menor</strong>. Para encontrarlas rápidamente en el teclado sin necesidad de contar siete notas hacia adelante, existe un atajo visual infalible: contar hacia atrás desde la tónica (<code>C(I)</code>).
+          </p>
+        </article>
+
+        <article class="p-4 sm:p-5 rounded-2xl bg-palette-blush/60 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder space-y-3">
+          <h3 class="text-lg font-bold text-palette-sienna dark:text-palette-pastel">3.2. Cómo localizar la séptima mayor (<code>B(VII)</code>) y aplicarla a las 5 tríadas</h3>
+          <p class="text-sm sm:text-base leading-relaxed dark:text-palette-darkTextMuted">
+            La <strong>séptima mayor</strong> se encuentra exactamente <strong>medio tono atrás</strong> de la nota fundamental. Tomando como base <code>C(I)</code>, medio tono hacia atrás está la nota <code>B(VII)</code>. Esta séptima mayor <code>B(VII)</code> se puede agregar a cada uno de los cinco tipos de tríadas básicas sin excepción:
+          </p>
+          <ol class="space-y-1.5 text-sm sm:text-base list-decimal list-inside dark:text-palette-darkTextMuted">
+            <li><strong>Tríada mayor + <code>B(VII)</code></strong>: Genera el acorde mayor con séptima mayor (<code>Cmaj7</code>).</li>
+            <li><strong>Tríada menor + <code>B(VII)</code></strong>: Genera el acorde menor con séptima mayor (<code>Cm(maj7)</code>).</li>
+            <li><strong>Tríada disminuida + <code>B(VII)</code></strong>: Genera el acorde disminuido con séptima mayor.</li>
+            <li><strong>Tríada aumentada + <code>B(VII)</code></strong>: Da como resultado un acorde aumentado con séptima mayor (<code>Cmaj7(#5)</code>).</li>
+            <li><strong>Tríadas suspendidas (<code>sus2</code> y <code>sus4</code>) + <code>B(VII)</code></strong>: Se puede tocar tanto el acorde <code>sus2</code> como el <code>sus4</code> añadiendo <code>B(VII)</code>.</li>
+          </ol>
+        </article>
+
+        <article class="p-4 sm:p-5 rounded-2xl bg-palette-blush/60 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder space-y-3">
+          <h3 class="text-lg font-bold text-palette-sienna dark:text-palette-pastel">3.3. Cómo localizar la séptima menor (<code>Bb(bVII)</code>) y aplicarla a las 5 tríadas</h3>
+          <p class="text-sm sm:text-base leading-relaxed dark:text-palette-darkTextMuted">
+            La <strong>séptima menor</strong> se encuentra exactamente <strong>un tono atrás</strong> de la nota fundamental. Partiendo de <code>C(I)</code>, un tono completo hacia atrás se ubica la nota <code>Bb(bVII)</code>. Al igual que la séptima mayor, la séptima menor <code>Bb(bVII)</code> es compatible con los cinco tipos de tríadas básicas:
+          </p>
+          <ol class="space-y-1.5 text-sm sm:text-base list-decimal list-inside dark:text-palette-darkTextMuted">
+            <li><strong>Tríada mayor + <code>Bb(bVII)</code></strong>: Produce un acorde de tipo dominante llamado <code>C7</code>.</li>
+            <li><strong>Tríada menor + <code>Bb(bVII)</code></strong>: Produce el acorde menor con séptima menor (<code>Cm7</code>).</li>
+            <li><strong>Tríada disminuida + <code>Bb(bVII)</code></strong>: Da como resultado el acorde semidisminuido o menor siete con quinta bemol (<code>Cm7(b5)</code>).</li>
+            <li><strong>Tríada aumentada + <code>Bb(bVII)</code></strong>: Forma un acorde dominante con quinta sostenida o aumentada (<code>C7(#5)</code>).</li>
+            <li><strong>Tríadas suspendidas + <code>Bb(bVII)</code></strong>: Genera los acordes <code>C7sus2</code> y <code>C7sus4</code>.</li>
+          </ol>
+          <p class="text-sm sm:text-base leading-relaxed dark:text-palette-darkTextMuted">
+            En resumen, tanto <code>B(VII)</code> como <code>Bb(bVII)</code> funcionan sobre cualquiera de las cinco tríadas básicas, lo que abre paso directo al estudio de la novena.
+          </p>
+        </article>
+      </div>
+      <div class="nav-footer-container" data-tab="septimas"></div>
+    </section>
+
+    <!-- Pestaña: Novenas -->
+    <section id="tab-novenas" class="tab-panel">
+      <div class="p-5 sm:p-7 rounded-3xl bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder shadow-sm space-y-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-palette-sienna dark:text-palette-salmon">Nivel 2 · Tres variantes</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">4. La Novena y sus Tres Variantes</h2>
+          <p class="text-sm sm:text-base mt-2 dark:text-palette-darkTextMuted leading-relaxed">
+            La novena es una de las extensiones más utilizadas al tocar acordes en el piano. A diferencia de la séptima, la novena presenta tres variantes distintas y no todas pueden combinarse libremente con cualquier tríada ni con cualquier séptima.
+          </p>
+        </div>
+
+        <article class="space-y-2">
+          <h3 class="text-lg sm:text-xl font-bold text-palette-sienna dark:text-palette-pastel">4.1. Dependencia obligatoria entre la novena y la séptima</h3>
+          <p class="text-sm sm:text-base leading-relaxed dark:text-palette-darkTextMuted">
+            Una regla fundamental de la teoría aplicada en esta clase es que <strong>la novena va ligada obligatoriamente a la séptima</strong>. Un acorde no se denomina de novena si no incluye una séptima en su estructura (ya sea séptima mayor <code>B(VII)</code> o séptima menor <code>Bb(bVII)</code>, según la variante de novena que se elija).
+          </p>
+        </article>
+
+        <article class="space-y-2">
+          <h3 class="text-lg sm:text-xl font-bold text-palette-sienna dark:text-palette-pastel">4.2. Novena natural (<code>D(II)</code>): compatibilidad universal con las 5 tríadas</h3>
+          <p class="text-sm sm:text-base leading-relaxed dark:text-palette-darkTextMuted">En la tonalidad de <code>C(I)</code>, la <strong>novena natural</strong> es la nota <code>D(II)</code>. Esta variante ofrece la máxima flexibilidad del nivel:</p>
+          <ul class="space-y-1.5 text-sm sm:text-base list-disc list-inside dark:text-palette-darkTextMuted">
+            <li><strong>Con séptima mayor (<code>B(VII)</code>)</strong>: Se puede tocar <code>D(II)</code> junto con <code>B(VII)</code> sobre cualquiera de los cinco tipos de tríadas básicas en la mano izquierda (mayor, menor, disminuido, aumentado, <code>sus2</code> y <code>sus4</code>).</li>
+            <li><strong>Con séptima menor (<code>Bb(bVII)</code>)</strong>: También se puede tocar <code>D(II)</code> junto con <code>Bb(bVII)</code> sobre cada uno de los cinco tipos de tríadas básicas.</li>
+          </ul>
+        </article>
+
+        <article class="space-y-2">
+          <h3 class="text-lg sm:text-xl font-bold text-palette-sienna dark:text-palette-pastel">4.3. Novena bemol (<code>Db(bII)</code>): regla estricta de séptima menor y tríada mayor</h3>
+          <p class="text-sm sm:text-base leading-relaxed dark:text-palette-darkTextMuted">Si <code>D(II)</code> es la novena natural, al bajarla un semitono se obtiene la <strong>novena bemol</strong>, que es <code>Db(bII)</code>. Su aplicación tiene dos restricciones inquebrantables:</p>
+          <ol class="space-y-1.5 text-sm sm:text-base list-decimal list-inside dark:text-palette-darkTextMuted">
+            <li><strong>Solo con séptima menor (<code>Bb(bVII)</code>)</strong>: Nunca debe combinarse <code>Db(bII)</code> con la séptima mayor <code>B(VII)</code>. Hacerlo constituye una aplicación incorrecta.</li>
+            <li><strong>Solo sobre tríada mayor</strong>: No se aplica en tríadas menores, disminuidas, aumentadas ni suspendidas. Únicamente se construye con tríada mayor + <code>Bb(bVII)</code> + <code>Db(bII)</code>.</li>
+          </ol>
+        </article>
+
+        <article class="space-y-2">
+          <h3 class="text-lg sm:text-xl font-bold text-palette-sienna dark:text-palette-pastel">4.4. Novena sostenida (<code>D#(II#)</code> / <code>Eb(bIII)</code>): regla estricta de acorde dominante</h3>
+          <p class="text-sm sm:text-base leading-relaxed dark:text-palette-darkTextMuted">Al subir la novena natural <code>D(II)</code> un semitono se obtiene la <strong>novena sostenida</strong>, es decir, <code>D#(II#)</code> (enarmónicamente <code>Eb(bIII)</code>). Al igual que la novena bemol, obedece exactamente las mismas dos limitaciones:</p>
+          <ol class="space-y-1.5 text-sm sm:text-base list-decimal list-inside dark:text-palette-darkTextMuted">
+            <li><strong>Exclusivamente con séptima menor (<code>Bb(bVII)</code>)</strong>: Nunca debe incluirse con séptima mayor <code>B(VII)</code>.</li>
+            <li><strong>Exclusivamente en tríadas mayores</strong>: Solo se aplica sobre una tríada mayor, generando un acorde dominante con novena sostenida (<code>C7(#9)</code>).</li>
+          </ol>
+        </article>
+
+        <div class="overflow-x-auto rounded-2xl border border-palette-pastel dark:border-palette-barkBorder">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-palette-blush dark:bg-palette-bark text-palette-espresso dark:text-palette-pastel">
+              <tr>
+                <th class="p-3 font-bold">Variante de Novena</th>
+                <th class="p-3 font-bold">Nota en escala de C(I)</th>
+                <th class="p-3 font-bold">Séptima permitida</th>
+                <th class="p-3 font-bold">Tríadas permitidas</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-palette-pastel/60 dark:divide-palette-barkBorder">
+              <tr>
+                <td class="p-3 font-bold">Novena Natural</td>
+                <td class="p-3"><code>D(II)</code></td>
+                <td class="p-3">Séptima mayor <code>B(VII)</code> o séptima menor <code>Bb(bVII)</code></td>
+                <td class="p-3">Los 5 tipos (mayor, menor, disminuido, aumentado, suspendidos)</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-bold">Novena Bemol</td>
+                <td class="p-3"><code>Db(bII)</code></td>
+                <td class="p-3">Solo séptima menor <code>Bb(bVII)</code></td>
+                <td class="p-3">Únicamente tríada mayor</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-bold">Novena Sostenida</td>
+                <td class="p-3"><code>D#(II#)</code> / <code>Eb(bIII)</code></td>
+                <td class="p-3">Solo séptima menor <code>Bb(bVII)</code></td>
+                <td class="p-3">Únicamente tríada mayor</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="nav-footer-container" data-tab="novenas"></div>
+    </section>
+
+    <!-- Pestaña: Oncenas -->
+    <section id="tab-oncenas" class="tab-panel">
+      <div class="p-5 sm:p-7 rounded-3xl bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder shadow-sm space-y-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-palette-sienna dark:text-palette-salmon">Nivel 3 · Exigencia armónica</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">5. La Oncena Natural y Sostenida</h2>
+          <p class="text-sm sm:text-base mt-2 dark:text-palette-darkTextMuted leading-relaxed">
+            Al avanzar hacia la oncena, el nivel de exigencia armónica aumenta y las tríadas compatibles se reducen. La oncena cuenta con dos variantes: <strong>oncena natural</strong> y <strong>oncena sostenida</strong>.
+          </p>
+        </div>
+
+        <article class="space-y-2">
+          <h3 class="text-lg sm:text-xl font-bold text-palette-sienna dark:text-palette-pastel">5.1. Método de conteo hasta la oncena en la escala de <code>C(I)</code></h3>
+          <p class="text-sm sm:text-base leading-relaxed dark:text-palette-darkTextMuted">
+            Para ubicar la oncena sin dudas, se cuentan los grados de forma continua desde <code>C(I)</code>: <code>1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11</code>. El grado 11 coincide con el cuarto grado una octava arriba. Por lo tanto, dentro de la escala de <code>C(I)</code>:
+          </p>
+          <ul class="space-y-1 text-sm sm:text-base list-disc list-inside dark:text-palette-darkTextMuted">
+            <li>La <strong>oncena natural</strong> es la nota <code>F(IV)</code>.</li>
+            <li>La <strong>oncena sostenida</strong> es la nota <code>F#(IV#)</code>.</li>
+          </ul>
+        </article>
+
+        <article class="p-4 sm:p-5 rounded-2xl bg-palette-blush/60 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder space-y-3">
+          <h3 class="text-lg font-bold text-palette-sienna dark:text-palette-pastel">5.2. Oncena natural (<code>F(IV)</code>): requisitos, tríadas permitidas y combinaciones con novena</h3>
+          <p class="text-sm sm:text-base leading-relaxed dark:text-palette-darkTextMuted">La oncena natural <code>F(IV)</code> está sujeta a condiciones estrictas para sonar correctamente:</p>
+          <ol class="space-y-1.5 text-sm sm:text-base list-decimal list-inside dark:text-palette-darkTextMuted">
+            <li><strong>Séptima requerida</strong>: Va ligada exclusivamente a la <strong>séptima menor</strong> (<code>Bb(bVII)</code>). No se utiliza con séptima mayor (<code>B(VII)</code>).</li>
+            <li><strong>Tríadas permitidas</strong>: Solo puede aplicarse a acordes <strong>mayores, menores y disminuidos</strong>. No sirve para acordes aumentados ni para acordes suspendidos.</li>
+            <li><strong>Combinación con la novena</strong>: Si se desea agregar también una novena junto a <code>Bb(bVII)</code> y <code>F(IV)</code>, debe ser <strong>únicamente la novena natural</strong> (<code>D(II)</code>). Nunca se incluye <code>Db(bII)</code> ni <code>D#(II#)</code>.</li>
+          </ol>
+          <p class="text-sm sm:text-base leading-relaxed dark:text-palette-darkTextMuted pt-1">Los resultados concretos al aplicar estas tres extensiones (<code>Bb(bVII)</code>, <code>D(II)</code> y <code>F(IV)</code>) o solo dos (<code>Bb(bVII)</code> y <code>F(IV)</code>) son:</p>
+          <ul class="space-y-1 text-sm sm:text-base list-disc list-inside dark:text-palette-darkTextMuted">
+            <li><strong>Sobre tríada mayor</strong>: Con las tres extensiones se obtiene <code>C9(add11)</code>; si se quita la novena <code>D(II)</code>, queda <code>C7(add11)</code>.</li>
+            <li><strong>Sobre tríada menor</strong>: Con las tres extensiones se forma <code>Cm9(11)</code>; sin la novena <code>D(II)</code>, queda <code>Cm7(11)</code>.</li>
+            <li><strong>Sobre tríada disminuida</strong>: Con las tres extensiones resulta <code>Cm7(b5)</code> con novena y oncena; sin la novena <code>D(II)</code>, resulta <code>Cm7(b5)</code> con oncena.</li>
+          </ul>
+        </article>
+
+        <article class="p-4 sm:p-5 rounded-2xl bg-palette-blush/60 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder space-y-3">
+          <h3 class="text-lg font-bold text-palette-sienna dark:text-palette-pastel">5.3. Oncena sostenida (<code>F#(IV#)</code>): aplicación exclusiva en acordes mayores</h3>
+          <p class="text-sm sm:text-base leading-relaxed dark:text-palette-darkTextMuted">La oncena sostenida <code>F#(IV#)</code> cambia las reglas respecto a la oncena natural en dos aspectos clave:</p>
+          <ol class="space-y-1.5 text-sm sm:text-base list-decimal list-inside dark:text-palette-darkTextMuted">
+            <li><strong>Séptima permitida</strong>: Puede ir ligada tanto con <strong>séptima mayor</strong> (<code>B(VII)</code>) como con <strong>séptima menor</strong> (<code>Bb(bVII)</code>).</li>
+            <li><strong>Novena permitida</strong>: Al igual que la oncena natural, admite la inclusión opcional de la <strong>novena natural</strong> (<code>D(II)</code>), pero jamás <code>Db(bII)</code> ni <code>D#(II#)</code>.</li>
+            <li><strong>Tríada permitida</strong>: Se aplica <strong>únicamente a acordes mayores</strong>. No debe usarse en acordes menores, disminuidos, aumentados ni suspendidos.</li>
+          </ol>
+          <p class="text-sm sm:text-base leading-relaxed dark:text-palette-darkTextMuted">
+            Con esta regla, sobre una tríada mayor de <code>C(I)</code> se obtienen cuatro acordes: <code>Cmaj7(#11)</code> (con <code>B(VII)</code> y <code>F#(IV#)</code>), <code>C7(#11)</code> (con <code>Bb(bVII)</code> y <code>F#(IV#)</code>), <code>Cmaj9(#11)</code> (añadiendo <code>D(II)</code>) y <code>C9(#11)</code> (acorde dominante con <code>Bb(bVII)</code>, <code>D(II)</code> y <code>F#(IV#)</code>).
+          </p>
+        </article>
+      </div>
+      <div class="nav-footer-container" data-tab="oncenas"></div>
+    </section>
+
+    <!-- Pestaña: Trecenas -->
+    <section id="tab-trecenas" class="tab-panel">
+      <div class="p-5 sm:p-7 rounded-3xl bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder shadow-sm space-y-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-palette-sienna dark:text-palette-salmon">Nivel 4 · Combinaciones profesionales</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">6. La Trecena y las Combinaciones Profesionales</h2>
+          <p class="text-sm sm:text-base mt-2 dark:text-palette-darkTextMuted leading-relaxed">
+            La trecena representa la extensión número 13 y es descrita en el tutorial como una de las más complejas de utilizar correctamente en los acordes de piano.
+          </p>
+        </div>
+
+        <article class="space-y-2">
+          <h3 class="text-lg sm:text-xl font-bold text-palette-sienna dark:text-palette-pastel">6.1. Por qué se trabaja únicamente la trecena natural (<code>A(VI)</code>)</h3>
+          <p class="text-sm sm:text-base leading-relaxed dark:text-palette-darkTextMuted">
+            Aunque en algunos libros teóricos se mencionan la trecena bemol y la trecena sostenida, desde el punto de vista práctico y teórico que enseña el tutorial, la trecena bemol equivale a una quinta aumentada y la trecena sostenida equivale a una séptima. Dado que esas sonoridades ya se cubrieron en las tríadas aumentadas y en las séptimas, se trabaja exclusivamente la <strong>trecena natural</strong>, que en la escala de <code>C(I)</code> corresponde a la nota <code>A(VI)</code>.
+          </p>
+        </article>
+
+        <article class="space-y-2">
+          <h3 class="text-lg sm:text-xl font-bold text-palette-sienna dark:text-palette-pastel">6.2. Dependencia de séptima, novena natural y carácter opcional de la oncena</h3>
+          <p class="text-sm sm:text-base leading-relaxed dark:text-palette-darkTextMuted">Para construir un acorde con trecena <code>A(VI)</code> de manera correcta, se deben respetar tres pilares:</p>
+          <ol class="space-y-1.5 text-sm sm:text-base list-decimal list-inside dark:text-palette-darkTextMuted">
+            <li><strong>Séptima obligatoria</strong>: Depende de una séptima, que puede ser mayor (<code>B(VII)</code>) o menor (<code>Bb(bVII)</code>), según si el acorde base es mayor o menor.</li>
+            <li><strong>Novena natural obligatoria</strong>: Requiere incluir la novena natural <code>D(II)</code>. Nunca se utiliza <code>Db(bII)</code> ni <code>D#(II#)</code>.</li>
+            <li><strong>Oncena opcional y tríadas válidas</strong>: La oncena (<code>F(IV)</code> o <code>F#(IV#)</code>) queda como elemento opcional según el caso, y la trecena <strong>solo se aplica a acordes mayores y menores</strong> (nunca a disminuidos, aumentados ni suspendidos).</li>
+          </ol>
+        </article>
+
+        <article class="space-y-2">
+          <h3 class="text-lg sm:text-xl font-bold text-palette-sienna dark:text-palette-pastel">6.3. Aplicación en acordes mayores con séptima mayor vs. séptima menor</h3>
+          <p class="text-sm sm:text-base leading-relaxed dark:text-palette-darkTextMuted">En los acordes mayores, el comportamiento de la oncena opcional cambia radicalmente según la séptima elegida:</p>
+          <ul class="space-y-2 text-sm sm:text-base list-disc list-inside dark:text-palette-darkTextMuted">
+            <li><strong>Acorde mayor con séptima mayor (<code>B(VII)</code>)</strong>: Se toca la tríada mayor de <code>C(I)</code> con <code>B(VII)</code>, <code>D(II)</code> y <code>A(VI)</code>, obteniendo <code>Cmaj9(13)</code>. Si se decide añadir la oncena como opción, <strong>no se usa la oncena natural</strong>, sino la <strong>oncena sostenida</strong> (<code>F#(IV#)</code>), logrando el acorde <code>Cmaj13(#11)</code>.</li>
+            <li><strong>Acorde mayor con séptima menor (<code>Bb(bVII)</code>)</strong>: Se toca la tríada mayor de <code>C(I)</code> con <code>Bb(bVII)</code>, <code>D(II)</code> y <code>A(VI)</code>, obteniendo un <code>C9(13)</code> o <code>C13</code> estable. En este caso específico, <strong>no se debe agregar la oncena</strong> (ni <code>F(IV)</code> ni <code>F#(IV#)</code>), ya que al añadirla se produce un sonido extraño que carece de un nombre concreto.</li>
+          </ul>
+        </article>
+
+        <article class="space-y-2">
+          <h3 class="text-lg sm:text-xl font-bold text-palette-sienna dark:text-palette-pastel">6.4. Aplicación en acordes menores</h3>
+          <p class="text-sm sm:text-base leading-relaxed dark:text-palette-darkTextMuted">En los acordes de tipo menor, la regla es igualmente precisa:</p>
+          <ol class="space-y-1.5 text-sm sm:text-base list-decimal list-inside dark:text-palette-darkTextMuted">
+            <li><strong>Séptima exclusiva</strong>: Se utiliza <strong>única y exclusivamente la séptima menor</strong> (<code>Bb(bVII)</code>).</li>
+            <li><strong>Extensiones</strong>: Se combina la tríada menor con <code>Bb(bVII)</code>, la novena natural <code>D(II)</code> y la trecena <code>A(VI)</code>.</li>
+            <li><strong>Oncena permitida</strong>: En el acorde menor sí se puede agregar la <strong>oncena natural</strong> (<code>F(IV)</code>), formando un acorde <code>Cm13</code> completo con novena y oncena.</li>
+          </ol>
+        </article>
+      </div>
+      <div class="nav-footer-container" data-tab="trecenas"></div>
+    </section>
+
+    <!-- Pestaña: 10 Casos Prácticos -->
+    <section id="tab-casos" class="tab-panel">
+      <div class="p-5 sm:p-7 rounded-3xl bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder shadow-sm space-y-5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-palette-sienna dark:text-palette-salmon">Aplicación en el teclado</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">7. Diez Ejemplos Prácticos Paso a Paso</h2>
+          <p class="text-sm sm:text-base mt-2 dark:text-palette-darkTextMuted">
+            Para consolidar cada nivel del tutorial, a continuación se detallan diez acordes reales construidos paso a paso desde <code>C(I)</code>, siguiendo exactamente la distribución entre mano izquierda (tríada) y mano derecha (extensiones) enseñada en la fuente.
+          </p>
+        </div>
+
+        <div id="casos-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Renderizado por JS para mantener el código limpio y modular -->
+        </div>
+      </div>
+      <div class="nav-footer-container" data-tab="casos"></div>
+    </section>
+
+    <!-- Pestaña: 33 Preguntas (Q&A) - ANTES de ERRORES -->
+    <section id="tab-qa" class="tab-panel">
+      <div class="p-5 sm:p-7 rounded-3xl bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-palette-sienna dark:text-palette-salmon">Autoevaluación progresiva</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">33 Preguntas (Q&amp;A)</h2>
+            <p class="text-sm text-palette-espresso/85 dark:text-palette-darkTextMuted mt-1">
+              Las siguientes 33 preguntas cubren todo el recorrido del tutorial, divididas en tres niveles progresivos: Nivel 1 (Básico), Nivel 2 (Avanzado) y Nivel 3 (PRO).
+            </p>
+          </div>
+          <!-- Botones obligatorios de desplegar / plegar -->
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button id="qa-expand-all-btn" type="button" class="px-3.5 py-2.5 rounded-xl bg-palette-sienna hover:bg-palette-espresso text-white text-xs sm:text-sm font-bold transition shadow-sm">
+              + Desplegar todas respuestas
+            </button>
+            <button id="qa-collapse-all-btn" type="button" class="px-3.5 py-2.5 rounded-xl bg-palette-blush dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder text-palette-espresso dark:text-palette-pastel hover:bg-palette-pastel/60 dark:hover:bg-palette-espresso text-xs sm:text-sm font-bold transition">
+              - Plegar todas las respuestas
+            </button>
+          </div>
+        </div>
+
+        <div id="qa-container" class="space-y-6">
+          <!-- Renderizado por JS con todas las respuestas plegadas por defecto -->
+        </div>
+      </div>
+      <div class="nav-footer-container" data-tab="qa"></div>
+    </section>
+
+    <!-- Pestaña: ERRORES -->
+    <section id="tab-errores" class="tab-panel">
+      <div class="p-5 sm:p-7 rounded-3xl bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder shadow-sm space-y-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-palette-sienna dark:text-palette-salmon">Control armónico</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">8. Buenas Prácticas, Errores Frecuentes y Limitaciones</h2>
+          <p class="text-sm sm:text-base mt-2 dark:text-palette-darkTextMuted leading-relaxed">
+            Dominar las extensiones no consiste en sumar notas al azar, sino en respetar las leyes de compatibilidad armónica que evitan choques sonoros y nomenclaturas ambiguas.
+          </p>
+        </div>
+
+        <article class="space-y-2">
+          <h3 class="text-lg sm:text-xl font-bold text-palette-sienna dark:text-palette-pastel">8.1. Buenas prácticas de ejecución a dos manos</h3>
+          <p class="text-sm sm:text-base dark:text-palette-darkTextMuted">Para estudiar con orden y claridad visual en el teclado, conviene separar funciones:</p>
+          <ul class="space-y-1.5 text-sm sm:text-base list-disc list-inside dark:text-palette-darkTextMuted">
+            <li><strong>Mano izquierda en la base</strong>: Ejecuta siempre uno de los cinco tipos de tríada básica (<code>Mayor</code>, <code>Menor</code>, <code>Disminuido</code>, <code>Aumentado</code>, <code>sus2</code> o <code>sus4</code>) para fijar la identidad del acorde.</li>
+            <li><strong>Mano derecha en las extensiones</strong>: Añade primero la séptima (<code>B(VII)</code> o <code>Bb(bVII)</code>), luego la novena (<code>D(II)</code>, <code>Db(bII)</code> o <code>D#(II#)</code>), después la oncena (<code>F(IV)</code> o <code>F#(IV#)</code>) y finalmente la trecena (<code>A(VI)</code>).</li>
+            <li><strong>Verificación por niveles</strong>: Antes de tocar una oncena o una trecena, comprueba mentalmente que la séptima y la novena requeridas están presentes y pertenecen al tipo de tríada correcto.</li>
+          </ul>
+        </article>
+
+        <article class="space-y-3">
+          <h3 class="text-lg sm:text-xl font-bold text-palette-sienna dark:text-palette-pastel">8.2. Solución de problemas y errores armónicos frecuentes</h3>
+          <div class="overflow-x-auto rounded-2xl border border-palette-pastel dark:border-palette-barkBorder">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-palette-blush dark:bg-palette-bark text-palette-espresso dark:text-palette-pastel">
+                <tr>
+                  <th class="p-3 font-bold">Síntoma o Error</th>
+                  <th class="p-3 font-bold">Causa Exacta</th>
+                  <th class="p-3 font-bold">Solución Paso a Paso</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-palette-pastel/60 dark:divide-palette-barkBorder">
+                <tr>
+                  <td class="p-3 font-bold">El acorde con <code>Db(bII)</code> o <code>D#(II#)</code> suena incorrecto</td>
+                  <td class="p-3">Se combinó con séptima mayor <code>B(VII)</code> o con una tríada no mayor</td>
+                  <td class="p-3">Cambia <code>B(VII)</code> por séptima menor <code>Bb(bVII)</code> y asegúrate de usar tríada mayor.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">La oncena natural <code>F(IV)</code> choca en el acorde</td>
+                  <td class="p-3">Se usó con séptima mayor <code>B(VII)</code>, o sobre tríada aumentada o suspendida</td>
+                  <td class="p-3">Cambia a séptima menor <code>Bb(bVII)</code> y aplica <code>F(IV)</code> solo en acordes mayores, menores o disminuidos.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">El acorde dominante con trecena <code>C13</code> suena extraño y sin nombre</td>
+                  <td class="p-3">Se agregó <code>F(IV)</code> o <code>F#(IV#)</code> junto a <code>Bb(bVII)</code>, <code>D(II)</code> y <code>A(VI)</code></td>
+                  <td class="p-3">Retira la oncena por completo; deja únicamente tríada mayor + <code>Bb(bVII)</code> + <code>D(II)</code> + <code>A(VI)</code>.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">La oncena sostenida <code>F#(IV#)</code> no funciona en acorde menor</td>
+                  <td class="p-3">Se intentó aplicar <code>F#(IV#)</code> fuera de un acorde mayor</td>
+                  <td class="p-3">Usa <code>F#(IV#)</code> únicamente en tríadas mayores, o sustitúyela por <code>F(IV)</code> en acordes menores.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="space-y-2">
+          <h3 class="text-lg sm:text-xl font-bold text-palette-sienna dark:text-palette-pastel">8.3. Limitaciones teóricas y combinaciones prohibidas</h3>
+          <ul class="space-y-1.5 text-sm sm:text-base list-disc list-inside dark:text-palette-darkTextMuted">
+            <li><strong>Sin séptima no hay extensión superior</strong>: No se denomina novena, oncena ni trecena si falta la séptima en el acorde.</li>
+            <li><strong>Bloqueo de novenas alteradas en extensiones altas</strong>: Ni la novena bemol <code>Db(bII)</code> ni la novena sostenida <code>D#(II#)</code> deben usarse cuando se agregan oncenas (<code>F(IV)</code> / <code>F#(IV#)</code>) o trecenas (<code>A(VI)</code>). En ambos casos solo se admite la novena natural <code>D(II)</code>.</li>
+            <li><strong>Exclusión de tríadas en la trecena</strong>: La trecena <code>A(VI)</code> jamás se aplica sobre acordes disminuidos, aumentados ni suspendidos; queda reservada exclusivamente para acordes mayores y menores.</li>
+            <li><strong>Ausencia de trecena bemol y sostenida</strong>: No se utilizan como extensiones independientes porque su sonido equivale a una quinta aumentada o a una séptima, respectivamente.</li>
+          </ul>
+        </article>
+      </div>
+      <div class="nav-footer-container" data-tab="errores"></div>
+    </section>
+
+    <!-- Pestaña: 10 Proyectos -->
+    <section id="tab-proyectos" class="tab-panel">
+      <div class="p-5 sm:p-7 rounded-3xl bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder shadow-sm space-y-5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-palette-sienna dark:text-palette-salmon">Práctica autónoma</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">10 Proyectos</h2>
+          <p class="text-sm sm:text-base mt-2 dark:text-palette-darkTextMuted">
+            Estos diez proyectos están diseñados como rutinas progresivas frente al piano para que el estudiante interiorice cada regla de forma práctica y sin supervisión.
+          </p>
+        </div>
+        <div id="proyectos-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Renderizado por JS -->
+        </div>
+      </div>
+      <div class="nav-footer-container" data-tab="proyectos"></div>
+    </section>
+
+    <!-- Pestaña: Glosario -->
+    <section id="tab-glosario" class="tab-panel">
+      <div class="p-5 sm:p-7 rounded-3xl bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder shadow-sm space-y-5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-palette-sienna dark:text-palette-salmon">Referencia terminológica</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Glosario de Términos Musicales</h2>
+          <p class="text-sm sm:text-base mt-2 dark:text-palette-darkTextMuted">
+            Este glosario define exclusivamente los conceptos tratados en el tutorial, manteniendo la correspondencia con la tonalidad de referencia <code>C(I)</code>.
+          </p>
+        </div>
+        <div id="glosario-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Renderizado por JS -->
+        </div>
+      </div>
+      <div class="nav-footer-container" data-tab="glosario"></div>
+    </section>
+
+    <!-- Pestaña: FUENTES -->
+    <section id="tab-fuentes" class="tab-panel">
+      <div class="p-5 sm:p-7 rounded-3xl bg-white dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder shadow-sm space-y-5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-palette-sienna dark:text-palette-salmon">Trazabilidad oficial</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">FUENTES</h2>
+          <p class="text-sm sm:text-base mt-2 dark:text-palette-darkTextMuted">
+            Todo el contenido armónico, las reglas de compatibilidad, los ejemplos y las restricciones descritas en esta guía proceden de la siguiente fuente oficial del cuaderno:
+          </p>
+        </div>
+
+        <div class="space-y-4">
+          <div class="p-5 rounded-2xl bg-palette-blush/70 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder space-y-3">
+            <div>
+              <h3 class="text-base font-bold text-palette-espresso dark:text-palette-pastel">Vídeo tutorial en YouTube (EmpirikMusic)</h3>
+              <p class="text-sm dark:text-palette-darkTextMuted mt-1">
+                <em>TODO PIANISTA SE VUELVE PRODIGIO SI USA ESTAS EXTENSIONES 👉🎹🏋️‍♂️💪</em>
+              </p>
+              <p class="text-xs font-mono text-palette-sienna dark:text-palette-salmon break-all mt-1">
+                https://youtube.com/live/k0T-wMida84?is=aAtEl6AgU5dNizCp
+              </p>
+            </div>
+            <button type="button" onclick="openExternalLink('https://youtube.com/live/k0T-wMida84?is=aAtEl6AgU5dNizCp')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-palette-sienna hover:bg-palette-espresso text-white text-sm font-bold shadow transition">
+              <span>Abrir enlace en nueva ventana</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7m0-7L10 14M5 5h5M5 5v14h14v-5" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-palette-blush/70 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+            <h3 class="text-base font-bold text-palette-espresso dark:text-palette-pastel">Nota del cuaderno</h3>
+            <p class="text-sm dark:text-palette-darkTextMuted mt-1">
+              <em>URL DEL VÍDEO:</em> (registro de enlace directo al material audiovisual de referencia).
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="nav-footer-container" data-tab="fuentes"></div>
+    </section>
+
+    <!-- Pestaña: CRÉDITOS -->
+    <section id="tab-creditos" class="tab-panel">
+      <div class="rounded-3xl overflow-hidden border border-palette-pastel dark:border-palette-barkBorder bg-gradient-to-br from-[#603218] via-[#7D361C] to-[#A74926] text-white shadow-xl p-6 sm:p-10 space-y-6">
+        <div class="flex flex-col sm:flex-row items-center gap-6">
+          <div class="w-24 h-24 rounded-3xl overflow-hidden border-2 border-palette-pastel/60 shadow-2xl bg-[#061224] shrink-0">
+            <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Tutoriales IA">
+              <defs>
+                <linearGradient id="logoShieldGradCred" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#38BDF8" />
+                  <stop offset="50%" stop-color="#22D3EE" />
+                  <stop offset="100%" stop-color="#A855F7" />
+                </linearGradient>
+              </defs>
+              <rect width="64" height="64" fill="#061224" />
+              <path d="M32 7 C43 7 52 11 54 15 C54 34 45 48 32 56 C19 48 10 34 10 15 C12 11 21 7 32 7 Z" fill="#0B1F3A" stroke="url(#logoShieldGradCred)" stroke-width="2.8" />
+              <path d="M29 18 C22 18 19 23 21 28 C19 31 20 37 26 39 C28 39 29 37 29 35" fill="none" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" />
+              <circle cx="38" cy="22" r="2" fill="#A855F7" />
+              <circle cx="43" cy="29" r="2" fill="#22D3EE" />
+              <circle cx="39" cy="36" r="2" fill="#A855F7" />
+              <path d="M32 22 L38 22 M32 29 L43 29 M32 36 L39 36" stroke="#22D3EE" stroke-width="1.6" />
+              <circle cx="32" cy="29" r="7" fill="#061224" stroke="#38BDF8" stroke-width="1.8" />
+              <polygon points="30,25.5 36.5,29 30,32.5" fill="#22D3EE" />
+              <text x="32" y="51" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="9" fill="#67E8F9">IA</text>
+            </svg>
+          </div>
+          <div class="text-center sm:text-left space-y-2">
+            <span class="inline-block px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-semibold text-palette-pastel">
+              Edición Digital · Sincronización 17/12/2026 · 20:28:15
+            </span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight">CRÉDITOS</h2>
+            <p class="text-sm sm:text-base text-[#FFE7E8]">
+              Guía interactiva diseñada y estructurada para el estudio autónomo de extensiones armónicas en el piano.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          <div class="p-4 rounded-2xl bg-black/20 border border-white/15">
+            <div class="text-xs font-bold uppercase tracking-wider text-palette-pastel">Autoría y Curaduría</div>
+            <div class="text-lg font-extrabold mt-1">RUBÉN SBARSKY</div>
+            <div class="text-xs text-[#FFE7E8] mt-0.5">VENI, VIDI, COGITAVI.</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-black/20 border border-white/15">
+            <div class="text-xs font-bold uppercase tracking-wider text-palette-pastel">Fuente Musical de Referencia</div>
+            <div class="text-lg font-extrabold mt-1">EmpirikMusic</div>
+            <div class="text-xs text-[#FFE7E8] mt-0.5">Clase magistral de extensiones en piano (tonalidad C(I)).</div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-black/20 border border-white/15 text-xs sm:text-sm text-[#FFE7E8] flex flex-wrap items-center justify-between gap-2">
+          <span><strong>Paleta oficial:</strong> Terracota y Expreso (Modo oscuro por defecto)</span>
+          <span><strong>Optimización:</strong> Samsung Galaxy A02s / Responsive</span>
+        </div>
+      </div>
+      <div class="nav-footer-container" data-tab="creditos"></div>
+    </section>
+
+  </main>
+
+  <!-- Botón Flotante Arrastrable: INICIO -->
+  <button id="float-home-btn" type="button" aria-label="Ir a Inicio (arrastrable)" style="right: 16px; bottom: 84px;" class="floating-draggable flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-palette-sienna hover:bg-palette-espresso text-white text-xs font-extrabold shadow-xl border border-palette-pastel/60">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z" />
+    </svg>
+    <span>INICIO</span>
+  </button>
+
+  <!-- Botón Flotante Arrastrable: ARRIBA -->
+  <button id="float-top-btn" type="button" aria-label="Volver arriba (arrastrable)" style="right: 16px; bottom: 28px;" class="floating-draggable flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-palette-terracotta hover:bg-palette-espresso text-white text-xs font-extrabold shadow-xl border border-palette-pastel/60">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+    </svg>
+    <span>ARRIBA</span>
+  </button>
+
+  <script>
+    const TABS_CONFIG = [
+      { id: 'inicio', label: 'INICIO' },
+      { id: 'indice', label: 'Índice' },
+      { id: 'triadas', label: 'Las 5 Tríadas' },
+      { id: 'septimas', label: 'Séptimas' },
+      { id: 'novenas', label: 'Novenas' },
+      { id: 'oncenas', label: 'Oncenas' },
+      { id: 'trecenas', label: 'Trecenas' },
+      { id: 'casos', label: '10 Casos Prácticos' },
+      { id: 'qa', label: '33 Preguntas (Q&A)' },
+      { id: 'errores', label: 'ERRORES' },
+      { id: 'proyectos', label: '10 Proyectos' },
+      { id: 'glosario', label: 'Glosario' },
+      { id: 'fuentes', label: 'FUENTES' },
+      { id: 'creditos', label: 'CRÉDITOS' }
+    ];
+
+    const PRACTICAL_CASES = [
+      {
+        title: 'Ejemplo 1: Cmaj7 (Tríada mayor + Séptima mayor)',
+        steps: [
+          'Paso 1: Coloca en la mano izquierda la tríada mayor de C(I) (C(I), E(III), G(V)).',
+          'Paso 2: Ubica la nota medio tono atrás de C(I), que es B(VII).',
+          'Paso 3: Toca B(VII) con la mano derecha sobre la tríada para obtener Cmaj7.'
+        ]
+      },
+      {
+        title: 'Ejemplo 2: C7 (Acorde dominante)',
+        steps: [
+          'Paso 1: Mantén en la mano izquierda la tríada mayor de C(I).',
+          'Paso 2: Baja un tono completo desde C(I) para encontrar la séptima menor Bb(bVII).',
+          'Paso 3: Añade Bb(bVII) y escucha la sonoridad dominante característica de C7.'
+        ]
+      },
+      {
+        title: 'Ejemplo 3: Cm7(b5) (Tríada disminuida + Séptima menor)',
+        steps: [
+          'Paso 1: Arma la tríada disminuida de C(I) en la mano izquierda (tercera menor y quinta bemol).',
+          'Paso 2: Agrega la séptima menor Bb(bVII) un tono atrás de C(I).',
+          'Paso 3: El conjunto produce el acorde semidisminuido Cm7(b5).'
+        ]
+      },
+      {
+        title: 'Ejemplo 4: Cmaj7(#5) (Tríada aumentada + Séptima mayor)',
+        steps: [
+          'Paso 1: Toca la tríada aumentada de C(I) subiendo su quinta medio tono.',
+          'Paso 2: Añade la séptima mayor B(VII) medio tono atrás de C(I).',
+          'Paso 3: Obtienes el acorde Cmaj7(#5).'
+        ]
+      },
+      {
+        title: 'Ejemplo 5: C7sus4 (Tríada suspendida en cuarta + Séptima menor)',
+        steps: [
+          'Paso 1: Sustituye la tercera del acorde mayor de C(I) llevándola al cuarto grado F(IV) para formar Csus4.',
+          'Paso 2: Agrega la séptima menor Bb(bVII) en la mano derecha.',
+          'Paso 3: El resultado es el acorde C7sus4.'
+        ]
+      },
+      {
+        title: 'Ejemplo 6: Cm9 (Tríada menor + Séptima menor + Novena natural)',
+        steps: [
+          'Paso 1: Toca la tríada menor de C(I) en la mano izquierda.',
+          'Paso 2: Añade la séptima menor Bb(bVII) y la novena natural D(II) en la mano derecha.',
+          'Paso 3: Verifica que la novena esté respaldada por la séptima para que funcione como Cm9.'
+        ]
+      },
+      {
+        title: 'Ejemplo 7: C7(b9) (Tríada mayor + Séptima menor + Novena bemol)',
+        steps: [
+          'Paso 1: Asegúrate de usar tríada mayor de C(I) en la mano izquierda (nunca menor ni suspendida).',
+          'Paso 2: Agrega exclusivamente la séptima menor Bb(bVII) (jamás B(VII)).',
+          'Paso 3: Incorpora la novena bemol Db(bII) medio tono abajo de D(II).'
+        ]
+      },
+      {
+        title: 'Ejemplo 8: C7(#9) (Tríada mayor + Séptima menor + Novena sostenida)',
+        steps: [
+          'Paso 1: Mantén la tríada mayor de C(I) en la mano izquierda.',
+          'Paso 2: Agrega la séptima menor Bb(bVII).',
+          'Paso 3: Añade la novena sostenida D#(II#) (o Eb(bIII)) medio tono arriba de D(II) para obtener el dominante con novena sostenida.'
+        ]
+      },
+      {
+        title: 'Ejemplo 9: Cmaj9(#11) (Tríada mayor + Séptima mayor + Novena natural + Oncena sostenida)',
+        steps: [
+          'Paso 1: Toca la tríada mayor de C(I) en la mano izquierda.',
+          'Paso 2: Añade B(VII) y la novena natural D(II).',
+          'Paso 3: Incorpora la oncena sostenida F#(IV#), recordando que esta extensión solo se aplica a acordes mayores.'
+        ]
+      },
+      {
+        title: 'Ejemplo 10: Cm13 completo (Tríada menor + Séptima menor + Novena natural + Oncena natural + Trecena)',
+        steps: [
+          'Paso 1: Coloca la tríada menor de C(I) en la mano izquierda.',
+          'Paso 2: Añade la séptima menor Bb(bVII), la novena natural D(II) y la trecena A(VI).',
+          'Paso 3: Como el acorde es menor, suma opcionalmente la oncena natural F(IV) para completar el acorde Cm13 con novena y oncena.'
+        ]
+      }
+    ];
+
+    const PROJECTS = [
+      { title: 'Proyecto 1: Mapa de las 5 tríadas en C(I)', goal: 'Automatizar la mano izquierda.', steps: 'Toca en secuencia continua C(I) mayor, C(I) menor, C(I) disminuido, C(I) aumentado, Csus2 y Csus4, nombrando en voz alta qué nota cambia en cada paso.' },
+      { title: 'Proyecto 2: Ciclo de séptima mayor B(VII)', goal: 'Escuchar el efecto de B(VII) sobre todas las bases.', steps: 'Mantén B(VII) fija en la mano derecha y recorre con la mano izquierda las cinco tríadas básicas una tras otra.' },
+      { title: 'Proyecto 3: Ciclo de séptima menor Bb(bVII)', goal: 'Dominar el color dominante y semidisminuido.', steps: 'Fija Bb(bVII) en la mano derecha y recórrela sobre las cinco tríadas de la mano izquierda, identificando C7, Cm7, Cm7(b5), C7(#5), C7sus2 y C7sus4.' },
+      { title: 'Proyecto 4: Laboratorio de novena natural D(II)', goal: 'Combinar séptimas y novena natural.', steps: 'Toca B(VII) + D(II) en la mano derecha sobre las cinco tríadas; luego repite el recorrido cambiando B(VII) por Bb(bVII).' },
+      { title: 'Proyecto 5: Taller de tensiones dominantes (Db(bII) y D#(II#))', goal: 'Fijar la restricción de tríada mayor y séptima menor.', steps: 'Con tríada mayor de C(I) en la izquierda y Bb(bVII) en la derecha, alterna entre D(II), Db(bII) y D#(II#) para comparar el contraste entre novena natural, bemol y sostenida.' },
+      { title: 'Proyecto 6: Trilogía de la oncena natural F(IV)', goal: 'Practicar F(IV) únicamente en sus tres tríadas válidas.', steps: 'Toca Bb(bVII) + D(II) + F(IV) sobre tríada mayor, luego sobre tríada menor y finalmente sobre tríada disminuida. Repite omitiendo D(II).' },
+      { title: 'Proyecto 7: Exploración lidia con oncena sostenida F#(IV#)', goal: 'Diferenciar el uso mayor con B(VII) y con Bb(bVII).', steps: 'Mantén la tríada mayor de C(I) en la mano izquierda y toca Cmaj7(#11), Cmaj9(#11), C7(#11) y C9(#11) en la derecha.' },
+      { title: 'Proyecto 8: Construcción del Cmaj13(#11)', goal: 'Unir todas las extensiones válidas en un acorde mayor con séptima mayor.', steps: 'Toca tríada mayor de C(I) + B(VII) + D(II) + A(VI), y luego añade la oncena sostenida F#(IV#) como paso final.' },
+      { title: 'Proyecto 9: Contraste del dominante C13 limpio', goal: 'Entrenar el oído para evitar la oncena en el dominante con trecena.', steps: 'Toca tríada mayor de C(I) + Bb(bVII) + D(II) + A(VI). Verifica que suena estable y comprueba brevemente por qué añadir F(IV) o F#(IV#) rompe la estabilidad.' },
+      { title: 'Proyecto 10: Acorde menor completo Cm13', goal: 'Integrar séptima menor, novena natural, oncena natural y trecena.', steps: 'Toca tríada menor de C(I) en la mano izquierda y construye en la derecha Bb(bVII) + D(II) + F(IV) + A(VI), confirmando la sonoridad completa de Cm13.' }
+    ];
+
+    const GLOSSARY = [
+      ['Acorde Aumentado', 'Tríada cuya quinta está aumentada medio tono arriba respecto a la tríada mayor.'],
+      ['Acorde Disminuido', 'Tríada con tercera menor y cuya quinta es bemol (rebajada medio tono).'],
+      ['Acorde Dominante (C7)', 'Acorde formado por una tríada mayor acompañada de su séptima menor (Bb(bVII)).'],
+      ['Acorde Mayor', 'Tríada básica formada por tónica C(I), tercera mayor E(III) y quinta G(V).'],
+      ['Acorde Menor', 'Tríada básica cuya tercera es menor respecto al acorde mayor.'],
+      ['Acorde Suspendido (sus2 / sus4)', 'Tríada dividida en dos variantes según dónde se suspenda su tercera: en el segundo grado (sus2) o en el cuarto grado (sus4).'],
+      ['Novena Bemol (Db(bII))', 'Extensión ubicada un semitono debajo de la novena natural; solo se usa con séptima menor y tríada mayor.'],
+      ['Novena Natural (D(II))', 'Extensión correspondiente al segundo grado una octava arriba; requiere séptima y funciona en los cinco tipos de tríadas.'],
+      ['Novena Sostenida (D#(II#) / Eb(bIII))', 'Extensión ubicada un semitono arriba de la novena natural; exclusiva de tríadas mayores con séptima menor.'],
+      ['Oncena Natural (F(IV))', 'Extensión correspondiente al grado 11; ligada a la séptima menor y aplicable a acordes mayores, menores y disminuidos.'],
+      ['Oncena Sostenida (F#(IV#))', 'Extensión un semitono arriba de la oncena natural; compatible con séptima mayor o menor, pero exclusiva de acordes mayores.'],
+      ['Séptima Mayor (B(VII))', 'Nota ubicada exactamente medio tono atrás de la fundamental (C(I)).'],
+      ['Séptima Menor (Bb(bVII))', 'Nota ubicada exactamente un tono atrás de la fundamental (C(I)).'],
+      ['Trecena Natural (A(VI))', 'Extensión número 13; depende de séptima y novena natural, y se aplica únicamente a acordes mayores y menores.'],
+      ['Tríada', 'Acorde básico de tres notas que sirve como base en la mano izquierda para agregar extensiones.']
+    ];
+
+    const QA_LEVELS = [
+      {
+        title: 'Nivel 1 — Básico (Preguntas 1 a 11)',
+        subtitle: 'Este primer bloque evalúa el dominio de las cinco tríadas básicas y la localización de las dos variantes de séptima en el teclado.',
+        items: [
+          ['1. ¿Cuántos tipos de tríadas o acordes básicos existen antes de agregar extensiones?', 'Existen cinco tipos: acordes mayores, menores, disminuidos, aumentados y suspendidos.'],
+          ['2. ¿En qué dos variantes se dividen los acordes suspendidos?', 'Se dividen en acordes sus2 y acordes sus4.'],
+          ['3. ¿Cómo se forma un acorde sus2 respecto a la tríada mayor?', 'Se forma colocando o suspendiendo la tercera del acorde en el segundo grado (D(II) en la escala de C(I)).'],
+          ['4. ¿Cómo se forma un acorde sus4?', 'Se forma colocando la suspensión de la tercera en el cuarto grado (F(IV) en la escala de C(I)).'],
+          ['5. ¿Qué diferencia a una tríada disminuida de una tríada aumentada?', 'La tríada disminuida tiene tercera menor y quinta bemol, mientras que la tríada aumentada tiene su quinta aumentada medio tono arriba.'],
+          ['6. ¿Cuántas variantes tiene la extensión de séptima?', 'Tiene dos variantes: séptima mayor y séptima menor.'],
+          ['7. ¿Cómo se encuentra rápidamente la séptima mayor de C(I) en el teclado?', 'Contando medio tono atrás desde C(I), lo que da la nota B(VII).'],
+          ['8. ¿Cómo se encuentra rápidamente la séptima menor de C(I)?', 'Contando un tono completo atrás desde C(I), lo que da la nota Bb(bVII).'],
+          ['9. ¿A cuáles de los cinco tipos de tríadas básicas se puede agregar la séptima mayor B(VII)?', 'Se puede agregar a los cinco tipos: mayor, menor, disminuido, aumentado y suspendidos (sus2 y sus4).'],
+          ['10. ¿Qué tipo de acorde se forma al agregar la séptima menor Bb(bVII) a una tríada mayor de C(I)?', 'Se forma un acorde de tipo dominante llamado C7.'],
+          ['11. ¿Qué acorde resulta al agregar la séptima menor Bb(bVII) a una tríada disminuida de C(I)?', 'Resulta el acorde Cm7(b5) (menor siete con quinta bemol).']
+        ]
+      },
+      {
+        title: 'Nivel 2 — Avanzado (Preguntas 12 a 22)',
+        subtitle: 'Este segundo bloque verifica la comprensión de las tres variantes de novena, sus restricciones de compatibilidad y las reglas de la oncena natural.',
+        items: [
+          ['12. ¿Cuántas variantes de novena enseña el tutorial y cuáles son en C(I)?', 'Tiene tres variantes: novena natural D(II), novena bemol Db(bII) y novena sostenida D#(II#) (o Eb(bIII)).'],
+          ['13. ¿Por qué un acorde no puede llamarse de novena si no tiene séptima?', 'Porque la novena va ligada obligatoriamente a una séptima; sin una séptima incluida no se denomina novena.'],
+          ['14. ¿Con qué tríadas y séptimas puede usarse la novena natural D(II)?', 'Puede usarse tanto con séptima mayor B(VII) como con séptima menor Bb(bVII), sobre los cinco tipos de tríadas básicas.'],
+          ['15. ¿Con qué séptima debe acompañarse obligatoriamente la novena bemol Db(bII)?', 'Solo y exclusivamente con la séptima menor Bb(bVII). Nunca debe usarse con séptima mayor B(VII).'],
+          ['16. ¿En qué tipos de tríadas está permitido aplicar la novena bemol Db(bII)?', 'Únicamente en tríadas mayores; no se aplica en menores, disminuidas, aumentadas ni suspendidas.'],
+          ['17. ¿Qué reglas rigen a la novena sostenida D#(II#) / Eb(bIII)?', 'Exactamente las mismas que a la novena bemol: va exclusivamente con séptima menor Bb(bVII) y únicamente sobre tríadas mayores, formando un acorde dominante con novena sostenida.'],
+          ['18. ¿Qué notas corresponden a la oncena natural y a la oncena sostenida en C(I)?', 'La oncena natural es F(IV) y la oncena sostenida es F#(IV#).'],
+          ['19. ¿Qué séptima exige la oncena natural F(IV)?', 'Exige obligatoriamente la séptima menor Bb(bVII), nunca la séptima mayor B(VII).'],
+          ['20. ¿En qué tipos de acordes se puede usar la oncena natural F(IV) y en cuáles no?', 'Se puede usar en acordes mayores, menores y disminuidos, pero no sirve para acordes aumentados ni suspendidos.'],
+          ['21. ¿Qué novena se puede combinar con la oncena natural F(IV)?', 'Solo la novena natural D(II). Nunca se combina con novena bemol Db(bII) ni con novena sostenida D#(II#).'],
+          ['22. ¿Cómo se llaman los acordes resultantes al aplicar Bb(bVII), D(II) y F(IV) en tríada mayor vs. sin la novena?', 'Con las tres extensiones se obtiene C9(add11), y si se quita la novena D(II) queda C7(add11).']
+        ]
+      },
+      {
+        title: 'Nivel 3 — PRO (Preguntas 23 a 33)',
+        subtitle: 'Este bloque final pone a prueba el dominio de la oncena sostenida y las combinaciones profesionales con la trecena natural.',
+        items: [
+          ['23. ¿Con qué séptimas y qué tríadas es compatible la oncena sostenida F#(IV#)?', 'Es compatible tanto con séptima mayor B(VII) como con séptima menor Bb(bVII) (y opcionalmente novena natural D(II)), pero se aplica exclusivamente a acordes mayores.'],
+          ['24. ¿Qué acordes se obtienen al combinar una tríada mayor de C(I) con F#(IV#) y séptima mayor B(VII) vs. séptima menor Bb(bVII)?', 'Con B(VII) se obtiene Cmaj7(#11) (o Cmaj9(#11) con D(II)), y con Bb(bVII) se obtiene C7(#11) (o C9(#11) con D(II)).'],
+          ['25. ¿Por qué el tutorial trabaja únicamente con la trecena natural A(VI) y omite la trecena bemol y sostenida?', 'Porque desde el punto de vista teórico la trecena bemol equivale a una quinta aumentada y la trecena sostenida equivale a una séptima, intervalos ya trabajados previamente.'],
+          ['26. ¿De qué dos extensiones depende obligatoriamente la trecena A(VI)?', 'Depende de una séptima (mayor o menor) y de la novena natural D(II).'],
+          ['27. ¿Se pueden usar Db(bII) o D#(II#) dentro de un acorde con trecena A(VI)?', 'No. En acordes con trecena solo se utiliza la novena natural D(II).'],
+          ['28. ¿Qué papel cumple la oncena cuando se toca una trecena A(VI)?', 'La oncena (F(IV) o F#(IV#)) es opcional y su uso depende del tipo de acorde y séptima elegidos.'],
+          ['29. ¿A qué tipos de tríadas se restringe el uso de la trecena A(VI)?', 'Se aplica únicamente a acordes mayores y menores; nunca a disminuidos, aumentados ni suspendidos.'],
+          ['30. Si en un acorde mayor con séptima mayor B(VII), novena D(II) y trecena A(VI) queremos agregar la oncena, ¿cuál debemos elegir?', 'Se debe agregar la oncena sostenida F#(IV#) (nunca la oncena natural F(IV)), obteniendo Cmaj13(#11).'],
+          ['31. ¿Qué ocurre si intentamos agregar una oncena (F(IV) o F#(IV#)) a un acorde mayor con séptima menor Bb(bVII), novena D(II) y trecena A(VI)?', 'El acorde adquiere un sonido extraño y no obtiene un nombre concreto, por lo que en ese caso no se debe agregar oncena y se mantiene estable como C9(13) o C13.'],
+          ['32. ¿Qué séptima y qué oncena admite un acorde menor con trecena A(VI)?', 'Admite exclusivamente séptima menor Bb(bVII), novena natural D(II) y permite añadir la oncena natural F(IV).'],
+          ['33. ¿Cómo se denomina el acorde menor completo con Bb(bVII), D(II), F(IV) y A(VI)?', 'Se denomina Cm13 con novena y oncena.']
+        ]
+      }
+    ];
+
+    let activeTabId = 'inicio';
+
+    function openExternalLink(url) {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function renderNavigation() {
+      const tabsBar = document.getElementById('tabs-bar');
+      const drawerLinks = document.getElementById('drawer-links');
+
+      tabsBar.innerHTML = TABS_CONFIG.map(tab => `
+        <button type="button" data-nav-tab="${tab.id}" onclick="navigateToTab('${tab.id}')"
+          class="px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition shrink-0 border ${
+            tab.id === activeTabId
+              ? 'bg-palette-sienna text-white border-palette-sienna shadow-sm'
+              : 'bg-white/70 dark:bg-palette-barkCard text-palette-espresso dark:text-palette-darkTextMuted border-palette-pastel dark:border-palette-barkBorder hover:bg-palette-pastel/60 dark:hover:bg-palette-espresso'
+          }">
+          ${tab.label}
+        </button>
+      `).join('');
+
+      drawerLinks.innerHTML = TABS_CONFIG.map((tab, idx) => `
+        <button type="button" onclick="navigateToTab('${tab.id}'); closeDrawer();"
+          class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition ${
+            tab.id === activeTabId
+              ? 'bg-palette-sienna text-white'
+              : 'bg-palette-blush/50 dark:bg-palette-bark text-palette-espresso dark:text-palette-darkTextMuted hover:bg-palette-pastel/60 dark:hover:bg-palette-espresso'
+          }">
+          <span>${idx + 1}. ${tab.label}</span>
+          <span>→</span>
+        </button>
+      `).join('');
+    }
+
+    function renderTabFooters() {
+      document.querySelectorAll('.nav-footer-container').forEach(container => {
+        const tabId = container.getAttribute('data-tab');
+        const index = TABS_CONFIG.findIndex(t => t.id === tabId);
+        const prevTab = index > 0 ? TABS_CONFIG[index - 1] : null;
+        const nextTab = index < TABS_CONFIG.length - 1 ? TABS_CONFIG[index + 1] : null;
+
+        container.innerHTML = `
+          <div class="mt-6 pt-5 border-t border-palette-pastel dark:border-palette-barkBorder space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              ${prevTab ? `
+                <button type="button" onclick="navigateToTab('${prevTab.id}')" class="px-4 py-2.5 rounded-xl bg-palette-blush dark:bg-palette-barkCard border border-palette-pastel dark:border-palette-barkBorder text-palette-espresso dark:text-palette-pastel hover:bg-palette-pastel/70 dark:hover:bg-palette-espresso text-xs sm:text-sm font-bold transition">
+                  ← Anterior: ${prevTab.label}
+                </button>
+              ` : '<div></div>'}
+              ${nextTab ? `
+                <button type="button" onclick="navigateToTab('${nextTab.id}')" class="px-4 py-2.5 rounded-xl bg-palette-sienna hover:bg-palette-espresso text-white text-xs sm:text-sm font-bold shadow transition ml-auto">
+                  Siguiente: ${nextTab.label} →
+                </button>
+              ` : '<div></div>'}
+            </div>
+            <footer class="text-center py-4 rounded-2xl bg-palette-blush/50 dark:bg-palette-barkCard border border-palette-pastel/70 dark:border-palette-barkBorder">
+              <div class="text-sm font-extrabold tracking-[0.18em] text-palette-espresso dark:text-palette-pastel">RUBÉN SBARSKY</div>
+              <div class="text-xs font-semibold tracking-[0.16em] text-palette-sienna dark:text-palette-salmon mt-1">VENI, VIDI, COGITAVI.</div>
+            </footer>
+          </div>
+        `;
+      });
+    }
+
+    function renderDynamicSections() {
+      document.getElementById('casos-grid').innerHTML = PRACTICAL_CASES.map(item => `
+        <article class="p-4 rounded-2xl bg-palette-blush/60 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder space-y-2">
+          <h3 class="text-sm sm:text-base font-bold text-palette-sienna dark:text-palette-pastel">${item.title}</h3>
+          <ul class="space-y-1 text-xs sm:text-sm dark:text-palette-darkTextMuted">
+            ${item.steps.map(step => `<li>• ${step}</li>`).join('')}
+          </ul>
+        </article>
+      `).join('');
+
+      document.getElementById('proyectos-grid').innerHTML = PROJECTS.map(p => `
+        <article class="p-4 rounded-2xl bg-palette-blush/60 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder space-y-1.5">
+          <h3 class="text-sm sm:text-base font-bold text-palette-sienna dark:text-palette-pastel">${p.title}</h3>
+          <p class="text-xs font-semibold text-palette-terracotta dark:text-palette-salmon">Objetivo: ${p.goal}</p>
+          <p class="text-xs sm:text-sm dark:text-palette-darkTextMuted leading-relaxed">${p.steps}</p>
+        </article>
+      `).join('');
+
+      document.getElementById('glosario-grid').innerHTML = GLOSSARY.map(([term, def]) => `
+        <article class="p-4 rounded-2xl bg-palette-blush/60 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder">
+          <h3 class="text-sm font-bold text-palette-sienna dark:text-palette-pastel">${term}</h3>
+          <p class="text-xs sm:text-sm dark:text-palette-darkTextMuted mt-1 leading-relaxed">${def}</p>
+        </article>
+      `).join('');
+
+      // Renderizar 33 Preguntas (Q&A) plegadas por defecto
+      document.getElementById('qa-container').innerHTML = QA_LEVELS.map(level => `
+        <div class="space-y-3">
+          <div class="border-l-4 border-palette-terracotta pl-3">
+            <h3 class="text-lg font-extrabold text-palette-espresso dark:text-palette-pastel">${level.title}</h3>
+            <p class="text-xs sm:text-sm text-palette-espresso/80 dark:text-palette-darkTextMuted">${level.subtitle}</p>
+          </div>
+          <div class="space-y-2">
+            ${level.items.map(([q, a]) => `
+              <details class="qa-item group rounded-2xl bg-palette-blush/60 dark:bg-palette-bark border border-palette-pastel dark:border-palette-barkBorder overflow-hidden">
+                <summary class="cursor-pointer list-none px-4 py-3.5 text-sm font-bold text-palette-espresso dark:text-palette-darkText flex items-center justify-between gap-3">
+                  <span>${q}</span>
+                  <span class="text-palette-sienna dark:text-palette-salmon text-lg font-bold transition-transform group-open:rotate-45 shrink-0">+</span>
+                </summary>
+                <div class="px-4 pb-4 pt-1 text-xs sm:text-sm text-palette-espresso/90 dark:text-palette-darkTextMuted border-t border-palette-pastel/50 dark:border-palette-barkBorder/70 leading-relaxed">
+                  ${a}
+                </div>
+              </details>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function navigateToTab(tabId) {
+      if (!TABS_CONFIG.some(t => t.id === tabId)) return;
+      activeTabId = tabId;
+
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === `tab-${tabId}`);
+      });
+
+      renderNavigation();
+
+      const activeBtn = document.querySelector(`[data-nav-tab="${tabId}"]`);
+      if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+        activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openDrawer() {
+      const backdrop = document.getElementById('drawer-backdrop');
+      const drawer = document.getElementById('drawer-menu');
+      backdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        drawer.classList.remove('-translate-x-full');
+      });
+    }
+
+    function closeDrawer() {
+      const backdrop = document.getElementById('drawer-backdrop');
+      const drawer = document.getElementById('drawer-menu');
+      backdrop.classList.add('opacity-0');
+      drawer.classList.add('-translate-x-full');
+      setTimeout(() => backdrop.classList.add('hidden'), 220);
+    }
+
+    function makeDraggable(el, onClickAction) {
+      let isDragging = false;
+      let moved = false;
+      let startX = 0, startY = 0, origX = 0, origY = 0;
+
+      const onStart = (clientX, clientY) => {
+        const rect = el.getBoundingClientRect();
+        isDragging = true;
+        moved = false;
+        startX = clientX;
+        startY = clientY;
+        origX = rect.left;
+        origY = rect.top;
+      };
+
+      const onMove = (clientX, clientY) => {
+        if (!isDragging) return;
+        const dx = clientX - startX;
+        const dy = clientY - startY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+
+        const maxX = window.innerWidth - el.offsetWidth - 6;
+        const maxY = window.innerHeight - el.offsetHeight - 6;
+        const nextX = Math.max(6, Math.min(origX + dx, maxX));
+        const nextY = Math.max(6, Math.min(origY + dy, maxY));
+
+        el.style.left = `${nextX}px`;
+        el.style.top = `${nextY}px`;
+        el.style.right = 'auto';
+        el.style.bottom = 'auto';
+      };
+
+      const onEnd = () => {
+        if (!isDragging) return;
+        isDragging = false;
+        if (!moved && typeof onClickAction === 'function') {
+          onClickAction();
+        }
+      };
+
+      el.addEventListener('mousedown', e => onStart(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onEnd);
+
+      el.addEventListener('touchstart', e => {
+        const t = e.touches[0];
+        onStart(t.clientX, t.clientY);
+      }, { passive: true });
+      window.addEventListener('touchmove', e => {
+        if (!isDragging) return;
+        const t = e.touches[0];
+        onMove(t.clientX, t.clientY);
+      }, { passive: true });
+      window.addEventListener('touchend', onEnd);
+    }
+
+    function initApp() {
+      renderNavigation();
+      renderDynamicSections();
+      renderTabFooters();
+
+      // Eventos menú sándwich
+      document.getElementById('menu-toggle-btn').addEventListener('click', openDrawer);
+      document.getElementById('drawer-close-btn').addEventListener('click', closeDrawer);
+      document.getElementById('drawer-backdrop').addEventListener('click', closeDrawer);
+
+      // Cambio de tema claro / oscuro (default: oscuro)
+      document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+      });
+
+      // Controles globales de 33 Preguntas (Q&A)
+      document.getElementById('qa-expand-all-btn').addEventListener('click', () => {
+        document.querySelectorAll('.qa-item').forEach(el => el.setAttribute('open', ''));
+      });
+      document.getElementById('qa-collapse-all-btn').addEventListener('click', () => {
+        document.querySelectorAll('.qa-item').forEach(el => el.removeAttribute('open'));
+      });
+
+      // Botones flotantes arrastrables
+      makeDraggable(document.getElementById('float-home-btn'), () => navigateToTab('inicio'));
+      makeDraggable(document.getElementById('float-top-btn'), () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
