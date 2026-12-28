@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REDStage by Rubén Sbarsky</title>
+<style>
+:root{
+--bg:#090d14;--panel:#141d2a;--panel2:#202c3c;
+--text:#edf2fa;--muted:#aab8ca;--line:#344257;
+--accent:#ff4545;--cyan:#32d9df;
+}
+body.light{
+--bg:#f1f4f9;--panel:#fff;--panel2:#e8edf5;
+--text:#172235;--muted:#59677a;--line:#ccd5e2;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{
+margin:0;background:var(--bg);color:var(--text);
+font:16px/1.65 Arial,Helvetica,sans-serif;
+}
+header{
+padding:45px 20px;text-align:center;
+background:linear-gradient(135deg,#171e2b,#451c29,#101621);
+border-bottom:2px solid var(--accent);
+}
+header h1{font-size:clamp(35px,7vw,65px);margin:0}
+header p{color:#d4dce9}
+header .author{font-weight:bold;color:var(--cyan)}
+.toolbar{
+position:sticky;top:0;z-index:20;
+display:flex;align-items:center;gap:8px;
+padding:10px;background:var(--panel);
+border-bottom:1px solid var(--line);
+}
+button{
+background:var(--panel2);color:var(--text);
+border:1px solid var(--line);border-radius:9px;
+padding:10px 14px;cursor:pointer;font-weight:bold;
+}
+button:hover{border-color:var(--accent)}
+#theme{margin-left:auto;font-size:18px}
+.tabs{
+display:flex;gap:7px;overflow-x:auto;
+padding:12px;background:var(--bg);
+}
+.tab{white-space:nowrap}
+.tab.active{background:var(--accent);color:white}
+main{max-width:1150px;margin:auto;padding:16px}
+.page{display:none}
+.page.active{display:block}
+.panel{
+background:var(--panel);border:1px solid var(--line);
+border-radius:13px;padding:22px;margin-bottom:18px;
+}
+h2{font-size:27px;color:var(--cyan)}
+h3{color:var(--accent);margin-top:25px}
+h4{color:var(--cyan)}
+p,li{color:var(--text)}
+small,.muted{color:var(--muted)}
+.grid{
+display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:12px;
+}
+.card{
+background:var(--panel2);border:1px solid var(--line);
+padding:16px;border-radius:12px;
+}
+.callout{
+border-left:4px solid var(--accent);
+background:var(--panel2);padding:14px;margin:18px 0;
+}
+table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}
+td,th{padding:10px;border:1px solid var(--line);text-align:left}
+th{background:var(--panel2)}
+details{
+background:var(--panel2);border:1px solid var(--line);
+border-radius:9px;padding:12px;margin:10px 0;
+}
+summary{cursor:pointer;font-weight:bold}
+input{
+width:100%;padding:12px;background:var(--panel2);
+color:var(--text);border:1px solid var(--line);
+border-radius:9px;margin:12px 0;
+}
+.menu{
+position:fixed;top:0;bottom:0;left:0;width:min(340px,88vw);
+z-index:50;background:var(--panel);padding:20px;
+overflow:auto;transform:translateX(-110%);
+transition:.25s;border-right:1px solid var(--line);
+}
+.menu.open{transform:translateX(0)}
+.menu a{
+display:block;padding:9px;color:var(--cyan);
+text-decoration:none;border-bottom:1px solid var(--line);
+}
+.scrim{
+display:none;position:fixed;inset:0;background:#0009;z-index:40;
+}
+.scrim.show{display:block}
+.linkrow{
+padding:12px 0;border-bottom:1px solid var(--line);
+}
+.linkrow button{margin-top:8px}
+footer{
+text-align:center;padding:35px;border-top:1px solid var(--line);
+color:var(--muted);
+}
+.credits{font-size:18px;font-weight:bold}
+@media(max-width:600px){
+.panel{padding:15px}
+header{padding:30px 12px}
+}
+</style>
+</head>
+
+<body>
+
+<header id="inicio">
+<p>GUÍA COMPLETA · PIANO DIGITAL · MIDI · SAMPLER</p>
+<h1>REDStage</h1>
+<p>Un stage piano en tu bolsillo</p>
+<p class="author">BY RUBÉN SBARSKY</p>
+</header>
+
+<div class="toolbar">
+<button onclick="openMenu()">☰ ÍNDICE</button>
+<strong>REDStage</strong>
+<button id="theme" onclick="toggleTheme()">☀️</button>
+<button onclick="go('intro')">⌂</button>
+</div>
+
+<div class="scrim" id="scrim" onclick="closeMenu()"></div>
+<aside class="menu" id="menu">
+<h3>ÍNDICE GENERAL</h3>
+<button onclick="closeMenu()">CERRAR ✕</button>
+<div id="menuItems"></div>
+</aside>
+
+<nav class="tabs" id="tabs"></nav>
+
+<main>
+
+<!-- INTRODUCCIÓN -->
+
+<section class="page active" id="intro">
+<div class="panel">
+<h2>1. ¿Qué es REDStage?</h2>
+
+<p>REDStage es una aplicación de piano de escenario y sampler que transforma un teléfono, tableta u ordenador en un instrumento musical digital.</p>
+
+<p>Está diseñada para utilizarse con un teclado controlador MIDI externo, aunque también permite tocar mediante un teclado virtual en pantalla.</p>
+
+<p>Su objetivo es reunir en una misma aplicación diferentes instrumentos, motores de sonido, efectos, bibliotecas y herramientas para actuaciones en directo.</p>
+
+<div class="grid">
+<div class="card"><h3>4 motores</h3><p>Piano, órgano, sintetizador y sampler.</p></div>
+<div class="card"><h3>10 setups</h3><p>Configuraciones instantáneas.</p></div>
+<div class="card"><h3>88 teclas</h3><p>Mapa de zonas y divisiones.</p></div>
+<div class="card"><h3>256 voces</h3><p>Polifonía máxima anunciada.</p></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>2. Filosofía de funcionamiento</h2>
+
+<p>REDStage funciona como un módulo de sonido virtual.</p>
+
+<p>Un teclado MIDI externo envía instrucciones a la aplicación. REDStage interpreta esas instrucciones y genera el sonido correspondiente.</p>
+
+<div class="callout">
+<strong>Importante:</strong> MIDI no es audio. MIDI transmite información musical: notas, velocidad, controles, programas y sincronización. El audio es el sonido generado por el instrumento.
+</div>
+
+<h3>Ventajas principales</h3>
+<ul>
+<li>Varios instrumentos en una aplicación.</li>
+<li>Capacidad de superponer sonidos.</li>
+<li>División del teclado en zonas.</li>
+<li>Bibliotecas de sonidos externas.</li>
+<li>Controladores MIDI físicos.</li>
+<li>Configuraciones para actuaciones.</li>
+<li>Grabación de audio WAV.</li>
+<li>Funcionamiento sin conexión para los sonidos instalados.</li>
+</ul>
+</div>
+
+<div class="panel">
+<h2>3. Plataformas compatibles</h2>
+<table>
+<tr><th>Plataforma</th><th>Requisito publicado</th></tr>
+<tr><td>iPhone</td><td>iOS 15 o posterior</td></tr>
+<tr><td>iPad</td><td>iOS 15 o posterior</td></tr>
+<tr><td>Android</td><td>Android 7.0 o posterior</td></tr>
+<tr><td>Mac</td><td>macOS 13 o posterior</td></tr>
+<tr><td>Windows</td><td>Windows 10 u 11, 64 bits</td></tr>
+<tr><td>Linux</td><td>Ubuntu 22.04+, Debian 12+, Mint 21+</td></tr>
+</table>
+<p>La licencia de ordenador es de pago único según la página oficial. La misma clave sirve para Mac, Windows y Linux.</p>
+</div>
+</section>
+
+<!-- INSTALACIÓN -->
+
+<section class="page" id="instalacion">
+<div class="panel">
+<h2>4. Instalación y activación</h2>
+
+<h3>Ordenadores</h3>
+<ol>
+<li>Entrar en la página oficial de compra.</li>
+<li>Adquirir la licencia.</li>
+<li>Recibir la clave de activación.</li>
+<li>Descargar el instalador correspondiente.</li>
+<li>Instalar REDStage.</li>
+<li>Introducir la clave.</li>
+<li>Descargar los sonidos de fábrica.</li>
+</ol>
+
+<h3>Importante sobre la licencia</h3>
+<ul>
+<li>Pago único.</li>
+<li>Licencia para un ordenador a la vez.</li>
+<li>La misma clave funciona en los tres sistemas de escritorio.</li>
+<li>La activación necesita internet.</li>
+<li>Después de activarse, puede funcionar hasta siete días sin conexión.</li>
+<li>La página indica que se puede trasladar la licencia hasta tres veces al año.</li>
+</ul>
+
+<div class="callout">
+Los precios y promociones cambian. Consulta siempre el precio vigente en la página oficial antes de comprar.
+</div>
+</div>
+
+<div class="panel">
+<h2>5. Descargas oficiales</h2>
+<div id="downloads"></div>
+</div>
+</section>
+
+<!-- MOTORES -->
+
+<section class="page" id="motores">
+<div class="panel">
+<h2>6. Los cuatro motores de sonido</h2>
+
+<div class="card">
+<h3>Motor 1: Piano</h3>
+<p>Permite utilizar pianos RED modelados y pianos sampleados.</p>
+<ul>
+<li>Pianos acústicos.</li>
+<li>Pianos eléctricos.</li>
+<li>Tapa abierta, media y cerrada.</li>
+<li>Resonancia del pedal.</li>
+<li>Sonido del apagador.</li>
+<li>Medio pedal continuo.</li>
+<li>Sostenuto y soft pedal.</li>
+<li>Calibración del toque en doce notas.</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Motor 2: Órgano</h3>
+<p>Motor de órgano tonewheel.</p>
+<ul>
+<li>Nueve drawbars.</li>
+<li>Trece registros preparados.</li>
+<li>Percusión.</li>
+<li>Clic de tecla.</li>
+<li>Saturación valvular.</li>
+<li>Altavoz rotativo.</li>
+<li>Overdrive.</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Motor 3: Sintetizador</h3>
+<p>Motor de síntesis analógica virtual y FM.</p>
+<ul>
+<li>Dos osciladores.</li>
+<li>Suboscilador.</li>
+<li>Unison.</li>
+<li>Glide.</li>
+<li>Pads.</li>
+<li>Leads.</li>
+<li>Bajos.</li>
+<li>Pianos eléctricos y campanas mediante FM.</li>
+<li>Hasta 64 voces de sintetizador.</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Motor 4: Sampler</h3>
+<p>Permite utilizar bibliotecas externas y grabaciones propias.</p>
+<ul>
+<li>SFZ.</li>
+<li>SF2 y SF3.</li>
+<li>DecentSampler.</li>
+<li>WAV.</li>
+<li>AIFF.</li>
+<li>FLAC.</li>
+<li>OGG.</li>
+<li>MP3.</li>
+<li>Capas de velocidad.</li>
+<li>Crossfades.</li>
+<li>Round-robin.</li>
+</ul>
+</div>
+</div>
+
+<div class="panel">
+<h2>7. Piano modelado y piano sampleado</h2>
+
+<table>
+<tr><th>Piano modelado</th><th>Piano sampleado</th></tr>
+<tr><td>El sonido se calcula matemáticamente.</td><td>Reproduce grabaciones reales.</td></tr>
+<tr><td>Archivos muy pequeños.</td><td>Puede ocupar cientos de MB o GB.</td></tr>
+<tr><td>Respuesta calculada en tiempo real.</td><td>Depende de las muestras disponibles.</td></tr>
+<tr><td>Pianos RED.</td><td>Grand Piano C5 / Salamander.</td></tr>
+</table>
+
+<p>REDStage anuncia que sus pianos RED ocupan menos de 1 MB cada uno, con una media aproximada de 166 KB.</p>
+
+<p>El Grand Piano C5 utiliza muestras del Salamander Grand Piano V3 y dispone de cuatro capas de velocidad.</p>
+
+<p>Ambos métodos tienen ventajas. El modelado permite generar respuestas sin cargar grandes colecciones de muestras; el sampleado reproduce grabaciones de un instrumento concreto.</p>
+</div>
+</section>
+
+<!-- EN DIRECTO -->
+
+<section class="page" id="directo">
+<div class="panel">
+<h2>8. Funcionamiento en directo</h2>
+
+<h3>Setups</h3>
+<p>Un setup es una configuración guardada de instrumentos, capas, zonas y efectos.</p>
+
+<p>REDStage ofrece diez setups de acceso inmediato.</p>
+
+<ul>
+<li>Tocar para recuperar.</li>
+<li>Mantener pulsado para guardar.</li>
+<li>Permite renombrar.</li>
+<li>Almacena configuraciones de sonido.</li>
+</ul>
+
+<h3>Active no-cut</h3>
+<p>Permite cambiar de sonido sin cortar las notas que ya estaban sonando.</p>
+
+<p>Las notas sostenidas y las colas de reverb y delay terminan con el sonido anterior. Las nuevas notas utilizan el sonido nuevo.</p>
+
+<h3>Setlist</h3>
+<p>Permite organizar los setups en el orden de un concierto o servicio musical, con notas e indicaciones.</p>
+
+<h3>PANIC</h3>
+<p>Botón de emergencia que silencia todo y apaga el Pad Infinito.</p>
+
+<h3>Bloqueo de pantalla</h3>
+<p>Evita toques accidentales durante una actuación sin desactivar el MIDI.</p>
+
+<h3>MIDI Clock</h3>
+<p>Puede recibir sincronización MIDI para adaptar el tempo del delay al equipo que envía el reloj.</p>
+
+<h3>MIDI OUT</h3>
+<p>Los setups pueden enviar cambios de programa y banco a otros teclados y módulos compatibles.</p>
+</div>
+
+<div class="panel">
+<h2>9. Cadena de efectos</h2>
+<p>La cadena de efectos publicada por el fabricante es:</p>
+<div class="callout">
+FX1 → FX2 → AMP → COMPRESOR → REVERB → EQ DE SALA → LIMITADOR
+</div>
+<p>El sistema permite que las colas de efectos continúen después de cambiar de sonido.</p>
+</div>
+
+<div class="panel">
+<h2>10. Grabación</h2>
+<p>REDStage permite grabar la interpretación en formato WAV mediante LIVE REC.</p>
+<p>WAV contiene audio, no instrucciones MIDI. Es una grabación del sonido final que produce la aplicación.</p>
+</div>
+</section>
+
+<!-- PAD -->
+
+<section class="page" id="pad">
+<div class="panel">
+<h2>11. Pad Infinito</h2>
+
+<p>El Pad Infinito es una cama sonora sostenida que permanece debajo de la interpretación musical.</p>
+
+<p>Se puede elegir la tonalidad, la disposición de notas, el volumen, el sonido y el tiempo de entrada y salida.</p>
+
+<h3>Voz 1·5·8</h3>
+<ul>
+<li>Grado 1: tónica.</li>
+<li>Grado 5: quinta justa.</li>
+<li>Grado 8: octava.</li>
+</ul>
+
+<h3>Voz 1·5·9</h3>
+<ul>
+<li>Grado 1: tónica.</li>
+<li>Grado 5: quinta justa.</li>
+<li>Grado 9: novena.</li>
+</ul>
+
+<div class="callout">
+La tercera del acorde se omite. Por eso el pad puede servir como fondo armónico tanto para acordes mayores como menores, sin imponer una tercera mayor o menor.
+</div>
+
+<h3>Las doce tonalidades</h3>
+<table>
+<tr><th>Tonalidad</th><th>1·5·8</th><th>1·5·9</th></tr>
+<tr><td>C</td><td>C3 G3 C4</td><td>C3 G3 D4</td></tr>
+<tr><td>C#</td><td>C#3 G#3 C#4</td><td>C#3 G#3 D#4</td></tr>
+<tr><td>D</td><td>D3 A3 D4</td><td>D3 A3 E4</td></tr>
+<tr><td>D#</td><td>D#3 A#3 D#4</td><td>D#3 A#3 F4</td></tr>
+<tr><td>E</td><td>E3 B3 E4</td><td>E3 B3 F#4</td></tr>
+<tr><td>F</td><td>F3 C4 F4</td><td>F3 C4 G4</td></tr>
+<tr><td>F#</td><td>F#3 C#4 F#4</td><td>F#3 C#4 G#4</td></tr>
+<tr><td>G</td><td>G3 D4 G4</td><td>G3 D4 A4</td></tr>
+<tr><td>G#</td><td>G#3 D#4 G#4</td><td>G#3 D#4 A#4</td></tr>
+<tr><td>A</td><td>A3 E4 A4</td><td>A3 E4 B4</td></tr>
+<tr><td>A#</td><td>A#3 F4 A#4</td><td>A#3 F4 C5</td></tr>
+<tr><td>B</td><td>B3 F#4 B4</td><td>B3 F#4 C#5</td></tr>
+</table>
+
+<h3>Características</h3>
+<ul>
+<li>Doce tonalidades.</li>
+<li>Dos disposiciones armónicas.</li>
+<li>Fade de entrada y salida.</li>
+<li>Volumen independiente.</li>
+<li>Octava propia.</li>
+<li>Sonido seleccionable.</li>
+<li>No se corta al cambiar de setup.</li>
+<li>PANIC lo apaga.</li>
+</ul>
+</div>
+</section>
+
+<!-- BIBLIOTECAS -->
+
+<section class="page" id="biblioteca">
+<div class="panel">
+<h2>12. Bibliotecas de sonidos</h2>
+
+<p>REDStage permite importar instrumentos y bibliotecas de sonido externas.</p>
+
+<table>
+<tr><th>Formato</th><th>Descripción sencilla</th></tr>
+<tr><td>SF2</td><td>Biblioteca SoundFont.</td></tr>
+<tr><td>SF3</td><td>SoundFont con compresión de muestras.</td></tr>
+<tr><td>SFZ</td><td>Archivo de instrucciones para organizar muestras.</td></tr>
+<tr><td>DecentSampler</td><td>Formato de instrumentos sampleados.</td></tr>
+<tr><td>WAV</td><td>Audio digital sin compresión habitual.</td></tr>
+<tr><td>AIFF</td><td>Formato de audio digital.</td></tr>
+<tr><td>FLAC</td><td>Audio comprimido sin pérdida.</td></tr>
+<tr><td>OGG</td><td>Audio comprimido.</td></tr>
+<tr><td>MP3</td><td>Audio comprimido con pérdida.</td></tr>
+<tr><td>ZIP</td><td>Archivo contenedor comprimido.</td></tr>
+<tr><td>NCW</td><td>Formato de muestras comprimidas de Native Instruments.</td></tr>
+</table>
+
+<h3>Importación</h3>
+<ol>
+<li>Abrir LIBRARY.</li>
+<li>Seleccionar IMPORTAR.</li>
+<li>Elegir una carpeta, ZIP o archivo.</li>
+<li>Seleccionar el instrumento.</li>
+<li>Esperar a que se procese.</li>
+<li>Asignarlo al motor correspondiente.</li>
+</ol>
+
+<h3>Capas de velocidad</h3>
+<p>Permiten utilizar muestras diferentes según la intensidad con la que se pulsa una tecla.</p>
+
+<h3>Crossfade</h3>
+<p>Transición gradual entre dos capas o muestras.</p>
+
+<h3>Round-robin</h3>
+<p>Alternancia de muestras equivalentes para evitar que las notas repetidas suenen siempre idénticas.</p>
+
+<h3>Loop</h3>
+<p>Repetición de una parte de una muestra para mantener un sonido sostenido.</p>
+
+<h3>Envolvente</h3>
+<p>Control de la evolución del sonido a lo largo del tiempo.</p>
+</div>
+
+<div class="panel">
+<h2>13. Sonidos incluidos</h2>
+<ul>
+<li>Grand Piano C5: Salamander Grand Piano V3.</li>
+<li>Pianos eléctricos: reed electric, electric grand y vintage EP.</li>
+<li>String Ensemble: VSCO-2 Community Edition.</li>
+<li>General MIDI: 287 sonidos, según la página oficial.</li>
+<li>26 kits de batería.</li>
+</ul>
+<p>La web anuncia más de 340 sonidos incluidos y más de 580 considerando las expansiones.</p>
+</div>
+</section>
+
+<!-- MIDI -->
+
+<section class="page" id="midi">
+<div class="panel">
+<h2>14. Conexión MIDI</h2>
+
+<h3>USB MIDI</h3>
+<p>Permite conectar directamente un teclado controlador mediante un cable USB compatible.</p>
+
+<p>Los teclados class-compliant pueden funcionar sin instalar drivers.</p>
+
+<h3>Bluetooth MIDI</h3>
+<p>Permite enviar información MIDI de forma inalámbrica mediante Bluetooth LE MIDI.</p>
+
+<p>La conexión se realiza desde el apartado MIDI de REDStage.</p>
+
+<div class="callout">
+Bluetooth MIDI no es lo mismo que Bluetooth de audio. Uno transmite instrucciones musicales; el otro transmite sonido.
+</div>
+
+<h3>MIDI DIN de cinco pines</h3>
+<p>Los teclados antiguos pueden conectarse mediante una interfaz USB-MIDI compatible.</p>
+
+<h3>Teclado virtual</h3>
+<p>REDStage incluye un teclado en pantalla:</p>
+<ul>
+<li>Redimensionable.</li>
+<li>Multitáctil.</li>
+<li>Salto de octava.</li>
+<li>Mapa de 88 teclas.</li>
+<li>Velocidad según la posición del toque.</li>
+</ul>
+</div>
+
+<div class="panel">
+<h2>15. MIDI Learn</h2>
+<p>Permite asignar controles físicos del teclado a parámetros de REDStage.</p>
+
+<ol>
+<li>Entrar en ASSIGN.</li>
+<li>Seleccionar el parámetro.</li>
+<li>Mover el fader o encoder físico.</li>
+<li>La aplicación aprende el mensaje CC y el canal.</li>
+<li>Guardar la asignación.</li>
+</ol>
+
+<h3>Controles posibles</h3>
+<ul>
+<li>Volumen.</li>
+<li>Modulación.</li>
+<li>Expresión.</li>
+<li>Parámetros de efectos.</li>
+<li>Controles asignables del mezclador.</li>
+</ul>
+</div>
+
+<div class="panel">
+<h2>16. Zonas y capas</h2>
+
+<h3>Layer</h3>
+<p>Dos o más sonidos responden simultáneamente a la misma tecla.</p>
+
+<h3>Split</h3>
+<p>El teclado se divide en zonas. Por ejemplo, bajo en la izquierda y piano en la derecha.</p>
+
+<h3>Transposición</h3>
+<p>Desplaza las notas hacia arriba o abajo por semitonos.</p>
+
+<h3>Octava</h3>
+<p>Desplaza el registro del instrumento una o varias octavas.</p>
+
+<h3>Pitch bend</h3>
+<p>Permite modificar continuamente la altura de una nota.</p>
+
+<h3>Canales MIDI</h3>
+<p>Permiten distinguir las instrucciones de diferentes controladores o zonas.</p>
+</div>
+</section>
+
+<!-- TECLADOS -->
+
+<section class="page" id="teclados">
+<div class="panel">
+<h2>17. Teclados compatibles</h2>
+
+<p>La página oficial incluye guías para las siguientes marcas:</p>
+
+<div class="grid" id="brands"></div>
+
+<p>La compatibilidad concreta depende de que el modelo transmita MIDI por USB class-compliant, Bluetooth LE MIDI o mediante MIDI OUT de cinco pines con interfaz.</p>
+
+<h3>Ejemplo: M-VAVE SMK-37 PRO</h3>
+<ul>
+<li>37 teclas sensibles a la velocidad.</li>
+<li>16 pads RGB.</li>
+<li>8 encoders.</li>
+<li>4 faders.</li>
+<li>Ruedas de pitch bend y modulación.</li>
+<li>USB-C.</li>
+<li>Bluetooth MIDI.</li>
+<li>Entrada de pedal.</li>
+<li>Batería interna anunciada de 2.000 mAh.</li>
+</ul>
+
+<p>Consulta el manual de tu modelo para confirmar sus conexiones y especificaciones.</p>
+</div>
+</section>
+
+<!-- RENDIMIENTO -->
+
+<section class="page" id="rendimiento">
+<div class="panel">
+<h2>18. Latencia y rendimiento</h2>
+
+<p>La latencia es el tiempo que transcurre entre pulsar una tecla y escuchar el sonido.</p>
+
+<h3>Factores que influyen</h3>
+<ul>
+<li>Potencia del procesador.</li>
+<li>Sistema operativo.</li>
+<li>Controlador de audio.</li>
+<li>Tamaño del búfer.</li>
+<li>Frecuencia de muestreo.</li>
+<li>Interfaz de audio.</li>
+<li>Salida de sonido.</li>
+<li>Conexión MIDI.</li>
+</ul>
+
+<h3>Android</h3>
+<p>REDStage utiliza AAudio a la frecuencia nativa del dispositivo. La latencia varía según el teléfono o tableta.</p>
+
+<h3>iPhone</h3>
+<p>El fabricante indica un búfer aproximado de 5 ms medido en un iPhone 16 Pro Max, al que hay que sumar el retraso de salida.</p>
+
+<h3>Auriculares Bluetooth</h3>
+<p>El soporte advierte que pueden introducir aproximadamente 150-300 ms de retraso. No son recomendables para monitorización precisa mientras se toca.</p>
+
+<h3>Recomendaciones</h3>
+<ol>
+<li>Utilizar auriculares cableados.</li>
+<li>Probar la aplicación antes de actuar.</li>
+<li>Evitar procesos pesados en segundo plano.</li>
+<li>Activar baja latencia en Android cuando esté disponible.</li>
+<li>Utilizar USB cuando se busque minimizar el retraso MIDI.</li>
+</ol>
+</div>
+
+<div class="panel">
+<h2>19. Polifonía</h2>
+<p>La polifonía representa la cantidad de voces que pueden sonar simultáneamente.</p>
+<p>REDStage anuncia hasta 256 voces y permite configurar la polifonía de los samplers entre 32 y 256.</p>
+<p>El número efectivo depende de las capas, muestras, efectos y recursos del dispositivo.</p>
+</div>
+</section>
+
+<!-- CATÁLOGO -->
+
+<section class="page" id="sonidos">
+<div class="panel">
+<h2>20. Catálogo de pianos RED</h2>
+
+<p>REDStage organiza sus expansiones en cuatro familias:</p>
+
+<h3>Worship Pianos</h3>
+<p>Pianos orientados a música de alabanza y actuaciones en directo.</p>
+<ul>
+<li>RED Regal Grand V2.</li>
+<li>RED Emperor Grand.</li>
+<li>RED Velour Grand V2.</li>
+<li>RED Ebony Upright V2.</li>
+<li>RED Brilliant Grand V2.</li>
+<li>RED Session Grand V2.</li>
+</ul>
+
+<h3>Contemporary Pianos</h3>
+<p>Familia de pianos para estilos contemporáneos.</p>
+
+<h3>Classic Pianos</h3>
+<ul>
+<li>RED Stage Classic V2.</li>
+<li>RED Nineties Piano V2.</li>
+<li>RED Card Grand V2.</li>
+<li>RED Euro Grand V2.</li>
+</ul>
+
+<h3>Professional Pianos</h3>
+<ul>
+<li>RED New York - P.</li>
+<li>RED Hamburg - P.</li>
+<li>RED Vienna - P.</li>
+</ul>
+
+<h3>Pianos eléctricos</h3>
+<ul>
+<li>RED Road Tines V2.</li>
+<li>RED Ballad Tines V2.</li>
+<li>RED Ballad Tines 2 V2.</li>
+</ul>
+
+<p>La web anuncia 160 pianos RED disponibles individualmente o en paquetes, sin suscripción.</p>
+</div>
+</section>
+
+<!-- PRIVACIDAD -->
+
+<section class="page" id="privacidad">
+<div class="panel">
+<h2>21. Privacidad</h2>
+
+<p>La política oficial indica que la aplicación no requiere una cuenta de usuario.</p>
+
+<p>Los siguientes elementos se guardan en el dispositivo:</p>
+<ul>
+<li>Setups.</li>
+<li>Programas.</li>
+<li>Setlists.</li>
+<li>Notas.</li>
+<li>Mapas MIDI.</li>
+<li>Bibliotecas importadas.</li>
+<li>Grabaciones WAV.</li>
+<li>Preferencias.</li>
+</ul>
+
+<p>La política también describe estadísticas anónimas de uso que pueden desactivarse.</p>
+
+<h3>Sonidista de IA</h3>
+<p>La función opcional de asistente de IA transmite la solicitud y el contexto necesario al servidor y al proveedor de IA para generar una respuesta. Consulta la política oficial para conocer los datos concretos tratados.</p>
+
+<h3>Responsable</h3>
+<p>Alpha Developer Services LTDA, Mogi das Cruzes, Brasil.</p>
+<p>Contacto: suporte@redstagepiano.com</p>
+</div>
+
+<div class="panel">
+<h2>22. Licencia y condiciones de uso</h2>
+<ul>
+<li>Licencia personal y no exclusiva.</li>
+<li>Se permite utilizar REDStage para tocar, ensayar, enseñar y grabar.</li>
+<li>Se permite publicar música propia, incluso comercialmente.</li>
+<li>No se permite redistribuir la aplicación.</li>
+<li>No se permite extraer y redistribuir los sonidos de fábrica como biblioteca.</li>
+<li>Las bibliotecas de terceros mantienen sus propias licencias.</li>
+</ul>
+<p>Consulta los términos oficiales antes de distribuir material o utilizar contenidos de terceros.</p>
+</div>
+</section>
+
+<!-- SOCIOS -->
+
+<section class="page" id="socios">
+<div class="panel">
+<h2>23. Programa de socios</h2>
+
+<p>REDStage dispone de un programa de recomendación dirigido a músicos, profesores y creadores de contenido.</p>
+
+<p>La información publicada contempla:</p>
+<ul>
+<li>Registro gratuito sujeto a aprobación.</li>
+<li>Acceso de cortesía a la versión de ordenador según las condiciones.</li>
+<li>Códigos de recomendación.</li>
+<li>Comisión del 5% sobre el valor neto de la licencia, según las condiciones publicadas.</li>
+<li>Retención de comisiones durante 30 días.</li>
+<li>Umbral mínimo de retiro equivalente a US$ 20.</li>
+<li>Exclusiones para compras propias y determinadas operaciones.</li>
+</ul>
+
+<p>Las reglas pueden cambiar. Lee el reglamento completo antes de participar.</p>
+</div>
+</section>
+
+<!-- SOLUCIÓN PROBLEMAS -->
+
+<section class="page" id="problemas">
+<div class="panel">
+<h2>24. Solución de problemas</h2>
+
+<h3>No hay sonido</h3>
+<ol>
+<li>Comprobar la salida de audio.</li>
+<li>Verificar que el motor esté activo.</li>
+<li>Revisar el canal MIDI.</li>
+<li>Revisar volumen y conexiones.</li>
+<li>Utilizar PANIC si hay notas atascadas.</li>
+<li>Reiniciar el audio si aparece el aviso SIN SALIDA DE AUDIO.</li>
+</ol>
+
+<h3>El teclado USB no aparece</h3>
+<ul>
+<li>Comprobar que el puerto transmite MIDI.</li>
+<li>Probar otro cable de datos.</li>
+<li>Revisar el adaptador OTG.</li>
+<li>Comprobar alimentación.</li>
+<li>Verificar que no se trate de un puerto destinado únicamente a memorias USB.</li>
+</ul>
+
+<h3>Bluetooth MIDI no conecta</h3>
+<p>Buscar y conectar desde el apartado MIDI de REDStage. Comprobar que el teclado no esté conectado a otro dispositivo.</p>
+
+<h3>Una nota queda sonando</h3>
+<p>Utilizar PANIC y comprobar el pedal, los mensajes Note Off y la conexión MIDI.</p>
+
+<h3>Se escucha doble</h3>
+<p>Comprobar que el teclado no esté enviando los mismos mensajes por dos puertos simultáneamente.</p>
+
+<h3>Retraso al tocar</h3>
+<p>Evitar auriculares Bluetooth, utilizar USB cuando sea posible y probar una salida de audio cableada.</p>
+
+<h3>Soporte</h3>
+<p>Correo: suporte@redstagepiano.com</p>
+</div>
+</section>
+
+<!-- CONFIGURACIÓN -->
+
+<section class="page" id="configuracion">
+<div class="panel">
+<h2>25. Configuración desde cero</h2>
+
+<ol>
+<li>Instalar REDStage.</li>
+<li>Comprobar que el sonido interno funciona.</li>
+<li>Conectar el teclado MIDI.</li>
+<li>Seleccionar la entrada MIDI.</li>
+<li>Seleccionar la salida de audio.</li>
+<li>Probar el piano principal.</li>
+<li>Ajustar la respuesta dinámica.</li>
+<li>Configurar sustain y medio pedal.</li>
+<li>Crear un setup.</li>
+<li>Guardar los sonidos.</li>
+<li>Crear las capas necesarias.</li>
+<li>Configurar las zonas del teclado.</li>
+<li>Preparar los efectos.</li>
+<li>Organizar los setups en un setlist.</li>
+<li>Probar PANIC y bloqueo.</li>
+<li>Ensayar los cambios de sonido.</li>
+</ol>
+</div>
+
+<div class="panel">
+<h2>26. Ejemplos de configuraciones</h2>
+
+<div class="card">
+<h3>Piano solo</h3>
+<p>Piano principal, reverb moderada y sustain.</p>
+</div>
+
+<div class="card">
+<h3>Piano y cuerdas</h3>
+<p>Piano modelado y cuerdas sampleadas a volumen inferior.</p>
+</div>
+
+<div class="card">
+<h3>Bajo y piano</h3>
+<p>Split con bajo en la zona grave y piano en la zona aguda.</p>
+</div>
+
+<div class="card">
+<h3>Órgano</h3>
+<p>Motor tonewheel, drawbars, percusión y altavoz rotativo.</p>
+</div>
+
+<div class="card">
+<h3>Pad ambiental</h3>
+<p>Sintetizador o sampler con ataque lento y release prolongado.</p>
+</div>
+
+<div class="card">
+<h3>Piano eléctrico</h3>
+<p>Sonido FM o instrumento sampleado, con dinámica expresiva.</p>
+</div>
+</div>
+</section>
+
+<!-- FAQ -->
+
+<section class="page" id="faq">
+<div class="panel">
+<h2>27. Preguntas y respuestas</h2>
+<p>Ordenadas por nivel de dificultad. Utiliza el buscador.</p>
+<input id="faqSearch" placeholder="Buscar pregunta..." oninput="filterFAQ()">
+
+<h3>Nivel 1 · Básico</h3>
+<div id="faq1"></div>
+
+<h3>Nivel 2 · Intermedio</h3>
+<div id="faq2"></div>
+
+<h3>Nivel 3 · Avanzado</h3>
+<div id="faq3"></div>
+
+<h3>Nivel 4 · Técnico</h3>
+<div id="faq4"></div>
+</div>
+</section>
+
+<!-- GLOSARIO -->
+
+<section class="page" id="glosario">
+<div class="panel">
+<h2>28. Glosario técnico</h2>
+<p>Definiciones en castellano sencillo.</p>
+<input id="glossSearch" placeholder="Buscar término..." oninput="filterGloss()">
+<div id="glossaryList"></div>
+</div>
+</section>
+
+<!-- FUENTES -->
+
+<section class="page" id="fuentes">
+<div class="panel">
+<h2>29. Fuentes oficiales</h2>
+<p>Enlaces de la web oficial y sus páginas internas. Todos los botones abren la dirección en una nueva ventana.</p>
+<div id="sources"></div>
+</div>
+</section>
+
+<!-- CRÉDITOS -->
+
+<section class="page" id="creditos">
+<div class="panel">
+<h2>30. CRÉDITOS</h2>
+
+<p class="credits">CRÉDITOS: RUBÉN SBARSKY.</p>
+<p class="credits">FECHA 📆 : 28/12/2026.</p>
+<p class="credits">HORA 🕰: 06:39:32.</p>
+<p class="credits">VALENCIA</p>
+
+<hr>
+
+<p>REDStage by Rubén Sbarsky.</p>
+
+<p>Documento educativo independiente. REDStage y los nombres comerciales mencionados pertenecen a sus respectivos propietarios.</p>
+
+<p>La información sobre funciones, compatibilidad, precios y licencias puede cambiar. La documentación oficial debe prevalecer ante cualquier discrepancia.</p>
+</div>
+</section>
+
+</main>
+
+<footer>
+REDStage by Rubén Sbarsky · 28/12/2026
+</footer>
+
+<script>
+const pages=[
+['intro','INTRODUCCIÓN'],
+['instalacion','INSTALACIÓN'],
+['motores','MOTORES'],
+['directo','EN DIRECTO'],
+['pad','PAD INFINITO'],
+['biblioteca','BIBLIOTECA'],
+['midi','MIDI Y CONTROL'],
+['teclados','TECLADOS'],
+['rendimiento','RENDIMIENTO'],
+['sonidos','CATÁLOGO'],
+['privacidad','PRIVACIDAD'],
+['socios','SOCIOS'],
+['problemas','PROBLEMAS'],
+['configuracion','CONFIGURACIÓN'],
+['faq','PREGUNTAS Y RESPUESTAS'],
+['glosario','GLOSARIO'],
+['fuentes','FUENTES'],
+['creditos','CRÉDITOS']
+];
+
+const tabs=document.getElementById('tabs');
+const menuItems=document.getElementById('menuItems');
+
+pages.forEach(([id,label])=>{
+let b=document.createElement('button');
+b.className='tab';
+b.textContent=label;
+b.onclick=()=>go(id);
+tabs.appendChild(b);
+
+let a=document.createElement('a');
+a.href='#'+id;
+a.textContent=label;
+a.onclick=e=>{
+e.preventDefault();
+go(id);
+closeMenu();
+};
+menuItems.appendChild(a);
+});
+
+function go(id){
+document.querySelectorAll('.page').forEach(p=>{
+p.classList.toggle('active',p.id===id);
+});
+document.querySelectorAll('.tab').forEach(b=>{
+b.classList.toggle('active',
+b.textContent===pages.find(p=>p[0]===id)[1]);
+});
+window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function openMenu(){
+document.getElementById('menu').classList.add('open');
+document.getElementById('scrim').classList.add('show');
+}
+function closeMenu(){
+document.getElementById('menu').classList.remove('open');
+document.getElementById('scrim').classList.remove('show');
+}
+
+function toggleTheme(){
+document.body.classList.toggle('light');
+document.getElementById('theme').textContent=
+document.body.classList.contains('light')?'🌙':'☀️';
+}
+
+const urls=[
+['Página principal','https://redstagepiano.com/es/'],
+['Compra y licencia de ordenador','https://redstagepiano.com/es/comprar/'],
+['Teclados MIDI compatibles','https://redstagepiano.com/es/teclados/'],
+['Pad para alabanza','https://redstagepiano.com/es/pad-para-alabanza/'],
+['Reproductor SF2 y SFZ','https://redstagepiano.com/es/reproductor-sf2-sfz/'],
+['Programa de socios','https://redstagepiano.com/es/socios/'],
+['Tienda de accesorios','https://redstagepiano.com/es/tienda/'],
+['Soporte','https://redstagepiano.com/es/soporte/'],
+['Preguntas frecuentes','https://redstagepiano.com/es/'],
+['Política de privacidad','https://redstagepiano.com/es/privacidad/'],
+['Términos de uso','https://redstagepiano.com/es/terminos/'],
+['Eliminación de datos','https://redstagepiano.com/es/eliminar-datos/'],
+['Créditos de sonidos','https://redstagepiano.com/es/creditos-sonidos/'],
+['App Store','https://apps.apple.com/'],
+['Google Play','https://play.google.com/store/apps/details?id=com.alphadeveloper.redstage']
+];
+
+function makeLink(name,url){
+let d=document.createElement('div');
+d.className='linkrow';
+
+let p=document.createElement('strong');
+p.textContent=name;
+
+let br=document.createElement('br');
+
+let small=document.createElement('small');
+small.textContent=url;
+
+let b=document.createElement('button');
+b.textContent='Abrir enlace en nueva ventana';
+b.onclick=()=>window.open(url,'_blank','noopener,noreferrer');
+
+d.append(p,br,small,br.cloneNode(),b);
+return d;
+}
+
+urls.forEach(([n,u])=>{
+document.getElementById('sources').appendChild(makeLink(n,u));
+});
+
+[
+['iPhone y iPad','https://apps.apple.com/'],
+['Android','https://play.google.com/store/apps/details?id=com.alphadeveloper.redstage'],
+['Mac, Windows y Linux','https://redstagepiano.com/es/comprar/']
+].forEach(([n,u])=>{
+document.getElementById('downloads').appendChild(makeLink(n,u));
+});
+
+const brands=[
+'Yamaha','Casio','Roland','Korg','Kawai','Nord',
+'Arturia','Akai','M-Audio','Novation','Alesis',
+'Nektar','Behringer','Studiologic','M-VAVE'
+];
+
+brands.forEach(n=>{
+let d=document.createElement('div');
+d.className='card';
+d.innerHTML='<strong>'+n+'</strong><br><small>Consultar guía oficial de conexión</small>';
+document.getElementById('brands').appendChild(d);
+});
+
+const questions=[
+[1,'¿Qué es REDStage?','Es una aplicación que convierte un dispositivo en un piano de escenario y sampler.'],
+[1,'¿Necesito teclado MIDI?','No. Puedes utilizar el teclado virtual. El controlador externo facilita la interpretación.'],
+[1,'¿Tiene cuatro motores?','Sí: piano, órgano, sintetizador y sampler.'],
+[1,'¿Funciona sin internet?','Los sonidos instalados y las bibliotecas importadas pueden utilizarse sin conexión.'],
+[1,'¿Cuántos setups tiene?','Diez configuraciones de acceso rápido.'],
+[1,'¿Qué es el Pad Infinito?','Una cama sonora sostenida debajo de la interpretación.'],
+[1,'¿Tiene versión Android?','Sí, la web indica Android 7.0 o posterior.'],
+[1,'¿Tiene versión para ordenador?','Sí, Mac, Windows y Linux.'],
+[2,'¿Qué es un piano modelado?','Un instrumento cuyo sonido se calcula en tiempo real mediante un modelo matemático.'],
+[2,'¿Qué es un piano sampleado?','Un instrumento construido a partir de grabaciones de notas reales.'],
+[2,'¿Puedo superponer sonidos?','Sí. Puedes utilizar capas con varios motores.'],
+[2,'¿Qué es un split?','Dividir el teclado en zonas con instrumentos diferentes.'],
+[2,'¿Qué es MIDI Learn?','Asignar controles físicos a parámetros de la aplicación.'],
+[2,'¿Qué formatos admite?','SFZ, SF2/SF3, DecentSampler y distintos formatos de audio.'],
+[2,'¿Puedo grabar?','Sí, mediante grabación WAV.'],
+[2,'¿Qué es Program Change?','Un mensaje MIDI que selecciona un programa o sonido.'],
+[2,'¿Puedo utilizar dos teclados?','Sí, si ambos envían MIDI compatible.'],
+[3,'¿Qué significa active no-cut?','Cambiar de sonido sin cortar las notas sostenidas ni las colas de efectos.'],
+[3,'¿Por qué el Pad omite la tercera?','Para no imponer una cualidad mayor o menor al fondo armónico.'],
+[3,'¿Qué significa 1·5·8?','Tónica, quinta y octava.'],
+[3,'¿Qué significa 1·5·9?','Tónica, quinta y novena.'],
+[3,'¿Qué es round-robin?','Alternar muestras similares para evitar repeticiones idénticas.'],
+[3,'¿Qué es una capa de velocidad?','Una muestra diferente seleccionada según la fuerza de pulsación.'],
+[3,'¿Qué es MIDI Clock?','Una señal de sincronización de tempo entre dispositivos.'],
+[3,'¿Qué es spill-over?','La continuación de las colas de efectos al cambiar de sonido.'],
+[4,'¿Qué es AAudio?','Una interfaz de audio de Android orientada a una comunicación eficiente con el sistema de sonido.'],
+[4,'¿Qué determina la latencia?','La suma de los retardos de entrada, procesamiento, búfer y salida.'],
+[4,'¿Qué significa polifonía de 256 voces?','El máximo de voces simultáneas anunciado, condicionado por la carga y el dispositivo.'],
+[4,'¿Por qué Bluetooth de audio no es MIDI?','Porque uno transporta sonido y el otro instrucciones musicales.'],
+[4,'¿Qué es class-compliant?','Un dispositivo USB que utiliza un estándar común y normalmente no necesita driver específico.'],
+[4,'¿Puedo redistribuir los sonidos de fábrica?','No según los términos de uso; hay que respetar también las licencias de terceros.'],
+[4,'¿Se sincronizan los setups entre dispositivos?','La política indica que se almacenan localmente; no debe suponerse sincronización automática.'],
+[4,'¿Qué hace PANIC?','Silencia inmediatamente los sonidos y apaga el Pad Infinito.']
+];
+
+const targets=['faq1','faq2','faq3','faq4'];
+
+questions.forEach(([level,q,a])=>{
+let d=document.createElement('details');
+d.className='question';
+d.dataset.text=(q+' '+a).toLowerCase();
+
+let s=document.createElement('summary');
+s.textContent=q;
+
+let p=document.createElement('p');
+p.textContent=a;
+
+d.append(s,p);
+document.getElementById(targets[level-1]).appendChild(d);
+});
+
+function filterFAQ(){
+let v=document.getElementById('faqSearch').value.toLowerCase();
+document.querySelectorAll('.question').forEach(d=>{
+d.style.display=d.dataset.text.includes(v)?'':'none';
+});
+}
+
+const glossary=[
+['AAudio','Interfaz de audio de Android.'],
+['AIFF','Formato de archivo de audio digital.'],
+['Attack','Ataque: comienzo del sonido después de pulsar una tecla.'],
+['Búfer','Memoria temporal utilizada para procesar bloques de audio.'],
+['Bluetooth LE MIDI','Transmisión inalámbrica de mensajes MIDI de bajo consumo.'],
+['CC','Control Change: mensaje MIDI para controlar parámetros.'],
+['Class-compliant','Dispositivo USB que utiliza un estándar común.'],
+['Crossfade','Transición gradual entre sonidos.'],
+['DAC','Convertidor de señal digital a analógica.'],
+['Delay','Efecto de repetición del sonido.'],
+['Drawbar','Tirador que regula armónicos en un órgano.'],
+['EQ','Ecualizador de frecuencias.'],
+['FM','Modulación de frecuencia, método de síntesis sonora.'],
+['Glide','Deslizamiento continuo entre alturas musicales.'],
+['GM','General MIDI, estándar de asignación de sonidos.'],
+['Layer','Capa: varios sonidos simultáneos.'],
+['Latency','Latencia: retraso entre tocar y escuchar.'],
+['Loop','Repetición de un fragmento de audio.'],
+['MIDI','Protocolo de comunicación de información musical.'],
+['MIDI Clock','Sincronización de tempo.'],
+['MIDI Learn','Aprendizaje de controles MIDI.'],
+['MIDI OUT','Salida de mensajes MIDI.'],
+['Multisample','Instrumento construido con varias muestras.'],
+['Note Off','Mensaje que indica que una nota debe terminar.'],
+['Note On','Mensaje que inicia una nota.'],
+['OTG','Sistema que permite conectar periféricos USB a móviles.'],
+['Overdrive','Saturación y distorsión sonora.'],
+['Pad','Sonido sostenido y envolvente.'],
+['Pitch bend','Variación continua de altura.'],
+['Polifonía','Número de voces simultáneas.'],
+['Program Change','Mensaje MIDI para seleccionar un sonido.'],
+['Release','Desaparición del sonido después de soltar la tecla.'],
+['Reverb','Reverberación que simula un espacio acústico.'],
+['Round-robin','Alternancia entre muestras equivalentes.'],
+['Sampler','Motor que reproduce muestras de audio.'],
+['Sample','Grabación digital de un sonido.'],
+['SF2','Formato SoundFont.'],
+['SF3','SoundFont con muestras comprimidas.'],
+['SFZ','Formato de instrucciones para organizar samples.'],
+['Split','División del teclado en zonas.'],
+['Sostenuto','Pedal que mantiene las notas seleccionadas.'],
+['SoundFont','Biblioteca de muestras e instrumentos.'],
+['Sustain','Sostenimiento de una nota.'],
+['Tonewheel','Sistema de generación de sonido de órganos clásicos.'],
+['Transpose','Transposición de notas.'],
+['Velocity','Intensidad de pulsación de una tecla MIDI.'],
+['WAV','Formato de audio digital.'],
+['Worship','Categoría de sonidos orientados a música de alabanza.'],
+['Setlist','Lista ordenada de sonidos para una actuación.'],
+['Setup','Configuración guardada de instrumentos y efectos.'],
+['Spill-over','Continuación de efectos después de cambiar de sonido.'],
+['USB-C','Conector USB reversible.'],
+['USB-B','Conector USB habitual en teclados.'],
+['USB-MIDI','Transmisión de mensajes MIDI por USB.'],
+['Velocity layer','Capa de muestra activada por la velocidad.'],
+['1·5·8','Tónica, quinta y octava.'],
+['1·5·9','Tónica, quinta y novena.']
+];
+
+function renderGloss(){
+let value=document.getElementById('glossSearch').value.toLowerCase();
+let root=document.getElementById('glossaryList');
+root.innerHTML='';
+
+glossary.filter(x=>(x[0]+' '+x[1]).toLowerCase().includes(value))
+.sort((a,b)=>a[0].localeCompare(b[0]))
+.forEach(([term,description])=>{
+let d=document.createElement('details');
+let s=document.createElement('summary');
+s.textContent=term;
+let p=document.createElement('p');
+p.textContent=description;
+d.append(s,p);
+root.appendChild(d);
+});
+}
+function filterGloss(){renderGloss()}
+renderGloss();
+
+</script>
+</body>
+</html>
