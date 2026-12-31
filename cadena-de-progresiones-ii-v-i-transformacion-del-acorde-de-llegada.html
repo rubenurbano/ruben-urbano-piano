@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e1a">
+<meta name="description" content="Cadena de progresiones II–V–I mediante transformación del acorde de llegada by Rubén Sbarsky">
+<title>Cadena de progresiones II–V–I mediante transformación del acorde de llegada by Rubén Sbarsky</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0a0e1a; --surface:#0f172a; --surface2:#15223a; --line:#263752;
+  --text:#e8eef8; --muted:#aab8cc; --accent:#78b7ff; --accent2:#b6d8ff;
+  --green:#7bd8b2; --shadow:0 12px 34px rgba(0,0,0,.32);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{
+  margin:0;background:radial-gradient(ellipse at top,#12213a 0,#0a0e1a 48%);
+  color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  font-size:16px;line-height:1.68;min-height:100vh;
+}
+button,a{-webkit-tap-highlight-color:transparent}
+button{font:inherit}
+.topbar{
+  position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;
+  min-height:62px;padding:9px 15px;background:rgba(10,14,26,.94);
+  border-bottom:1px solid var(--line);backdrop-filter:blur(12px);
+}
+.brand{font-weight:800;letter-spacing:.02em;font-size:14px;line-height:1.25}
+.brand small{display:block;color:var(--muted);font-size:11px;font-weight:500;margin-top:3px}
+.hamburger{
+  width:44px;height:44px;flex:0 0 44px;border:1px solid var(--line);border-radius:13px;
+  color:var(--text);background:var(--surface);display:grid;place-items:center;cursor:pointer;
+}
+.hamburger .bars{width:19px;height:14px;position:relative;border-top:2px solid currentColor;border-bottom:2px solid currentColor}
+.hamburger .bars:after{content:"";position:absolute;left:0;right:0;top:5px;border-top:2px solid currentColor}
+.top-progress{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
+.progress-track{height:3px;background:#1c2b43;position:absolute;left:0;right:0;bottom:-1px}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--green));transition:width .25s}
+main{max-width:900px;margin:0 auto;padding:22px 15px calc(112px + var(--safe-bottom))}
+.tab-panel{display:none;animation:fadeIn .22s ease}
+.tab-panel.active{display:block}
+@keyframes fadeIn{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
+.panel-inner{
+  background:rgba(15,23,42,.84);border:1px solid rgba(68,91,124,.42);
+  border-radius:20px;padding:clamp(18px,4vw,34px);box-shadow:var(--shadow);
+  overflow-wrap:anywhere;
+}
+h1,h2,h3,h4{line-height:1.25;letter-spacing:-.025em}
+h1{font-size:clamp(27px,6vw,42px);margin:4px 0 20px;color:#f4f8ff}
+h2{font-size:clamp(22px,4.7vw,30px);margin:34px 0 16px;color:var(--accent2)}
+h3{font-size:clamp(18px,4vw,22px);margin:27px 0 12px;color:#d7e8ff}
+h4{font-size:17px;color:var(--accent2)}
+p{margin:0 0 15px}
+strong{color:#fff}
+em{color:#d7e8ff}
+a{color:var(--accent);text-underline-offset:3px}
+ul,ol{padding-left:23px;margin:10px 0 20px}
+li{padding-left:3px;margin:5px 0}
+blockquote{
+  margin:20px 0;padding:15px 17px;border-left:4px solid var(--accent);
+  background:#13233b;border-radius:0 12px 12px 0;color:#dceaff;
+}
+hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+code{
+  color:#bfe0ff;background:#1a2b45;border:1px solid #2c4567;
+  padding:2px 6px;border-radius:6px;font-size:.92em;white-space:normal;
+}
+pre{overflow:auto;background:#07101f;border:1px solid var(--line);border-radius:12px;padding:15px}
+pre code{border:0;background:none;padding:0;white-space:pre}
+table{width:100%;border-collapse:separate;border-spacing:0;margin:17px 0 23px;font-size:14px}
+th,td{padding:10px 11px;text-align:left;vertical-align:top;border-right:1px solid #2a3c58;border-bottom:1px solid #2a3c58}
+th{background:#1a2c47;color:#eaf3ff;font-weight:750}
+td{background:rgba(8,17,32,.42)}
+tr:first-child th:first-child{border-top-left-radius:9px}
+tr:first-child th:last-child{border-top-right-radius:9px}
+table tr td:first-child,table tr th:first-child{border-left:1px solid #2a3c58}
+table tr:first-child th{border-top:1px solid #2a3c58}
+.panel-inner > :first-child{margin-top:0}
+.panel-nav{
+  position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin:18px 0 0;padding:12px 2px 4px;
+}
+.nav-btn{
+  min-height:48px;min-width:112px;padding:10px 14px;border-radius:13px;
+  border:1px solid #365276;background:#152743;color:#eaf3ff;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;
+}
+.nav-btn:active,.hamburger:active{transform:scale(.98)}
+.nav-btn:disabled{opacity:.28;cursor:not-allowed}
+.page-count{font-size:12px;color:var(--muted);white-space:nowrap}
+.drawer-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:49;display:none}
+.drawer-backdrop.open{display:block}
+.drawer{
+  position:fixed;z-index:50;top:0;bottom:0;left:0;width:min(86vw,360px);
+  background:#0e192b;border-right:1px solid var(--line);box-shadow:var(--shadow);
+  transform:translateX(-105%);transition:transform .24s ease;display:flex;flex-direction:column;
+}
+.drawer.open{transform:translateX(0)}
+.drawer-head{padding:20px 18px 15px;border-bottom:1px solid var(--line)}
+.drawer-head strong{font-size:18px}
+.drawer-head p{color:var(--muted);font-size:12px;margin:5px 0 0}
+.drawer-list{overflow:auto;padding:10px 10px 25px}
+.menu-link{
+  display:flex;align-items:center;gap:12px;padding:12px 11px;margin:3px 0;
+  border-radius:11px;text-decoration:none;color:#dce7f6;font-size:14px;line-height:1.35;
+}
+.menu-link.active{background:#1c3556;color:#fff;outline:1px solid #365d8a}
+.menu-num{font-size:11px;color:#85bfff;font-weight:800;min-width:22px;font-variant-numeric:tabular-nums}
+.drawer-close{float:right;background:none;color:var(--muted);border:0;font-size:25px;cursor:pointer;padding:0 5px}
+.floating{
+  position:fixed;z-index:35;right:15px;width:52px;height:52px;border-radius:50%;
+  border:1px solid #46658c;background:#193253;color:#fff;box-shadow:0 7px 22px rgba(0,0,0,.4);
+  display:grid;place-items:center;cursor:grab;touch-action:none;user-select:none;
+}
+.floating:active{cursor:grabbing}
+.floating svg{width:22px;height:22px;pointer-events:none}
+#homeFloat{bottom:calc(88px + var(--safe-bottom));background:#21466b}
+#upFloat{bottom:calc(25px + var(--safe-bottom));background:#26364f}
+.floating-label{
+  position:absolute;right:58px;white-space:nowrap;background:#101d31;border:1px solid #334b6b;
+  border-radius:8px;padding:4px 8px;font-size:11px;color:#dceaff;pointer-events:none;
+}
+.toast{
+  position:fixed;z-index:70;left:50%;bottom:calc(150px + var(--safe-bottom));transform:translateX(-50%);
+  padding:8px 13px;background:#172b46;border:1px solid #42618a;border-radius:10px;
+  color:#eaf3ff;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.toast.show{opacity:1}
+.footer-note{text-align:center;color:#778ba8;font-size:11px;margin:20px 0}
+@media(max-width:480px){
+  body{font-size:15px;line-height:1.65}
+  .topbar{padding-left:11px;padding-right:11px}
+  main{padding:14px 10px calc(108px + var(--safe-bottom))}
+  .panel-inner{padding:17px 15px;border-radius:16px}
+  table{font-size:12px;display:block;overflow-x:auto;white-space:normal}
+  th,td{padding:8px 9px;min-width:88px}
+  .nav-btn{min-width:0;flex:1;padding:10px 8px;font-size:13px}
+  .page-count{font-size:11px}
+  .floating{width:48px;height:48px;right:10px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+.hero-art{margin:0 0 24px;border:1px solid #2a4262;border-radius:18px;overflow:hidden;background:#0b1425;box-shadow:0 14px 38px rgba(0,0,0,.32)}
+.hero-art svg{display:block;width:100%;height:auto}
+.credits-card{text-align:center;padding:8px 0 14px}
+.credits-kicker{font-size:11px;letter-spacing:.28em;color:#8fcaff;font-weight:800;margin:4px 0 14px}
+.credits-card h1{margin:0 0 14px}
+.credits-rule{height:2px;width:76px;margin:18px auto 22px;background:linear-gradient(90deg,#66b8ff,#9c8cff,#68e0c0);border-radius:3px}
+.credits-author{font-size:clamp(25px,6vw,36px);font-weight:800;letter-spacing:-.03em;margin:0;color:#f4f8ff}
+.credits-subtitle{color:#aab8cc;margin:5px 0 26px}
+.credits-meta{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:20px auto 24px}
+.credits-meta div{min-width:125px;padding:13px 18px;border:1px solid #314967;border-radius:13px;background:#13233b}
+.credits-meta span{display:block;color:#8fb4dd;font-size:10px;letter-spacing:.18em;font-weight:800;margin-bottom:5px}
+.credits-meta strong{font-size:15px;font-variant-numeric:tabular-nums}
+.credits-foot{max-width:520px;margin:0 auto;color:#b9c9dd;font-size:14px}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="hamburger" id="menuOpen" aria-label="Abrir índice" aria-expanded="false"><span class="bars"></span></button>
+  <div class="brand">CADENA II–V–I<small>by Rubén Sbarsky</small></div>
+  <a href="https://rubenurbano.github.io/" style="margin-left:auto;margin-right:8px;white-space:nowrap;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:13px;font-weight:600;text-decoration:none">← Inicio</a>
+  <div class="top-progress" id="topProgress">01 / 18</div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+</header>
+<div class="drawer-backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer" aria-label="Índice del tutorial">
+  <div class="drawer-head">
+    <button class="drawer-close" id="menuClose" aria-label="Cerrar índice">×</button>
+    <strong>ÍNDICE DEL TUTORIAL</strong>
+    <p>Selecciona una pestaña para ir directamente a ella.</p>
+  </div>
+  <nav class="drawer-list" id="menuList">
+    <a class="menu-link" href="#tab-0" data-tab-link="0"><span class="menu-num">00</span><span>Inicio</span></a><a class="menu-link" href="#tab-1" data-tab-link="1"><span class="menu-num">01</span><span>1. La idea en una frase</span></a><a class="menu-link" href="#tab-2" data-tab-link="2"><span class="menu-num">02</span><span>2. Antes de tocar: qué significa II–V–I</span></a><a class="menu-link" href="#tab-3" data-tab-link="3"><span class="menu-num">03</span><span>3. La primera cadena, explicada lentamente</span></a><a class="menu-link" href="#tab-4" data-tab-link="4"><span class="menu-num">04</span><span>4. ¿Por qué la siguiente tonalidad está un tono más abajo?</span></a><a class="menu-link" href="#tab-5" data-tab-link="5"><span class="menu-num">05</span><span>5. La cadena completa: seis tonalidades</span></a><a class="menu-link" href="#tab-6" data-tab-link="6"><span class="menu-num">06</span><span>6. Una precisión teórica: ¿esto es una modulación?</span></a><a class="menu-link" href="#tab-7" data-tab-link="7"><span class="menu-num">07</span><span>7. Cómo tocarlo en el piano: una primera versión sencilla</span></a><a class="menu-link" href="#tab-8" data-tab-link="8"><span class="menu-num">08</span><span>8. Voicings: cómo distribuir las notas para que suene musical</span></a><a class="menu-link" href="#tab-9" data-tab-link="9"><span class="menu-num">09</span><span>9. Extensiones: maj9, m9 y acordes dominantes</span></a><a class="menu-link" href="#tab-10" data-tab-link="10"><span class="menu-num">10</span><span>10. El groove: convertir el ejercicio en música</span></a><a class="menu-link" href="#tab-11" data-tab-link="11"><span class="menu-num">11</span><span>11. Ejercicios progresivos</span></a><a class="menu-link" href="#tab-12" data-tab-link="12"><span class="menu-num">12</span><span>12. Ejercicio adicional: comenzar en otra tonalidad</span></a><a class="menu-link" href="#tab-13" data-tab-link="13"><span class="menu-num">13</span><span>13. Errores frecuentes y cómo evitarlos</span></a><a class="menu-link" href="#tab-14" data-tab-link="14"><span class="menu-num">14</span><span>14. 33 preguntas y respuestas, ordenadas por dificultad</span></a><a class="menu-link" href="#tab-15" data-tab-link="15"><span class="menu-num">15</span><span>15. Plan de estudio recomendado</span></a><a class="menu-link" href="#tab-16" data-tab-link="16"><span class="menu-num">16</span><span>16. Resumen operativo: la receta</span></a><a class="menu-link" href="#tab-17" data-tab-link="17"><span class="menu-num">17</span><span>Créditos</span></a>
+  </nav>
+</aside>
+<main id="mainContent">
+<section class="tab-panel active" id="tab-0" data-tab="0" aria-hidden="false"><div class="panel-inner">
+<div class="hero-art" role="img" aria-label="Animación abstracta de ondas musicales, acordes y conexiones armónicas">
+<svg viewBox="0 0 760 390" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="heroGrad" x1="0" y1="0" x2="1" y2="1">
+   <stop offset="0" stop-color="#66b8ff"/><stop offset=".52" stop-color="#9c8cff"/><stop offset="1" stop-color="#68e0c0"/>
+  </linearGradient>
+  <radialGradient id="heroGlow"><stop stop-color="#7bbcff" stop-opacity=".36"/><stop offset="1" stop-color="#7bbcff" stop-opacity="0"/></radialGradient>
+  <filter id="heroBlur"><feGaussianBlur stdDeviation="8"/></filter>
+  <filter id="heroShadow" x="-50%" y="-50%" width="200%" height="200%">
+   <feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+ </defs>
+ <rect width="760" height="390" rx="24" fill="#0b1425"/>
+ <circle cx="380" cy="190" r="170" fill="url(#heroGlow)"/>
+ <g fill="none" stroke="#304969" stroke-width="1" opacity=".55">
+  <path d="M38 88H722M38 126H722M38 164H722M38 202H722M38 240H722M38 278H722"/>
+  <path d="M95 40V350M190 40V350M285 40V350M380 40V350M475 40V350M570 40V350M665 40V350"/>
+ </g>
+ <g fill="none" stroke="url(#heroGrad)" stroke-width="3" stroke-linecap="round" opacity=".8">
+  <path d="M65 195 C115 110 165 110 215 195 S315 280 365 195 S465 110 515 195 S615 280 695 165">
+   <animate attributeName="d" dur="7s" repeatCount="indefinite"
+    values="M65 195 C115 110 165 110 215 195 S315 280 365 195 S465 110 515 195 S615 280 695 165;M65 195 C115 275 165 275 215 195 S315 115 365 195 S465 275 515 195 S615 110 695 225;M65 195 C115 110 165 110 215 195 S315 280 365 195 S465 110 515 195 S615 280 695 165"/>
+  </path>
+ </g>
+ <g stroke="url(#heroGrad)" stroke-width="2" fill="none" opacity=".72">
+  <path d="M150 110L300 165L450 95L610 160L510 285L335 250L150 290Z"/>
+  <path d="M150 110L335 250M300 165L510 285M450 95L335 250M610 160L150 290"/>
+ </g>
+ <g filter="url(#heroShadow)">
+  <g transform="translate(150 110)"><circle r="22" fill="#142c49" stroke="#7dc4ff" stroke-width="3"><animate attributeName="r" values="19;25;19" dur="2.8s" repeatCount="indefinite"/></circle><text y="6" text-anchor="middle" fill="#e9f5ff" font-size="16" font-weight="700">ii</text></g>
+  <g transform="translate(300 165)"><circle r="26" fill="#20264b" stroke="#a99bff" stroke-width="3"><animate attributeName="r" values="23;29;23" dur="3.2s" repeatCount="indefinite"/></circle><text y="6" text-anchor="middle" fill="#f2efff" font-size="17" font-weight="700">V</text></g>
+  <g transform="translate(450 95)"><circle r="22" fill="#153d3c" stroke="#78e2c2" stroke-width="3"><animate attributeName="r" values="19;25;19" dur="2.5s" repeatCount="indefinite"/></circle><text y="6" text-anchor="middle" fill="#eafff8" font-size="16" font-weight="700">I</text></g>
+  <g transform="translate(610 160)"><circle r="25" fill="#20264b" stroke="#a99bff" stroke-width="3"><animate attributeName="r" values="22;28;22" dur="3.4s" repeatCount="indefinite"/></circle><text y="6" text-anchor="middle" fill="#f2efff" font-size="15" font-weight="700">ii</text></g>
+  <g transform="translate(510 285)"><circle r="22" fill="#153d3c" stroke="#78e2c2" stroke-width="3"><animate attributeName="r" values="19;25;19" dur="2.9s" repeatCount="indefinite"/></circle><text y="6" text-anchor="middle" fill="#eafff8" font-size="16" font-weight="700">V</text></g>
+  <g transform="translate(335 250)"><circle r="25" fill="#142c49" stroke="#7dc4ff" stroke-width="3"><animate attributeName="r" values="22;28;22" dur="3.1s" repeatCount="indefinite"/></circle><text y="6" text-anchor="middle" fill="#e9f5ff" font-size="16" font-weight="700">I</text></g>
+ </g>
+ <g fill="#d8eaff" font-family="system-ui, sans-serif" opacity=".9">
+  <text x="380" y="340" text-anchor="middle" font-size="13" letter-spacing="4">ARMONÍA · TRANSFORMACIÓN · MOVIMIENTO</text>
+ </g>
+ <g fill="#a9d6ff">
+  <circle cx="90" cy="55" r="3"><animate attributeName="opacity" values=".2;1;.2" dur="2s" repeatCount="indefinite"/></circle>
+  <circle cx="690" cy="315" r="4"><animate attributeName="opacity" values="1;.2;1" dur="2.7s" repeatCount="indefinite"/></circle>
+  <circle cx="565" cy="55" r="2.5"><animate attributeName="opacity" values=".2;1;.2" dur="1.8s" repeatCount="indefinite"/></circle>
+  <circle cx="235" cy="325" r="3"><animate attributeName="opacity" values="1;.2;1" dur="2.2s" repeatCount="indefinite"/></circle>
+ </g>
+</svg>
+</div>
+<h1>Cadena de progresiones II–V–I mediante transformación del acorde de llegada by Rubén Sbarsky</h1>
+<h2>Tutorial de armonía para piano — explicación paso a paso</h2>
+<p><strong>Objetivo:</strong> comprender, escuchar, tocar y crear cadenas de progresiones II–V–I que van cambiando de tonalidad mientras conservan un mismo patrón armónico y rítmico.</p>
+<p><strong>Notación:</strong> se utiliza el sistema americano de acordes y, siempre que se indica una progresión, se añade el grado respecto de la tonalidad correspondiente. Por ejemplo: <code>Dm7 (ii) → G7 (V) → Cmaj7 (I)</code>.</p>
+<hr />
+</div><div class="panel-nav"><button class="nav-btn prev-btn" data-prev disabled><span aria-hidden="true">←</span><span>Anterior</span></button><span class="page-count">1 / 18</span><button class="nav-btn next-btn" data-next ><span>Siguiente</span><span aria-hidden="true">→</span></button></div></section><section class="tab-panel" id="tab-1" data-tab="1" aria-hidden="true"><div class="panel-inner"><p>Tocamos una progresión <strong>II–V–I</strong> en una tonalidad. Cuando llegamos al acorde <strong>Imaj7</strong>, conservamos su fundamental, pero cambiamos su calidad de mayor a menor:</p>
+<p><code>Cmaj7 (I) → Cm7</code></p>
+<p>Ese nuevo <code>Cm7</code> puede escucharse y utilizarse como <strong>ii grado de otra tonalidad</strong>, en este caso B♭ mayor:</p>
+<p><code>Cm7 (ii) → F7 (V) → B♭maj7 (I)</code></p>
+<p>Después repetimos la operación:</p>
+<p><code>B♭maj7 (I) → B♭m7 (ii) → E♭7 (V) → A♭maj7 (I)</code></p>
+<p>Y así sucesivamente.</p>
+<p>La cadena completa no consiste en tocar siempre los mismos acordes: consiste en repetir una <strong>misma relación funcional</strong> en tonalidades distintas.</p>
+<blockquote>
+<p><strong>La regla fundamental:</strong> el acorde de llegada <code>Imaj7</code> se transforma en <code>im7</code> (misma fundamental, tercera menor y séptima menor) y pasa a funcionar como <code>ii</code> de la siguiente tonalidad.</p>
+</blockquote>
+<hr />
+</div><div class="panel-nav"><button class="nav-btn prev-btn" data-prev ><span aria-hidden="true">←</span><span>Anterior</span></button><span class="page-count">2 / 18</span><button class="nav-btn next-btn" data-next ><span>Siguiente</span><span aria-hidden="true">→</span></button></div></section><section class="tab-panel" id="tab-2" data-tab="2" aria-hidden="true"><div class="panel-inner"><p>Una progresión II–V–I es una de las estructuras más importantes de la armonía tonal y del jazz.</p>
+<p>En una tonalidad mayor:</p>
+<ul>
+<li><strong>ii:</strong> acorde menor séptima construido sobre el segundo grado.</li>
+<li><strong>V:</strong> acorde dominante séptima construido sobre el quinto grado.</li>
+<li><strong>I:</strong> acorde mayor séptima construido sobre el primer grado.</li>
+</ul>
+<p>En Do mayor, la escala es:</p>
+<p><code>C – D – E – F – G – A – B – C</code></p>
+<p>Los grados son:</p>
+<table>
+<thead>
+<tr>
+  <th>Grado</th>
+  <th>Nota</th>
+  <th>Acorde habitual en Do mayor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>I</td>
+  <td>C</td>
+  <td>Cmaj7</td>
+</tr>
+<tr>
+  <td>ii</td>
+  <td>D</td>
+  <td>Dm7</td>
+</tr>
+<tr>
+  <td>iii</td>
+  <td>E</td>
+  <td>Em7</td>
+</tr>
+<tr>
+  <td>IV</td>
+  <td>F</td>
+  <td>Fmaj7</td>
+</tr>
+<tr>
+  <td>V</td>
+  <td>G</td>
+  <td>G7</td>
+</tr>
+<tr>
+  <td>vi</td>
+  <td>A</td>
+  <td>Am7</td>
+</tr>
+<tr>
+  <td>viiø</td>
+  <td>B</td>
+  <td>Bm7♭5</td>
+</tr>
+</tbody>
+</table>
+<p>Por tanto:</p>
+<p><code>Dm7 (ii) → G7 (V) → Cmaj7 (I)</code></p>
+<p>No memorices solamente los nombres de los acordes. Comprende qué función cumple cada uno:</p>
+<ul>
+<li><code>Dm7 (ii)</code> prepara el movimiento.</li>
+<li><code>G7 (V)</code> crea tensión y pide resolución.</li>
+<li><code>Cmaj7 (I)</code> proporciona la sensación de llegada o reposo.</li>
+</ul>
+<h2>2.1 Cómo se construyen estos acordes</h2>
+<p>Para entenderlos, observa sus notas:</p>
+<table>
+<thead>
+<tr>
+  <th>Acorde</th>
+  <th>Notas</th>
+  <th>Fórmula desde la fundamental</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Dm7</td>
+  <td>D–F–A–C</td>
+  <td>1–♭3–5–♭7</td>
+</tr>
+<tr>
+  <td>G7</td>
+  <td>G–B–D–F</td>
+  <td>1–3–5–♭7</td>
+</tr>
+<tr>
+  <td>Cmaj7</td>
+  <td>C–E–G–B</td>
+  <td>1–3–5–7</td>
+</tr>
+</tbody>
+</table>
+<p>La diferencia entre <code>Cmaj7</code> y <code>Cm7</code> es especialmente importante:</p>
+<ul>
+<li><code>Cmaj7</code>: C–E–G–B</li>
+<li><code>Cm7</code>: C–E♭–G–B♭</li>
+</ul>
+<p>La fundamental y la quinta permanecen. La tercera y la séptima bajan un semitono.</p>
+<p><strong>Atención:</strong> no estamos diciendo que <code>Cmaj7</code> y <code>Cm7</code> sean el mismo acorde. Son acordes diferentes. Lo que hacemos es transformar deliberadamente uno en otro para abrir la puerta a una nueva tonalidad.</p>
+<hr />
+</div><div class="panel-nav"><button class="nav-btn prev-btn" data-prev ><span aria-hidden="true">←</span><span>Anterior</span></button><span class="page-count">3 / 18</span><button class="nav-btn next-btn" data-next ><span>Siguiente</span><span aria-hidden="true">→</span></button></div></section><section class="tab-panel" id="tab-3" data-tab="3" aria-hidden="true"><div class="panel-inner"><h2>3.1 Primera tonalidad: Do mayor (C)</h2>
+<p>La progresión inicial es:</p>
+<p><code>Dm7 (ii) → G7 (V) → Cmaj7 (I)</code></p>
+<p>Notas:</p>
+<ul>
+<li><code>Dm7 (ii)</code>: D–F–A–C</li>
+<li><code>G7 (V)</code>: G–B–D–F</li>
+<li><code>Cmaj7 (I)</code>: C–E–G–B</li>
+</ul>
+<p>Tócala varias veces y deja que el <code>Cmaj7 (I)</code> suene como una llegada estable.</p>
+<h2>3.2 La transformación</h2>
+<p>Ahora viene el mecanismo central.</p>
+<p>En vez de continuar tocando <code>Cmaj7</code>, lo transformamos en:</p>
+<p><code>Cmaj7 (I) → Cm7</code></p>
+<p>Compara las notas:</p>
+<table>
+<thead>
+<tr>
+  <th>Cmaj7</th>
+  <th>Cm7</th>
+  <th>Movimiento</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>C</td>
+  <td>C</td>
+  <td>permanece</td>
+</tr>
+<tr>
+  <td>E</td>
+  <td>E♭</td>
+  <td>baja un semitono</td>
+</tr>
+<tr>
+  <td>G</td>
+  <td>G</td>
+  <td>permanece</td>
+</tr>
+<tr>
+  <td>B</td>
+  <td>B♭</td>
+  <td>baja un semitono</td>
+</tr>
+</tbody>
+</table>
+<p>El acorde resultante es <code>Cm7</code>.</p>
+<p>¿Por qué nos sirve? Porque en la tonalidad de Si bemol mayor (B♭), la nota C es el segundo grado. Por tanto, <code>Cm7</code> es el acorde <code>ii</code> de B♭ mayor.</p>
+<h2>3.3 Segunda tonalidad: Si bemol mayor (B♭)</h2>
+<p>La escala de B♭ mayor es:</p>
+<p><code>B♭ – C – D – E♭ – F – G – A – B♭</code></p>
+<p>Su segundo grado es C. El acorde construido sobre él es <code>Cm7</code>.</p>
+<p>La nueva progresión es:</p>
+<p><code>Cm7 (ii) → F7 (V) → B♭maj7 (I)</code></p>
+<p>Notas:</p>
+<ul>
+<li><code>Cm7 (ii)</code>: C–E♭–G–B♭</li>
+<li><code>F7 (V)</code>: F–A–C–E♭</li>
+<li><code>B♭maj7 (I)</code>: B♭–D–F–A</li>
+</ul>
+<p>Observa que el acorde que antes era el resultado de la transformación, <code>Cm7</code>, ahora cumple una función perfectamente normal: es el <code>ii</code> de B♭ mayor.</p>
+<h2>3.4 Segunda transformación</h2>
+<p>Llegamos a:</p>
+<p><code>B♭maj7 (I)</code></p>
+<p>Lo convertimos en:</p>
+<p><code>B♭maj7 (I) → B♭m7</code></p>
+<p>En la tonalidad de La bemol mayor (A♭), B♭ es el segundo grado. Por eso, <code>B♭m7</code> puede funcionar como <code>ii</code>.</p>
+<h2>3.5 Tercera tonalidad: La bemol mayor (A♭)</h2>
+<p>La progresión es:</p>
+<p><code>B♭m7 (ii) → E♭7 (V) → A♭maj7 (I)</code></p>
+<p>Notas:</p>
+<ul>
+<li><code>B♭m7 (ii)</code>: B♭–D♭–F–A♭</li>
+<li><code>E♭7 (V)</code>: E♭–G–B♭–D♭</li>
+<li><code>A♭maj7 (I)</code>: A♭–C–E♭–G</li>
+</ul>
+<p>También puedes enriquecer el acorde de llegada:</p>
+<p><code>A♭maj9 (I)</code></p>
+<p>Sus notas son <code>A♭–C–E♭–G–B♭</code>. La novena añade color, pero no cambia su función de tónica mayor.</p>
+<hr />
+</div><div class="panel-nav"><button class="nav-btn prev-btn" data-prev ><span aria-hidden="true">←</span><span>Anterior</span></button><span class="page-count">4 / 18</span><button class="nav-btn next-btn" data-next ><span>Siguiente</span><span aria-hidden="true">→</span></button></div></section><section class="tab-panel" id="tab-4" data-tab="4" aria-hidden="true"><div class="panel-inner"><p>Esta parte conviene comprenderla, no solamente memorizarla.</p>
+<p>Si una tonalidad mayor tiene como tónica <code>C</code>, su segundo grado está un tono por encima: <code>D</code>.</p>
+<p>Al transformar el acorde de llegada <code>Cmaj7</code> en <code>Cm7</code>, ese acorde menor tiene como fundamental <code>C</code>. Para que <code>C</code> sea el segundo grado de una nueva tonalidad, la nueva tónica debe estar un tono por debajo: <code>B♭</code>.</p>
+<p>Por eso:</p>
+<ul>
+<li>Tónica inicial: C.</li>
+<li>Nueva tónica: B♭.</li>
+<li>La fundamental del acorde transformado: C.</li>
+<li>C es el segundo grado de B♭.</li>
+</ul>
+<p>La misma lógica se repite:</p>
+<table>
+<thead>
+<tr>
+  <th>Tonalidad de llegada</th>
+  <th>Acorde I transformado</th>
+  <th>Nueva tonalidad</th>
+  <th>Función nueva</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>C mayor</td>
+  <td>Cm7</td>
+  <td>B♭ mayor</td>
+  <td>Cm7 (ii)</td>
+</tr>
+<tr>
+  <td>B♭ mayor</td>
+  <td>B♭m7</td>
+  <td>A♭ mayor</td>
+  <td>B♭m7 (ii)</td>
+</tr>
+<tr>
+  <td>A♭ mayor</td>
+  <td>A♭m7</td>
+  <td>G♭ mayor</td>
+  <td>A♭m7 (ii)</td>
+</tr>
+<tr>
+  <td>G♭ mayor</td>
+  <td>G♭m7</td>
+  <td>E mayor*</td>
+  <td>G♭m7 (ii)</td>
+</tr>
+<tr>
+  <td>E mayor</td>
+  <td>Em7</td>
+  <td>D mayor</td>
+  <td>Em7 (ii)</td>
+</tr>
+<tr>
+  <td>D mayor</td>
+  <td>Dm7</td>
+  <td>C mayor</td>
+  <td>Dm7 (ii)</td>
+</tr>
+</tbody>
+</table>
+<p><code>*</code> La tonalidad situada un tono por debajo de G♭ sería F♭ mayor. F♭ mayor y E mayor suenan igual en el temperamento igual, pero E mayor es la escritura práctica habitual.</p>
+<p><strong>Conclusión:</strong> cada nueva tónica está un tono entero por debajo de la anterior. El acorde que se convierte en <code>ii</code> conserva la fundamental de la tonalidad anterior.</p>
+<hr />
+</div><div class="panel-nav"><button class="nav-btn prev-btn" data-prev ><span aria-hidden="true">←</span><span>Anterior</span></button><span class="page-count">5 / 18</span><button class="nav-btn next-btn" data-next ><span>Siguiente</span><span aria-hidden="true">→</span></button></div></section><section class="tab-panel" id="tab-5" data-tab="5" aria-hidden="true"><div class="panel-inner"><p>Esta es la secuencia que debes estudiar y tocar:</p>
+<h2>Bloque 1 — Do mayor (C)</h2>
+<p><code>Dm7 (ii) → G7 (V) → Cmaj7 (I)</code></p>
+<p>Transformación:</p>
+<p><code>Cmaj7 (I) → Cm7</code></p>
+<h2>Bloque 2 — Si bemol mayor (B♭)</h2>
+<p><code>Cm7 (ii) → F7 (V) → B♭maj7 (I)</code></p>
+<p>Transformación:</p>
+<p><code>B♭maj7 (I) → B♭m7</code></p>
+<h2>Bloque 3 — La bemol mayor (A♭)</h2>
+<p><code>B♭m7 (ii) → E♭7 (V) → A♭maj7 (I)</code></p>
+<p>Transformación:</p>
+<p><code>A♭maj7 (I) → A♭m7</code></p>
+<h2>Bloque 4 — Sol bemol mayor (G♭)</h2>
+<p><code>A♭m7 (ii) → D♭7 (V) → G♭maj7 (I)</code></p>
+<p>Transformación:</p>
+<p><code>G♭maj7 (I) → G♭m7</code></p>
+<h2>Bloque 5 — Mi mayor (E)</h2>
+<p>Aquí hay una cuestión de escritura enarmónica. Si escribimos la tonalidad teórica como F♭ mayor, los acordes serían G♭m7–D♭♭7–F♭maj7. En la práctica, usamos su equivalente más cómodo: E mayor.</p>
+<p><code>F♯m7 (ii) → B7 (V) → Emaj7 (I)</code></p>
+<p><strong>Importante:</strong> <code>G♭m7</code> y <code>F♯m7</code> son enarmónicos: suenan igual en un piano afinado en temperamento igual. Para la tonalidad de E mayor, la escritura correcta y práctica es <code>F♯m7</code>, porque F♯ es el segundo grado de E.</p>
+<p>Transformación:</p>
+<p><code>Emaj7 (I) → Em7</code></p>
+<h2>Bloque 6 — Re mayor (D)</h2>
+<p><code>Em7 (ii) → A7 (V) → Dmaj7 (I)</code></p>
+<p>Transformación:</p>
+<p><code>Dmaj7 (I) → Dm7</code></p>
+<h2>Regreso a Do mayor (C)</h2>
+<p><code>Dm7 (ii) → G7 (V) → Cmaj7 (I)</code></p>
+<p>Has completado el ciclo.</p>
+<p>La secuencia de fundamentales de las tónicas es:</p>
+<p><code>C → B♭ → A♭ → G♭ → E → D → C</code></p>
+<p>En el teclado, observa que el recorrido desciende por tonos enteros, aunque en algunos puntos conviene cambiar la escritura enarmónica para que los nombres de las notas sean legibles.</p>
+<hr />
+</div><div class="panel-nav"><button class="nav-btn prev-btn" data-prev ><span aria-hidden="true">←</span><span>Anterior</span></button><span class="page-count">6 / 18</span><button class="nav-btn next-btn" data-next ><span>Siguiente</span><span aria-hidden="true">→</span></button></div></section><section class="tab-panel" id="tab-6" data-tab="6" aria-hidden="true"><div class="panel-inner"><p>Sí, podemos describirlo como una <strong>cadena de modulaciones</strong> o una <strong>secuencia de II–V–I con reinterpretación armónica</strong>.</p>
+<p>Pero conviene ser precisos: no es una modulación clásica basada necesariamente en un acorde pivote diatónico compartido por las dos tonalidades.</p>
+<p>Por ejemplo, <code>Cmaj7</code> pertenece a C mayor, pero <code>Cm7</code> no es el <code>ii</code> diatónico de C mayor. Lo transformamos cromáticamente y luego reinterpretamos <code>Cm7</code> como <code>ii</code> de B♭ mayor.</p>
+<p>Es, por tanto, una <strong>transformación de calidad del acorde seguida de una reinterpretación funcional</strong>.</p>
+<p>El procedimiento tiene dos operaciones:</p>
+<ol>
+<li><strong>Transformación:</strong> <code>Cmaj7 (I)</code> pasa a <code>Cm7</code>.</li>
+<li><strong>Reinterpretación:</strong> <code>Cm7</code> pasa a ser <code>Cm7 (ii)</code> en B♭ mayor.</li>
+</ol>
+<p>No confundas estas dos operaciones. La primera cambia las notas del acorde; la segunda cambia el contexto tonal y, por tanto, su función.</p>
+<hr />
+</div><div class="panel-nav"><button class="nav-btn prev-btn" data-prev ><span aria-hidden="true">←</span><span>Anterior</span></button><span class="page-count">7 / 18</span><button class="nav-btn next-btn" data-next ><span>Siguiente</span><span aria-hidden="true">→</span></button></div></section><section class="tab-panel" id="tab-7" data-tab="7" aria-hidden="true"><div class="panel-inner"><p>No intentes comenzar con grandes acordes, extensiones y síncopas. Primero debes dominar el movimiento armónico.</p>
+<h2>7.1 Ejercicio inicial: fundamentales en la mano izquierda</h2>
+<p>Toca solamente las fundamentales con la mano izquierda y los acordes completos con la derecha.</p>
+<p>En C:</p>
+<ul>
+<li>Mano izquierda: D → G → C.</li>
+<li>Mano derecha: Dm7 → G7 → Cmaj7.</li>
+</ul>
+<p>En B♭:</p>
+<ul>
+<li>Mano izquierda: C → F → B♭.</li>
+<li>Mano derecha: Cm7 → F7 → B♭maj7.</li>
+</ul>
+<p>En A♭:</p>
+<ul>
+<li>Mano izquierda: B♭ → E♭ → A♭.</li>
+<li>Mano derecha: B♭m7 → E♭7 → A♭maj7.</li>
+</ul>
+<p>Hazlo lentamente, con un pulso regular.</p>
+<h2>7.2 Ejercicio de transformación</h2>
+<p>Toca <code>Cmaj7</code> y después <code>Cm7</code>.</p>
+<p>Escucha qué cambia y qué permanece:</p>
+<ul>
+<li>C permanece.</li>
+<li>G permanece.</li>
+<li>E baja a E♭.</li>
+<li>B baja a B♭.</li>
+</ul>
+<p>Haz lo mismo con:</p>
+<ul>
+<li><code>B♭maj7 → B♭m7</code></li>
+<li><code>A♭maj7 → A♭m7</code></li>
+<li><code>G♭maj7 → G♭m7</code></li>
+<li><code>Emaj7 → Em7</code></li>
+<li><code>Dmaj7 → Dm7</code></li>
+</ul>
+<p>No pases al siguiente paso hasta poder realizar cada transformación sin detenerte a buscar las notas.</p>
+<hr />
+</div><div class="panel-nav"><button class="nav-btn prev-btn" data-prev ><span aria-hidden="true">←</span><span>Anterior</span></button><span class="page-count">8 / 18</span><button class="nav-btn next-btn" data-next ><span>Siguiente</span><span aria-hidden="true">→</span></button></div></section><section class="tab-panel" id="tab-8" data-tab="8" aria-hidden="true"><div class="panel-inner"><p>Un acorde puede tocarse en muchas posiciones. La elección de esas posiciones se llama <strong>voicing</strong>.</p>
+<p>Para empezar, usa voicings de cuatro notas en la mano derecha. Más adelante puedes omitir la quinta, añadir novenas y utilizar inversiones.</p>
+<h2>8.1 Voicings básicos de cuatro notas</h2>
+<table>
+<thead>
+<tr>
+  <th>Acorde</th>
+  <th>Mano derecha</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Dm7</td>
+  <td>F–A–C–D</td>
+</tr>
+<tr>
+  <td>G7</td>
+  <td>F–G–B–D</td>
+</tr>
+<tr>
+  <td>Cmaj7</td>
+  <td>E–G–B–C</td>
+</tr>
+<tr>
+  <td>Cm7</td>
+  <td>E♭–G–B♭–C</td>
+</tr>
+<tr>
+  <td>F7</td>
+  <td>E♭–F–A–C</td>
+</tr>
+<tr>
+  <td>B♭maj7</td>
+  <td>D–F–A–B♭</td>
+</tr>
+<tr>
+  <td>B♭m7</td>
+  <td>D♭–F–A♭–B♭</td>
+</tr>
+<tr>
+  <td>E♭7</td>
+  <td>D♭–E♭–G–B♭</td>
+</tr>
+<tr>
+  <td>A♭maj7</td>
+  <td>C–E♭–G–A♭</td>
+</tr>
+</tbody>
+</table>
+<p>Estas posiciones son ejemplos, no reglas obligatorias. Puedes invertir las notas para reducir los saltos entre acordes.</p>
+<h2>8.2 Una idea muy importante: mover lo mínimo posible</h2>
+<p>Al enlazar acordes, intenta que cada nota se desplace lo menos posible.</p>
+<p>Por ejemplo:</p>
+<p><code>Dm7 → G7 → Cmaj7</code></p>
+<p>Puedes mantener algunas notas comunes y mover otras por semitono o tono. Esto hace que la progresión suene más conectada y profesional.</p>
+<p>No es necesario que la mano derecha salte siempre a la posición fundamental del siguiente acorde. Las inversiones y los voicings cerrados permiten que la armonía fluya.</p>
+<hr />
+</div><div class="panel-nav"><button class="nav-btn prev-btn" data-prev ><span aria-hidden="true">←</span><span>Anterior</span></button><span class="page-count">9 / 18</span><button class="nav-btn next-btn" data-next ><span>Siguiente</span><span aria-hidden="true">→</span></button></div></section><section class="tab-panel" id="tab-9" data-tab="9" aria-hidden="true"><div class="panel-inner"><p>Una vez que puedas tocar los acordes básicos, añade extensiones.</p>
+<p>Las extensiones aportan color. No sustituyen la función armónica principal.</p>
+<table>
+<thead>
+<tr>
+  <th>Tipo</th>
+  <th>Acorde básico</th>
+  <th>Extensión posible</th>
+  <th>Ejemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Menor séptima</td>
+  <td>m7</td>
+  <td>m9</td>
+  <td>Dm9 (ii)</td>
+</tr>
+<tr>
+  <td>Dominante séptima</td>
+  <td>7</td>
+  <td>9 o 13</td>
+  <td>G9 (V), G13 (V)</td>
+</tr>
+<tr>
+  <td>Mayor séptima</td>
+  <td>maj7</td>
+  <td>maj9</td>
+  <td>Cmaj9 (I)</td>
+</tr>
+</tbody>
+</table>
+<p>Ejemplo en C mayor:</p>
+<p><code>Dm9 (ii) → G13 (V) → Cmaj9 (I)</code></p>
+<p>Ejemplo en B♭ mayor:</p>
+<p><code>Cm9 (ii) → F13 (V) → B♭maj9 (I)</code></p>
+<p>Ejemplo en A♭ mayor:</p>
+<p><code>B♭m9 (ii) → E♭13 (V) → A♭maj9 (I)</code></p>
+<p><strong>Cuidado:</strong> las extensiones deben elegirse según el contexto y el voicing. No hace falta tocar todas las notas de un acorde extendido. En muchos voicings de piano se omite la quinta y se priorizan la tercera, la séptima y las tensiones.</p>
+<hr />
+</div><div class="panel-nav"><button class="nav-btn prev-btn" data-prev ><span aria-hidden="true">←</span><span>Anterior</span></button><span class="page-count">10 / 18</span><button class="nav-btn next-btn" data-next ><span>Siguiente</span><span aria-hidden="true">→</span></button></div></section><section class="tab-panel" id="tab-10" data-tab="10" aria-hidden="true"><div class="panel-inner"><p>La progresión puede sonar como un ejercicio académico si tocas cada acorde una vez, con el mismo peso y en el primer tiempo del compás.</p>
+<p>Para conseguir un groove de inspiración soul o funk, como el tipo de acompañamiento asociado a Stevie Wonder, necesitas trabajar:</p>
+<ul>
+<li><strong>Síncopa:</strong> acentuar o atacar notas en partes débiles del pulso.</li>
+<li><strong>Anticipación:</strong> tocar el acorde siguiente un poco antes de su tiempo esperado.</li>
+<li><strong>Repetición rítmica:</strong> mantener una célula rítmica reconocible.</li>
+<li><strong>Articulación:</strong> alternar ataques cortos y largos.</li>
+<li><strong>Espacio:</strong> dejar silencios; no llenar todos los huecos.</li>
+</ul>
+<p>No existe un único patrón rítmico que defina ese estilo. La idea es mantener una célula de acompañamiento reconocible mientras cambian los acordes.</p>
+<h2>10.1 Patrón de práctica en cuatro tiempos</h2>
+<p>Cuenta:</p>
+<p><code>1 – 2 – 3 – 4</code></p>
+<p>Comienza tocando el acorde en el tiempo 1 y repitiéndolo en el tiempo 3.</p>
+<p>Después prueba este patrón verbal:</p>
+<p><code>1 – (silencio) – y – 3 – (silencio) – y</code></p>
+<p>La palabra <strong>“y”</strong> representa la subdivisión entre dos pulsos. Mantén el pulso con el pie o el metrónomo.</p>
+<p>No te preocupes por conseguir un groove sofisticado desde el primer día. Primero debes poder cambiar de acorde sin perder el pulso.</p>
+<h2>10.2 Mano izquierda y derecha</h2>
+<p>Una distribución inicial posible:</p>
+<ul>
+<li><strong>Mano izquierda:</strong> fundamental, o fundamental más séptima.</li>
+<li><strong>Mano derecha:</strong> voicing de tres o cuatro notas, con tercera y séptima como referencias principales.</li>
+</ul>
+<p>Ejemplo:</p>
+<table>
+<thead>
+<tr>
+  <th>Acorde</th>
+  <th>Mano izquierda</th>
+  <th>Mano derecha</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Dm7 (ii)</td>
+  <td>D</td>
+  <td>F–A–C</td>
+</tr>
+<tr>
+  <td>G7 (V)</td>
+  <td>G</td>
+  <td>F–B–D</td>
+</tr>
+<tr>
+  <td>Cmaj7 (I)</td>
+  <td>C</td>
+  <td>E–G–B</td>
+</tr>
+<tr>
+  <td>Cm7 (ii en B♭)</td>
+  <td>C</td>
+  <td>E♭–G–B♭</td>
+</tr>
+<tr>
+  <td>F7 (V en B♭)</td>
+  <td>F</td>
+  <td>A–C–E♭</td>
+</tr>
+<tr>
+  <td>B♭maj7 (I)</td>
+  <td>B♭</td>
+  <td>D–F–A</td>
+</tr>
+</tbody>
+</table>
+<p>Cuando esto resulte cómodo, prueba a tocar la fundamental en el primer pulso y el voicing de la mano derecha en una síncopa.</p>
+<hr />
+</div><div class="panel-nav"><button class="nav-btn prev-btn" data-prev ><span aria-hidden="true">←</span><span>Anterior</span></button><span class="page-count">11 / 18</span><button class="nav-btn next-btn" data-next ><span>Siguiente</span><span aria-hidden="true">→</span></button></div></section><section class="tab-panel" id="tab-11" data-tab="11" aria-hidden="true"><div class="panel-inner"><p>Trabaja con metrónomo. La precisión rítmica es más importante que la velocidad.</p>
+<h2>Nivel 1 — Reconocer la estructura</h2>
+<ol>
+<li>Escribe la escala de C mayor y señala sus grados.</li>
+<li>Escribe la escala de B♭ mayor y señala sus grados.</li>
+<li>Construye <code>Dm7 (ii)</code>, <code>G7 (V)</code> y <code>Cmaj7 (I)</code> con sus notas.</li>
+<li>Construye <code>Cm7 (ii)</code>, <code>F7 (V)</code> y <code>B♭maj7 (I)</code> con sus notas.</li>
+<li>Explica por qué <code>Cm7</code> es <code>ii</code> en B♭ mayor.</li>
+<li>Toca las fundamentales D–G–C sin acordes.</li>
+<li>Toca las fundamentales C–F–B♭ sin acordes.</li>
+<li>Alterna las dos progresiones sin detener el pulso.</li>
+</ol>
+<h2>Nivel 2 — Transformar acordes</h2>
+<ol start="9">
+<li>Toca <code>Cmaj7</code> y conviértelo en <code>Cm7</code>. Di en voz alta qué notas cambian.</li>
+<li>Toca <code>B♭maj7</code> y conviértelo en <code>B♭m7</code>.</li>
+<li>Toca <code>A♭maj7</code> y conviértelo en <code>A♭m7</code>.</li>
+<li>Haz las transformaciones sin levantar toda la mano: mueve solamente las notas necesarias.</li>
+<li>Toca cada acorde mayor durante dos pulsos y su versión menor durante dos pulsos.</li>
+<li>Alterna mayor y menor sobre una misma fundamental: <code>Cmaj7 ↔ Cm7</code>.</li>
+<li>Repite con B♭, A♭, G♭, E y D.</li>
+</ol>
+<h2>Nivel 3 — Encadenar tonalidades</h2>
+<ol start="16">
+<li>Toca completa la cadena C → B♭ → A♭.</li>
+<li>Continúa desde A♭ hasta G♭.</li>
+<li>Continúa desde G♭ hasta E.</li>
+<li>Continúa desde E hasta D.</li>
+<li>Regresa desde D a C.</li>
+<li>Toca toda la cadena sin parar.</li>
+<li>Repite la cadena diciendo los grados: <code>ii–V–I</code>, <code>ii–V–I</code>, <code>ii–V–I</code>...</li>
+<li>Toca las fundamentales con la izquierda y los acordes con la derecha.</li>
+<li>Invierte los acordes de la derecha para que el movimiento entre ellos sea mínimo.</li>
+</ol>
+<h2>Nivel 4 — Extensiones y sonido</h2>
+<ol start="25">
+<li>Convierte <code>Dm7 (ii)</code> en <code>Dm9 (ii)</code>.</li>
+<li>Convierte <code>G7 (V)</code> en <code>G9 (V)</code>.</li>
+<li>Convierte <code>Cmaj7 (I)</code> en <code>Cmaj9 (I)</code>.</li>
+<li>Haz lo mismo en B♭ mayor y A♭ mayor.</li>
+<li>Toca una vuelta con acordes básicos y otra con extensiones.</li>
+<li>Compara el color de <code>maj7</code>, <code>maj9</code>, <code>m7</code>, <code>m9</code>, <code>7</code> y <code>13</code>.</li>
+<li>Prueba a omitir la quinta y conserva tercera y séptima.</li>
+<li>Graba una vuelta y escucha si las voces se mueven con suavidad.</li>
+</ol>
+<h2>Nivel 5 — Ritmo y creación</h2>
+<ol start="33">
+<li>Toca cada acorde una vez por compás, sin perder el pulso.</li>
+<li>Repite cada acorde en los tiempos 1 y 3.</li>
+<li>Añade una anticipación rítmica del acorde siguiente.</li>
+<li>Mantén la mano izquierda sencilla y crea un ritmo sincopado con la derecha.</li>
+<li>Deja silencios deliberados.</li>
+<li>Cambia el patrón rítmico sin cambiar la progresión.</li>
+<li>Improvisa una melodía usando las notas de cada acorde y notas de paso.</li>
+<li>Crea una introducción de dos compases que conduzca a la primera progresión.</li>
+<li>Crea un final que resuelva claramente en <code>Cmaj9 (I)</code>.</li>
+</ol>
+<hr />
+</div><div class="panel-nav"><button class="nav-btn prev-btn" data-prev ><span aria-hidden="true">←</span><span>Anterior</span></button><span class="page-count">12 / 18</span><button class="nav-btn next-btn" data-next ><span>Siguiente</span><span aria-hidden="true">→</span></button></div></section><section class="tab-panel" id="tab-12" data-tab="12" aria-hidden="true"><div class="panel-inner"><p>El mecanismo no depende de empezar en C. Puedes comenzar donde quieras.</p>
+<h2>12.1 Inicio en Re bemol mayor (D♭)</h2>
+<p>Escala:</p>
+<p><code>D♭ – E♭ – F – G♭ – A♭ – B♭ – C – D♭</code></p>
+<p>Progresión:</p>
+<p><code>E♭m7 (ii) → A♭7 (V) → D♭maj7 (I)</code></p>
+<p>Transformación:</p>
+<p><code>D♭maj7 (I) → D♭m7</code></p>
+<p>Ahora queremos que D♭ sea el segundo grado. La nueva tónica está un tono por debajo: C♭ mayor, que suena igual que B mayor.</p>
+<p>En escritura práctica, usamos B mayor:</p>
+<p><code>C♯m7 (ii) → F♯7 (V) → Bmaj7 (I)</code></p>
+<p>Aquí <code>D♭m7</code> y <code>C♯m7</code> son enarmónicos. La escritura <code>C♯m7</code> es la adecuada para B mayor, porque C♯ es su segundo grado.</p>
+<p>La cadena, escrita de manera práctica, queda:</p>
+<p><code>E♭m7 (ii) → A♭7 (V) → D♭maj7 (I)</code>
+<code>C♯m7 (ii) → F♯7 (V) → Bmaj7 (I)</code></p>
+<p>En un piano de afinación temperada, <code>D♭m7</code> y <code>C♯m7</code> suenan igual, aunque se escriben de forma distinta según la tonalidad.</p>
+<hr />
+</div><div class="panel-nav"><button class="nav-btn prev-btn" data-prev ><span aria-hidden="true">←</span><span>Anterior</span></button><span class="page-count">13 / 18</span><button class="nav-btn next-btn" data-next ><span>Siguiente</span><span aria-hidden="true">→</span></button></div></section><section class="tab-panel" id="tab-13" data-tab="13" aria-hidden="true"><div class="panel-inner"><h2>Error 1: pensar que el acorde mayor y el menor son el mismo acorde</h2>
+<p>No lo son.</p>
+<p><code>Cmaj7 = C–E–G–B</code></p>
+<p><code>Cm7 = C–E♭–G–B♭</code></p>
+<p>La fundamental es la misma, pero cambian la tercera y la séptima.</p>
+<h2>Error 2: creer que el acorde menor ya era el ii de la tonalidad anterior</h2>
+<p><code>Cm7</code> no es el <code>ii</code> de C mayor. Es el <code>ii</code> de B♭ mayor.</p>
+<p>La función depende de la tonalidad en la que estés escuchando y organizando la música.</p>
+<h2>Error 3: cambiar la tonalidad pero no cambiar el V</h2>
+<p>Si <code>Cm7</code> es <code>ii</code> de B♭ mayor, su dominante correspondiente es <code>F7</code>, no <code>G7</code>.</p>
+<p>La progresión correcta es:</p>
+<p><code>Cm7 (ii) → F7 (V) → B♭maj7 (I)</code></p>
+<h2>Error 4: confundir la bajada de la tónica con la bajada del acorde</h2>
+<p>La tónica nueva está un tono por debajo de la anterior, pero el acorde transformado conserva la fundamental de la tónica anterior.</p>
+<p>Ejemplo:</p>
+<ul>
+<li>Tónica anterior: C.</li>
+<li>Acorde transformado: Cm7.</li>
+<li>Tónica nueva: B♭.</li>
+<li>C es el segundo grado de B♭.</li>
+</ul>
+<h2>Error 5: tocar todo en posición fundamental</h2>
+<p>No es obligatorio. Las inversiones son esenciales para conseguir continuidad y buen enlace de voces.</p>
+<h2>Error 6: acelerar antes de dominar el mecanismo</h2>
+<p>Primero toca despacio y con claridad. Después añade extensiones, síncopas y velocidad.</p>
+<hr />
+</div><div class="panel-nav"><button class="nav-btn prev-btn" data-prev ><span aria-hidden="true">←</span><span>Anterior</span></button><span class="page-count">14 / 18</span><button class="nav-btn next-btn" data-next ><span>Siguiente</span><span aria-hidden="true">→</span></button></div></section><section class="tab-panel" id="tab-14" data-tab="14" aria-hidden="true"><div class="panel-inner"><h2>Básico</h2>
+<p><strong>1. ¿Qué significa II–V–I?</strong><br />
+Es una progresión formada por el segundo, quinto y primer grado de una tonalidad.</p>
+<p><strong>2. ¿Qué acordes forman el II–V–I en C mayor?</strong><br />
+<code>Dm7 (ii) → G7 (V) → Cmaj7 (I)</code>.</p>
+<p><strong>3. ¿Qué significa <code>m7</code>?</strong><br />
+Acorde menor séptima. Su fórmula es 1–♭3–5–♭7.</p>
+<p><strong>4. ¿Qué significa <code>maj7</code>?</strong><br />
+Acorde mayor con séptima mayor. Su fórmula es 1–3–5–7.</p>
+<p><strong>5. ¿Qué significa <code>7</code> en <code>G7</code>?</strong><br />
+Indica un acorde dominante séptima: 1–3–5–♭7.</p>
+<p><strong>6. ¿Qué notas forman <code>Cmaj7</code>?</strong><br />
+C–E–G–B.</p>
+<p><strong>7. ¿Qué notas forman <code>Cm7</code>?</strong><br />
+C–E♭–G–B♭.</p>
+<p><strong>8. ¿Qué notas cambian al pasar de Cmaj7 a Cm7?</strong><br />
+E baja a E♭ y B baja a B♭.</p>
+<p><strong>9. ¿Cuál es el II–V–I de B♭ mayor?</strong><br />
+<code>Cm7 (ii) → F7 (V) → B♭maj7 (I)</code>.</p>
+<p><strong>10. ¿Cuál es el II–V–I de A♭ mayor?</strong><br />
+<code>B♭m7 (ii) → E♭7 (V) → A♭maj7 (I)</code>.</p>
+<h2>Intermedio</h2>
+<p><strong>11. ¿Por qué <code>Cm7</code> puede ser el ii de B♭ mayor?</strong><br />
+Porque C es el segundo grado de la escala de B♭ mayor y el acorde diatónico construido sobre él es menor séptima.</p>
+<p><strong>12. ¿Por qué la nueva tonalidad está un tono por debajo?</strong><br />
+Porque la fundamental del acorde transformado debe convertirse en el segundo grado de la nueva tonalidad.</p>
+<p><strong>13. ¿Qué acorde sigue a <code>A♭maj7 (I)</code> en la cadena?</strong><br />
+<code>A♭m7 (ii)</code> en la nueva tonalidad de G♭ mayor.</p>
+<p><strong>14. ¿Cuál es el II–V–I de G♭ mayor?</strong><br />
+<code>A♭m7 (ii) → D♭7 (V) → G♭maj7 (I)</code>.</p>
+<p><strong>15. ¿Cuál es el II–V–I práctico de E mayor?</strong><br />
+<code>F♯m7 (ii) → B7 (V) → Emaj7 (I)</code>.</p>
+<p><strong>16. ¿Cuál es el II–V–I de D mayor?</strong><br />
+<code>Em7 (ii) → A7 (V) → Dmaj7 (I)</code>.</p>
+<p><strong>17. ¿Cómo se vuelve desde D mayor a C mayor?</strong><br />
+Transformando <code>Dmaj7 (I)</code> en <code>Dm7 (ii)</code> y tocando <code>Dm7 (ii) → G7 (V) → Cmaj7 (I)</code>.</p>
+<p><strong>18. ¿Qué es una reinterpretación funcional?</strong><br />
+Es cuando un acorde pasa a cumplir una función diferente al cambiar el contexto tonal.</p>
+<p><strong>19. ¿El acorde cambia de notas cuando se reinterpreta?</strong><br />
+No necesariamente. La reinterpretación cambia su función; la transformación de mayor a menor sí cambia sus notas.</p>
+<p><strong>20. ¿Es una modulación clásica con acorde pivote diatónico?</strong><br />
+No exactamente. En este procedimiento se altera cromáticamente el acorde de llegada y luego se reinterpreta como <code>ii</code> de la nueva tonalidad.</p>
+<p><strong>21. ¿Qué es un voicing?</strong><br />
+Es la disposición concreta de las notas de un acorde, incluyendo su orden, registro y posibles omisiones.</p>
+<p><strong>22. ¿Por qué conviene usar inversiones?</strong><br />
+Porque reducen los saltos entre acordes y hacen que las voces se muevan con mayor continuidad.</p>
+<h2>Avanzado</h2>
+<p><strong>23. ¿Qué notas son especialmente importantes en un acorde de séptima?</strong><br />
+La tercera y la séptima, porque definen con claridad su calidad y función.</p>
+<p><strong>24. ¿Qué es una extensión <code>9</code>?</strong><br />
+Es la novena, equivalente a la segunda una octava más arriba, añadida al acorde como color armónico.</p>
+<p><strong>25. ¿Qué diferencia hay entre <code>Cmaj7</code> y <code>Cmaj9</code>?</strong><br />
+<code>Cmaj9</code> añade D, la novena, a las notas de <code>Cmaj7</code>.</p>
+<p><strong>26. ¿Qué diferencia hay entre <code>G7</code> y <code>G13</code>?</strong><br />
+<code>G13</code> añade color de extensiones, especialmente la 13. En un voicing práctico pueden omitirse algunas notas intermedias.</p>
+<p><strong>27. ¿Qué es una síncopa?</strong><br />
+Es un acento o ataque que desplaza el énfasis hacia una parte débil del pulso o una subdivisión.</p>
+<p><strong>28. ¿Qué es anticipar un acorde?</strong><br />
+Tocarlo antes del momento métrico en el que normalmente se esperaría, a menudo en una subdivisión anterior.</p>
+<p><strong>29. ¿Por qué la mano izquierda puede tocar solo la fundamental?</strong><br />
+Porque deja espacio para que la derecha defina la calidad y las extensiones del acorde.</p>
+<p><strong>30. ¿Por qué se pueden omitir las quintas?</strong><br />
+Porque suelen aportar menos información sobre la función que la tercera y la séptima, y su omisión deja espacio sonoro.</p>
+<p><strong>31. ¿Qué ocurre si comienzo en D♭ mayor?</strong><br />
+Tocas <code>E♭m7 (ii) → A♭7 (V) → D♭maj7 (I)</code>, transformas <code>D♭maj7</code> en <code>D♭m7</code> y continúas en la tonalidad enarmónica de B mayor: <code>C♯m7 (ii) → F♯7 (V) → Bmaj7 (I)</code>.</p>
+<p><strong>32. ¿Puedo continuar indefinidamente?</strong><br />
+Puedes continuar la secuencia por el ciclo de tonalidades, aunque después de recorrer las doce tonalidades volverás a una tonalidad enarmónicamente equivalente. La cadena puede repetirse.</p>
+<p><strong>33. ¿Qué debo dominar para que esto suene musical y no como un ejercicio?</strong><br />
+La función de cada acorde, las transformaciones, el enlace de voces, el pulso, las síncopas, la articulación y el control de los silencios.</p>
+<hr />
+</div><div class="panel-nav"><button class="nav-btn prev-btn" data-prev ><span aria-hidden="true">←</span><span>Anterior</span></button><span class="page-count">15 / 18</span><button class="nav-btn next-btn" data-next ><span>Siguiente</span><span aria-hidden="true">→</span></button></div></section><section class="tab-panel" id="tab-15" data-tab="15" aria-hidden="true"><div class="panel-inner"><p>No intentes aprender todo en una sola sesión. Divide el trabajo.</p>
+<h2>Sesión A — Comprender</h2>
+<ol>
+<li>Repasa qué son <code>ii</code>, <code>V</code> e <code>I</code>.</li>
+<li>Construye los acordes de C mayor.</li>
+<li>Compara <code>Cmaj7</code> con <code>Cm7</code>.</li>
+<li>Explica por qué <code>Cm7</code> es <code>ii</code> de B♭ mayor.</li>
+<li>Toca solamente las fundamentales.</li>
+</ol>
+<h2>Sesión B — Ejecutar</h2>
+<ol>
+<li>Toca C: <code>Dm7 (ii) → G7 (V) → Cmaj7 (I)</code>.</li>
+<li>Transforma <code>Cmaj7 (I)</code> en <code>Cm7</code>.</li>
+<li>Toca B♭: <code>Cm7 (ii) → F7 (V) → B♭maj7 (I)</code>.</li>
+<li>Transforma <code>B♭maj7 (I)</code> en <code>B♭m7</code>.</li>
+<li>Continúa hasta A♭.</li>
+</ol>
+<h2>Sesión C — Enlazar</h2>
+<ol>
+<li>Practica la cadena completa lentamente.</li>
+<li>Usa inversiones en la mano derecha.</li>
+<li>Mantén un pulso constante.</li>
+<li>Grábate.</li>
+<li>Corrige los saltos innecesarios de las voces.</li>
+</ol>
+<h2>Sesión D — Darle groove</h2>
+<ol>
+<li>Conserva la misma progresión.</li>
+<li>Prueba un patrón rítmico sencillo.</li>
+<li>Introduce una síncopa cada vez.</li>
+<li>Deja silencios.</li>
+<li>Añade extensiones solo cuando el acompañamiento básico sea sólido.</li>
+</ol>
+<hr />
+</div><div class="panel-nav"><button class="nav-btn prev-btn" data-prev ><span aria-hidden="true">←</span><span>Anterior</span></button><span class="page-count">16 / 18</span><button class="nav-btn next-btn" data-next ><span>Siguiente</span><span aria-hidden="true">→</span></button></div></section><section class="tab-panel" id="tab-16" data-tab="16" aria-hidden="true"><div class="panel-inner"><p>Cuando quieras crear una nueva cadena:</p>
+<ol>
+<li>Elige una tonalidad mayor.</li>
+<li>Construye su <code>ii–V–I</code>.</li>
+<li>Llega al acorde <code>Imaj7</code>.</li>
+<li>Conserva la fundamental y la quinta.</li>
+<li>Baja la tercera y la séptima un semitono: obtienes <code>im7</code>.</li>
+<li>Considera ese acorde menor como el <code>ii</code> de la tonalidad cuya tónica está un tono por debajo.</li>
+<li>Construye el nuevo <code>V7</code> y el nuevo <code>Imaj7</code>.</li>
+<li>Repite el proceso.</li>
+</ol>
+<p>Ejemplo compacto:</p>
+<p><code>Dm7 (ii) → G7 (V) → Cmaj7 (I)</code>
+<code>Cm7 (ii) → F7 (V) → B♭maj7 (I)</code>
+<code>B♭m7 (ii) → E♭7 (V) → A♭maj7 (I)</code>
+<code>A♭m7 (ii) → D♭7 (V) → G♭maj7 (I)</code>
+<code>F♯m7 (ii) → B7 (V) → Emaj7 (I)</code>
+<code>Em7 (ii) → A7 (V) → Dmaj7 (I)</code>
+<code>Dm7 (ii) → G7 (V) → Cmaj7 (I)</code></p>
+<h2>La idea que debes llevarte</h2>
+<p>No estás memorizando seis progresiones independientes. Estás aprendiendo una sola estructura que puedes desplazar por distintas tonalidades mediante una transformación muy concreta.</p>
+<p><strong>Una estructura, una regla de transformación, muchas tonalidades.</strong></p>
+<p>Esa es la potencia musical y creativa de este procedimiento.</p>
+</div><div class="panel-nav"><button class="nav-btn prev-btn" data-prev ><span aria-hidden="true">←</span><span>Anterior</span></button><span class="page-count">17 / 18</span><button class="nav-btn next-btn" data-next ><span>Siguiente</span><span aria-hidden="true">→</span></button></div></section><section class="tab-panel" id="tab-17" data-tab="17" aria-hidden="true"><div class="panel-inner">
+<div class="hero-art" role="img" aria-label="Animación abstracta de ondas musicales, acordes y conexiones armónicas">
+<svg viewBox="0 0 760 390" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="heroGrad" x1="0" y1="0" x2="1" y2="1">
+   <stop offset="0" stop-color="#66b8ff"/><stop offset=".52" stop-color="#9c8cff"/><stop offset="1" stop-color="#68e0c0"/>
+  </linearGradient>
+  <radialGradient id="heroGlow"><stop stop-color="#7bbcff" stop-opacity=".36"/><stop offset="1" stop-color="#7bbcff" stop-opacity="0"/></radialGradient>
+  <filter id="heroBlur"><feGaussianBlur stdDeviation="8"/></filter>
+  <filter id="heroShadow" x="-50%" y="-50%" width="200%" height="200%">
+   <feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+ </defs>
+ <rect width="760" height="390" rx="24" fill="#0b1425"/>
+ <circle cx="380" cy="190" r="170" fill="url(#heroGlow)"/>
+ <g fill="none" stroke="#304969" stroke-width="1" opacity=".55">
+  <path d="M38 88H722M38 126H722M38 164H722M38 202H722M38 240H722M38 278H722"/>
+  <path d="M95 40V350M190 40V350M285 40V350M380 40V350M475 40V350M570 40V350M665 40V350"/>
+ </g>
+ <g fill="none" stroke="url(#heroGrad)" stroke-width="3" stroke-linecap="round" opacity=".8">
+  <path d="M65 195 C115 110 165 110 215 195 S315 280 365 195 S465 110 515 195 S615 280 695 165">
+   <animate attributeName="d" dur="7s" repeatCount="indefinite"
+    values="M65 195 C115 110 165 110 215 195 S315 280 365 195 S465 110 515 195 S615 280 695 165;M65 195 C115 275 165 275 215 195 S315 115 365 195 S465 275 515 195 S615 110 695 225;M65 195 C115 110 165 110 215 195 S315 280 365 195 S465 110 515 195 S615 280 695 165"/>
+  </path>
+ </g>
+ <g stroke="url(#heroGrad)" stroke-width="2" fill="none" opacity=".72">
+  <path d="M150 110L300 165L450 95L610 160L510 285L335 250L150 290Z"/>
+  <path d="M150 110L335 250M300 165L510 285M450 95L335 250M610 160L150 290"/>
+ </g>
+ <g filter="url(#heroShadow)">
+  <g transform="translate(150 110)"><circle r="22" fill="#142c49" stroke="#7dc4ff" stroke-width="3"><animate attributeName="r" values="19;25;19" dur="2.8s" repeatCount="indefinite"/></circle><text y="6" text-anchor="middle" fill="#e9f5ff" font-size="16" font-weight="700">ii</text></g>
+  <g transform="translate(300 165)"><circle r="26" fill="#20264b" stroke="#a99bff" stroke-width="3"><animate attributeName="r" values="23;29;23" dur="3.2s" repeatCount="indefinite"/></circle><text y="6" text-anchor="middle" fill="#f2efff" font-size="17" font-weight="700">V</text></g>
+  <g transform="translate(450 95)"><circle r="22" fill="#153d3c" stroke="#78e2c2" stroke-width="3"><animate attributeName="r" values="19;25;19" dur="2.5s" repeatCount="indefinite"/></circle><text y="6" text-anchor="middle" fill="#eafff8" font-size="16" font-weight="700">I</text></g>
+  <g transform="translate(610 160)"><circle r="25" fill="#20264b" stroke="#a99bff" stroke-width="3"><animate attributeName="r" values="22;28;22" dur="3.4s" repeatCount="indefinite"/></circle><text y="6" text-anchor="middle" fill="#f2efff" font-size="15" font-weight="700">ii</text></g>
+  <g transform="translate(510 285)"><circle r="22" fill="#153d3c" stroke="#78e2c2" stroke-width="3"><animate attributeName="r" values="19;25;19" dur="2.9s" repeatCount="indefinite"/></circle><text y="6" text-anchor="middle" fill="#eafff8" font-size="16" font-weight="700">V</text></g>
+  <g transform="translate(335 250)"><circle r="25" fill="#142c49" stroke="#7dc4ff" stroke-width="3"><animate attributeName="r" values="22;28;22" dur="3.1s" repeatCount="indefinite"/></circle><text y="6" text-anchor="middle" fill="#e9f5ff" font-size="16" font-weight="700">I</text></g>
+ </g>
+ <g fill="#d8eaff" font-family="system-ui, sans-serif" opacity=".9">
+  <text x="380" y="340" text-anchor="middle" font-size="13" letter-spacing="4">ARMONÍA · TRANSFORMACIÓN · MOVIMIENTO</text>
+ </g>
+ <g fill="#a9d6ff">
+  <circle cx="90" cy="55" r="3"><animate attributeName="opacity" values=".2;1;.2" dur="2s" repeatCount="indefinite"/></circle>
+  <circle cx="690" cy="315" r="4"><animate attributeName="opacity" values="1;.2;1" dur="2.7s" repeatCount="indefinite"/></circle>
+  <circle cx="565" cy="55" r="2.5"><animate attributeName="opacity" values=".2;1;.2" dur="1.8s" repeatCount="indefinite"/></circle>
+  <circle cx="235" cy="325" r="3"><animate attributeName="opacity" values="1;.2;1" dur="2.2s" repeatCount="indefinite"/></circle>
+ </g>
+</svg>
+</div>
+
+<div class="credits-card">
+  <p class="credits-kicker">ARMONÍA PARA PIANO</p>
+  <h1>Créditos</h1>
+  <div class="credits-rule"></div>
+  <p class="credits-author">Rubén Sbarsky</p>
+  <p class="credits-subtitle">Autor y creador del tutorial</p>
+  <div class="credits-meta">
+    <div><span>FECHA</span><strong>04/11/2026</strong></div>
+    <div><span>HORA</span><strong>13:04:33</strong></div>
+  </div>
+  <p class="credits-foot">Cadena de progresiones II–V–I mediante transformación del acorde de llegada</p>
+</div>
+</div><div class="panel-nav"><button class="nav-btn prev-btn" data-prev ><span aria-hidden="true">←</span><span>Anterior</span></button><span class="page-count">18 / 18</span><button class="nav-btn next-btn" data-next disabled><span>Siguiente</span><span aria-hidden="true">→</span></button></div></section>
+<div class="footer-note">Tutorial de armonía · Rubén Sbarsky · 04/11/2026</div>
+</main>
+<button class="floating" id="homeFloat" aria-label="Ir a Inicio" title="Arrastrar para mover · Pulsar para Inicio">
+  <span class="floating-label">INICIO</span>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9"/><path d="M9 21v-7h6v7"/></svg>
+</button>
+<button class="floating" id="upFloat" aria-label="Subir al comienzo de esta pestaña" title="Arrastrar para mover · Pulsar para arriba">
+  <span class="floating-label">ARRIBA</span>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 14 7-7 7 7"/><path d="M12 7v14"/></svg>
+</button>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(() => {
+  "use strict";
+  const panels = [...document.querySelectorAll(".tab-panel")];
+  const menuLinks = [...document.querySelectorAll("[data-tab-link]")];
+  const menuOpen = document.getElementById("menuOpen");
+  const menuClose = document.getElementById("menuClose");
+  const drawer = document.getElementById("drawer");
+  const backdrop = document.getElementById("backdrop");
+  const progress = document.getElementById("progressFill");
+  const topProgress = document.getElementById("topProgress");
+  const homeFloat = document.getElementById("homeFloat");
+  const upFloat = document.getElementById("upFloat");
+  const toast = document.getElementById("toast");
+  let current = 0;
+  let toastTimer;
+
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 1400);
+  }
+  function closeMenu() {
+    drawer.classList.remove("open");
+    backdrop.classList.remove("open");
+    menuOpen.setAttribute("aria-expanded", "false");
+  }
+  function openMenu() {
+    drawer.classList.add("open");
+    backdrop.classList.add("open");
+    menuOpen.setAttribute("aria-expanded", "true");
+  }
+  function goTo(index, resetScroll = true) {
+    index = Math.max(0, Math.min(panels.length - 1, Number(index)));
+    current = index;
+    panels.forEach((panel, i) => {
+      const active = i === current;
+      panel.classList.toggle("active", active);
+      panel.setAttribute("aria-hidden", String(!active));
+    });
+    menuLinks.forEach((link, i) => {
+      link.classList.toggle("active", i === current);
+      if (i === current) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+    topProgress.textContent = String(current + 1).padStart(2, "0") + " / " + String(panels.length).padStart(2, "0");
+    progress.style.width = ((current + 1) / panels.length * 100) + "%";
+    closeMenu();
+    if (resetScroll) window.scrollTo({top: 0, behavior: "instant"});
+    try { history.replaceState(null, "", "#tab-" + current); } catch(e) {}
+  }
+  menuOpen.addEventListener("click", openMenu);
+  menuClose.addEventListener("click", closeMenu);
+  backdrop.addEventListener("click", closeMenu);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeMenu(); });
+
+  menuLinks.forEach(link => link.addEventListener("click", e => {
+    e.preventDefault();
+    goTo(Number(link.dataset.tabLink));
+  }));
+  panels.forEach((panel, i) => {
+    panel.querySelector("[data-prev]")?.addEventListener("click", () => goTo(i - 1));
+    panel.querySelector("[data-next]")?.addEventListener("click", () => goTo(i + 1));
+  });
+
+  homeFloat.addEventListener("click", () => {
+    if (homeFloat.dataset.dragged === "1") return;
+    goTo(0);
+  });
+  upFloat.addEventListener("click", () => {
+    if (upFloat.dataset.dragged === "1") return;
+    window.scrollTo({top: 0, behavior: "smooth"});
+  });
+
+  // Botones flotantes arrastrables con ratón o pantalla táctil.
+  function makeDraggable(button, storageKey, defaultBottom) {
+    let startX = 0, startY = 0, originX = 0, originY = 0, dragging = false, moved = false;
+    let pointerId = null;
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+      if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
+        button.style.left = Math.max(4, Math.min(window.innerWidth - 58, saved.left)) + "px";
+        button.style.top = Math.max(68, Math.min(window.innerHeight - 58, saved.top)) + "px";
+        button.style.right = "auto"; button.style.bottom = "auto";
+      } else {
+        button.style.bottom = defaultBottom;
+      }
+    } catch(e) { button.style.bottom = defaultBottom; }
+
+    button.addEventListener("pointerdown", e => {
+      if (e.button !== undefined && e.button !== 0) return;
+      dragging = true; moved = false; pointerId = e.pointerId;
+      startX = e.clientX; startY = e.clientY;
+      const rect = button.getBoundingClientRect();
+      originX = rect.left; originY = rect.top;
+      button.setPointerCapture(pointerId);
+    });
+    button.addEventListener("pointermove", e => {
+      if (!dragging || e.pointerId !== pointerId) return;
+      const dx = e.clientX - startX, dy = e.clientY - startY;
+      if (Math.abs(dx) + Math.abs(dy) > 7) moved = true;
+      if (!moved) return;
+      const left = Math.max(4, Math.min(window.innerWidth - button.offsetWidth - 4, originX + dx));
+      const top = Math.max(68, Math.min(window.innerHeight - button.offsetHeight - 4, originY + dy));
+      button.style.left = left + "px"; button.style.top = top + "px";
+      button.style.right = "auto"; button.style.bottom = "auto";
+    });
+    function finish(e) {
+      if (!dragging) return;
+      dragging = false;
+      if (moved) {
+        button.dataset.dragged = "1";
+        const rect = button.getBoundingClientRect();
+        try { localStorage.setItem(storageKey, JSON.stringify({left: rect.left, top: rect.top})); } catch(err) {}
+        setTimeout(() => { button.dataset.dragged = "0"; }, 100);
+      }
+      pointerId = null;
+    }
+    button.addEventListener("pointerup", finish);
+    button.addEventListener("pointercancel", finish);
+  }
+  makeDraggable(homeFloat, "iiVhomePosition", "calc(88px + env(safe-area-inset-bottom,0px))");
+  makeDraggable(upFloat, "iiVupPosition", "calc(25px + env(safe-area-inset-bottom,0px))");
+
+  // Si se abre un enlace interno a una pestaña, se navega a ella.
+  const hashMatch = location.hash.match(/^#tab-(\d+)$/);
+  if (hashMatch && Number(hashMatch[1]) < panels.length) goTo(Number(hashMatch[1]), false);
+  else goTo(0, false);
+
+  // Evita que la posición guardada quede fuera de pantalla al rotar el teléfono.
+  window.addEventListener("resize", () => {
+    [homeFloat, upFloat].forEach(btn => {
+      if (btn.style.left && btn.style.top) {
+        const rect = btn.getBoundingClientRect();
+        btn.style.left = Math.max(4, Math.min(window.innerWidth - btn.offsetWidth - 4, rect.left)) + "px";
+        btn.style.top = Math.max(68, Math.min(window.innerHeight - btn.offsetHeight - 4, rect.top)) + "px";
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
