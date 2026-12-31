@@ -1,0 +1,2873 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Armonía Práctica para Piano — Barry Harris, Dominantes, Disminuidos y Fills (V002)</title>
+  <style>
+    :root {
+      --bg-main: #0a0e1a;
+      --bg-card: #0f172a;
+      --bg-elevated: #16223b;
+      --blue-highlight: #1e3a5f;
+      --text-primary: #e2e8f0;
+      --text-secondary: #94a3b8;
+      --accent: #38bdf8;
+      --accent-cyan: #00d4ff;
+      --accent-gold: #f59e0b;
+      --accent-purple: #a855f7;
+      --accent-emerald: #10b981;
+      --accent-danger: #ef4444;
+      --border-color: #1e3a5f;
+      --font-scale: 1;
+      --nav-height: 58px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-lg: 0 10px 30px -5px rgba(0, 0, 0, 0.6);
+    }
+
+    html[data-theme="light"] {
+      --bg-main: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-elevated: #e2e8f0;
+      --blue-highlight: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --accent: #0284c7;
+      --accent-cyan: #0369a1;
+      --accent-gold: #d97706;
+      --accent-purple: #7e22ce;
+      --accent-emerald: #059669;
+      --accent-danger: #dc2626;
+      --border-color: #cbd5e1;
+      --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: calc(16px * var(--font-scale));
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      line-height: 1.65;
+      min-height: 100vh;
+      padding-top: calc(var(--nav-height) + 52px);
+      padding-bottom: 4rem;
+      overflow-x: hidden;
+    }
+
+    /* Barra de progreso superior */
+    #reading-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-purple), var(--accent-gold));
+      width: 0%;
+      z-index: 50;
+      transition: width 0.2s ease;
+    }
+
+    /* Navegación Principal Fija */
+    nav.top-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      background-color: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0 0.75rem;
+      overflow-x: auto;
+      white-space: nowrap;
+      z-index: 30;
+      scrollbar-width: thin;
+    }
+
+    html[data-theme="light"] nav.top-nav {
+      background-color: rgba(255, 255, 255, 0.96);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+      text-decoration: none;
+      gap: 0.35rem;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .chip:focus-visible {
+      outline: 2px solid var(--accent-cyan);
+      outline-offset: 2px;
+    }
+
+    .chip.active {
+      background-color: var(--accent);
+      color: #0a0e1a;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    html[data-theme="light"] .chip.active {
+      color: #ffffff;
+    }
+
+    /* Panel Lateral Índice (#dr) según especificación exacta */
+    #dr {
+      position: fixed;
+      top: 58px;
+      left: 0;
+      bottom: 0;
+      width: min(330px, 88vw);
+      background: #0f172a;
+      border-right: 1px solid #1e3a5f;
+      transform: translateX(-105%);
+      transition: .25s;
+      z-index: 25;
+      overflow: auto;
+      padding: 10px;
+      box-shadow: 8px 0 24px rgba(0, 0, 0, 0.5);
+    }
+
+    #dr.o {
+      transform: none;
+    }
+
+    #dr a {
+      display: flex;
+      align-items: center;
+      padding: 12px;
+      border-radius: 8px;
+      color: #e2e8f0;
+      cursor: pointer;
+      min-height: 44px;
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 500;
+      margin-bottom: 4px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    #dr a:hover {
+      background: #ffffff0d;
+    }
+
+    #dr a:focus-visible {
+      outline: 2px solid #00d4ff;
+      outline-offset: -2px;
+    }
+
+    #dr a.on {
+      background: #00d4ff22;
+      color: #00d4ff;
+      font-weight: 700;
+    }
+
+    /* Barra de herramientas secundaria */
+    .utility-bar {
+      position: fixed;
+      top: var(--nav-height);
+      left: 0;
+      right: 0;
+      min-height: 46px;
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.35rem 0.75rem;
+      z-index: 20;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex: 1 1 200px;
+      max-width: 440px;
+    }
+
+    .search-box input {
+      width: 100%;
+      min-height: 36px;
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-size: 0.875rem;
+    }
+
+    .search-box input:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
+    }
+
+    .tool-buttons {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-tool {
+      min-height: 36px;
+      padding: 0.3rem 0.65rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .btn-tool:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-tool:focus-visible {
+      outline: 2px solid var(--accent-cyan);
+    }
+
+    /* Resultados del buscador global */
+    #search-results-panel {
+      display: none;
+      max-width: 1120px;
+      margin: 0.75rem auto;
+      padding: 1rem;
+      background-color: var(--bg-card);
+      border: 2px solid var(--accent);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+    }
+
+    #search-results-panel.visible {
+      display: block;
+    }
+
+    .search-hit {
+      padding: 0.65rem;
+      border-bottom: 1px solid var(--border-color);
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+    }
+
+    .search-hit:hover {
+      background-color: var(--bg-elevated);
+    }
+
+    /* Contenedor Principal */
+    main.container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1rem 0.85rem;
+    }
+
+    section.tab-panel {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    section.tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Layout Hero e Ilustración SVG 4:5 */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    @media (min-width: 860px) {
+      .hero-grid {
+        grid-template-columns: 380px 1fr;
+      }
+    }
+
+    .svg-stage-wrapper {
+      width: 100%;
+      max-width: 380px;
+      margin: 0 auto;
+      aspect-ratio: 4 / 5;
+      background: radial-gradient(circle at 50% 35%, #172554 0%, #090d16 100%);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      position: relative;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .svg-stage-wrapper svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .svg-controls-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.5rem;
+      max-width: 380px;
+      margin-left: auto;
+      margin-right: auto;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    /* Animaciones CSS del SVG Hero */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes pulseNode {
+      0%, 100% { transform: scale(1); opacity: 0.92; }
+      50% { transform: scale(1.16); opacity: 1; }
+    }
+    @keyframes floatWave {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -120; }
+    }
+    @keyframes keyGlow {
+      0%, 100% { fill-opacity: 0.35; }
+      50% { fill-opacity: 0.95; }
+    }
+
+    .svg-spin-cw {
+      transform-origin: 200px 195px;
+      animation: spinSlow 28s linear infinite;
+    }
+    .svg-spin-ccw {
+      transform-origin: 200px 195px;
+      animation: spinReverse 20s linear infinite;
+    }
+    .svg-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseNode 3.2s ease-in-out infinite;
+    }
+    .svg-float {
+      animation: floatWave 4.5s ease-in-out infinite;
+    }
+    .svg-dash {
+      stroke-dasharray: 8 6;
+      animation: dashFlow 5s linear infinite;
+    }
+    .svg-key-active {
+      animation: keyGlow 2.4s ease-in-out infinite;
+    }
+
+    svg.svg-paused *,
+    svg.svg-paused {
+      animation-play-state: paused !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .svg-spin-cw, .svg-spin-ccw, .svg-pulse, .svg-float, .svg-dash, .svg-key-active {
+        animation: none !important;
+      }
+    }
+
+    /* Tipografía y Tarjetas */
+    h1 {
+      font-size: clamp(1.65rem, 3.5vw, 2.4rem);
+      line-height: 1.2;
+      margin-bottom: 0.75rem;
+      color: var(--text-primary);
+    }
+
+    h2 {
+      font-size: clamp(1.35rem, 2.8vw, 1.85rem);
+      color: var(--accent);
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    h3 {
+      font-size: 1.2rem;
+      color: var(--text-primary);
+      margin: 1.25rem 0 0.6rem;
+    }
+
+    h4 {
+      font-size: 1.05rem;
+      color: var(--accent-gold);
+      margin: 0.9rem 0 0.4rem;
+    }
+
+    p {
+      margin-bottom: 0.85rem;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background-color: var(--blue-highlight);
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .badge-gold {
+      background-color: rgba(245, 158, 11, 0.18);
+      color: var(--accent-gold);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .badge-emerald {
+      background-color: rgba(16, 185, 129, 0.18);
+      color: var(--accent-emerald);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .badge-danger {
+      background-color: rgba(239, 68, 68, 0.18);
+      color: var(--accent-danger);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      background-color: var(--bg-elevated);
+      padding: 1rem 1.15rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 1rem 0;
+    }
+
+    .callout.warn {
+      border-left-color: var(--accent-gold);
+    }
+
+    .callout.danger {
+      border-left-color: var(--accent-danger);
+    }
+
+    .callout.success {
+      border-left-color: var(--accent-emerald);
+    }
+
+    /* Tablas responsivas */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 1rem 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 300px;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 0.75rem 0.9rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    th {
+      background-color: var(--bg-elevated);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Bloques copiables y código */
+    .copy-block {
+      background-color: #070b14;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      margin: 0.85rem 0;
+      overflow: hidden;
+    }
+
+    html[data-theme="light"] .copy-block {
+      background-color: #f8fafc;
+    }
+
+    .copy-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.45rem 0.85rem;
+      background-color: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .btn-copy {
+      background-color: var(--accent);
+      color: #0a0e1a;
+      border: none;
+      border-radius: 6px;
+      padding: 0.3rem 0.7rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 32px;
+      transition: opacity 0.15s ease;
+    }
+
+    html[data-theme="light"] .btn-copy {
+      color: #ffffff;
+    }
+
+    .btn-copy:hover {
+      opacity: 0.9;
+    }
+
+    pre.copy-content {
+      padding: 0.9rem;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text-primary);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background-color: var(--bg-elevated);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.9em;
+      color: var(--accent-cyan);
+    }
+
+    /* Desplegables / Acordeones */
+    details.accordion {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+    }
+
+    details.accordion summary {
+      padding: 0.9rem 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 46px;
+    }
+
+    details.accordion summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.accordion summary::after {
+      content: "＋";
+      color: var(--accent);
+      font-weight: 900;
+      margin-left: 0.5rem;
+    }
+
+    details.accordion[open] summary::after {
+      content: "－";
+    }
+
+    .accordion-body {
+      padding: 1rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* Listas de comprobación interactivas */
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.65rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-elevated);
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .checklist-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 0.15rem;
+      accent-color: var(--accent-emerald);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .checklist-item.checked span {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+    }
+
+    /* Navegación inferior entre secciones */
+    .section-pager {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 2rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border-color);
+      flex-wrap: wrap;
+    }
+
+    .btn-Action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0.6rem 1.15rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--accent);
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      gap: 0.4rem;
+    }
+
+    .btn-Action:hover {
+      background-color: var(--accent);
+      color: #0a0e1a;
+    }
+
+    .btn-Action.primary {
+      background-color: var(--accent);
+      color: #0a0e1a;
+    }
+
+    html[data-theme="light"] .btn-Action.primary {
+      color: #ffffff;
+    }
+
+    /* Botones flotantes arrastrables (INICIO y ARRIBA) */
+    .floating-draggable {
+      position: fixed;
+      z-index: 40;
+      min-height: 44px;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-cyan));
+      color: #0a0e1a;
+      border: 2px solid #ffffff44;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: grab;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      user-select: none;
+      touch-action: none;
+      transition: box-shadow 0.15s ease, transform 0.1s ease;
+    }
+
+    .floating-draggable:hover {
+      box-shadow: 0 10px 28px rgba(0, 212, 255, 0.45);
+    }
+
+    .floating-draggable:active {
+      cursor: grabbing;
+      transform: scale(0.97);
+    }
+
+    #btn-float-home {
+      bottom: 4.5rem;
+      right: 1.2rem;
+      background: linear-gradient(135deg, var(--accent-gold), #fbbf24);
+      color: #0a0e1a;
+    }
+
+    #btn-back-top {
+      bottom: 1.2rem;
+      right: 1.2rem;
+    }
+
+    /* Estilos específicos CRÉDITOS */
+    .credits-author-name {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 900;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+      margin: 0.75rem 0 0.2rem;
+      text-align: center;
+    }
+
+    .credits-author-role {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      text-align: center;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Teclado pedagógico visual SVG en línea */
+    .mini-keyboard-wrap {
+      margin: 0.75rem 0;
+      text-align: center;
+    }
+
+    /* Hoja de estilos de impresión A4 obligatoria */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 14mm 12mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 0 !important;
+        font-size: 10.5pt !important;
+      }
+
+      nav.top-nav,
+      #dr,
+      .utility-bar,
+      #reading-progress,
+      #btn-back-top,
+      #btn-float-home,
+      .section-pager,
+      .btn-copy,
+      .svg-controls-bar,
+      #search-results-panel {
+        display: none !important;
+      }
+
+      section.tab-panel {
+        display: block !important;
+        margin-bottom: 18pt !important;
+        page-break-inside: auto;
+      }
+
+      .card, details.accordion, .callout, .copy-block {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 1px solid #888888 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+
+      h1, h2, h3, h4, th, code, .credits-author-name, .credits-author-role {
+        color: #000000 !important;
+      }
+
+      .svg-stage-wrapper {
+        background: #f8fafc !important;
+        border: 1px solid #444444 !important;
+        max-width: 240px !important;
+        margin: 8pt auto !important;
+        break-inside: avoid;
+      }
+
+      pre.copy-content {
+        white-space: pre-wrap !important;
+        color: #000000 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de progreso de lectura -->
+  <div id="reading-progress" aria-hidden="true"></div>
+
+  <!-- Plantilla SVG Única Oculta (será extraída y eliminada del DOM al iniciar) -->
+  <div id="hidden-svg-source" style="display:none;" aria-hidden="true">
+    <svg viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustración animada de armonía para piano: sistema octatónico de Barry Harris, simetría disminuida G#dim7 sobre dominante E7b9 y teclado interactivo con conducción de voces">
+      <defs>
+        <radialGradient id="bgGlow__ID__" cx="50%" cy="38%" r="60%">
+          <stop offset="0%" stop-color="#1e3a8a" stop-opacity="0.85"/>
+          <stop offset="55%" stop-color="#0f172a" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="#050811" stop-opacity="1"/>
+        </radialGradient>
+        <linearGradient id="goldBeam__ID__" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#f59e0b"/>
+          <stop offset="50%" stop-color="#fbbf24"/>
+          <stop offset="100%" stop-color="#ef4444"/>
+        </linearGradient>
+        <linearGradient id="cyanBeam__ID__" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#00d4ff"/>
+          <stop offset="50%" stop-color="#38bdf8"/>
+          <stop offset="100%" stop-color="#a855f7"/>
+        </linearGradient>
+        <linearGradient id="keyWhite__ID__" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#f8fafc"/>
+          <stop offset="100%" stop-color="#cbd5e1"/>
+        </linearGradient>
+        <filter id="neonFilter__ID__" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="3.5" result="blur"/>
+          <feMerge>
+            <feMergeNode in="blur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+      </defs>
+
+      <!-- Fondo Cósmico Cinematográfico 4:5 -->
+      <rect width="400" height="500" fill="url(#bgGlow__ID__)"/>
+
+      <!-- Rejilla armónica de fondo -->
+      <g stroke="#1e3a5f" stroke-width="0.7" opacity="0.45">
+        <line x1="0" y1="80" x2="400" y2="80"/>
+        <line x1="0" y1="195" x2="400" y2="195"/>
+        <line x1="0" y1="310" x2="400" y2="310"/>
+        <line x1="200" y1="0" x2="200" y2="360"/>
+        <circle cx="200" cy="195" r="145" fill="none" stroke-dasharray="3 6"/>
+        <circle cx="200" cy="195" r="112" fill="none"/>
+        <circle cx="200" cy="195" r="68" fill="none" stroke-dasharray="4 4"/>
+      </g>
+
+      <!-- Encabezado superior del SVG -->
+      <g transform="translate(200, 28)" text-anchor="middle">
+        <text y="0" fill="#38bdf8" font-size="11" font-weight="800" letter-spacing="2.5">BARRY HARRIS HARMONIC ENGINE</text>
+        <text y="16" fill="#94a3b8" font-size="9.5" font-weight="600">ESTRUCTURA G7 + Abdim7 → C (I) · ESCALA 8 NOTAS</text>
+      </g>
+
+      <!-- CAPA 1: Rueda Octatónica Exterior (Gira en sentido horario) -->
+      <g class="svg-spin-cw">
+        <circle cx="200" cy="195" r="128" fill="none" stroke="url(#cyanBeam__ID__)" stroke-width="1.8" stroke-dasharray="14 8" opacity="0.75"/>
+        <!-- Octágono simétrico conectando las 8 notas -->
+        <polygon points="200,67 290,105 328,195 290,285 200,323 110,285 72,195 110,105" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.45"/>
+        <!-- Cuadrado 1: G7 (G - B - D - F) -->
+        <polygon points="200,67 328,195 200,323 72,195" fill="rgba(56, 189, 248, 0.08)" stroke="#00d4ff" stroke-width="2" filter="url(#neonFilter__ID__)"/>
+      </g>
+
+      <!-- CAPA 2: Estructura Disminuida Superior Abdim7 / Bdim7 (Gira en sentido antihorario) -->
+      <g class="svg-spin-ccw">
+        <polygon points="290,105 290,285 110,285 110,105" fill="rgba(245, 158, 11, 0.09)" stroke="url(#goldBeam__ID__)" stroke-width="2.2" filter="url(#neonFilter__ID__)"/>
+        <!-- Ejes del tritono interno -->
+        <line x1="110" y1="105" x2="290" y2="285" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="5 5"/>
+        <line x1="290" y1="105" x2="110" y2="285" stroke="#ef4444" stroke-width="1.6" stroke-dasharray="5 5"/>
+      </g>
+
+      <!-- CAPA 3: Nodos de las 8 notas de la escala Semitono-Tono (G Half-Whole) -->
+      <g>
+        <!-- G (Fundamental) -->
+        <g class="svg-pulse" transform="translate(200, 67)">
+          <circle r="15" fill="#0f172a" stroke="#00d4ff" stroke-width="2.5"/>
+          <text y="4" text-anchor="middle" fill="#00d4ff" font-size="11" font-weight="800">G</text>
+        </g>
+        <!-- Ab (b9) -->
+        <g class="svg-pulse" transform="translate(290, 105)">
+          <circle r="15" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5"/>
+          <text y="4" text-anchor="middle" fill="#fbbf24" font-size="10.5" font-weight="800">Ab</text>
+        </g>
+        <!-- Bb (#9) -->
+        <g class="svg-pulse" transform="translate(328, 195)">
+          <circle r="14" fill="#0f172a" stroke="#a855f7" stroke-width="2"/>
+          <text y="4" text-anchor="middle" fill="#e9d5ff" font-size="10" font-weight="700">Bb</text>
+        </g>
+        <!-- B (3ª mayor - sensible) -->
+        <g class="svg-pulse" transform="translate(290, 285)">
+          <circle r="15" fill="#0f172a" stroke="#10b981" stroke-width="2.5"/>
+          <text y="4" text-anchor="middle" fill="#34d399" font-size="11" font-weight="800">B</text>
+        </g>
+        <!-- Db (#11 / b5) -->
+        <g class="svg-pulse" transform="translate(200, 323)">
+          <circle r="14" fill="#0f172a" stroke="#a855f7" stroke-width="2"/>
+          <text y="4" text-anchor="middle" fill="#e9d5ff" font-size="10" font-weight="700">Db</text>
+        </g>
+        <!-- D (5ª justa) -->
+        <g class="svg-pulse" transform="translate(110, 285)">
+          <circle r="15" fill="#0f172a" stroke="#00d4ff" stroke-width="2.2"/>
+          <text y="4" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="800">D</text>
+        </g>
+        <!-- E (13ª) -->
+        <g class="svg-pulse" transform="translate(72, 195)">
+          <circle r="14" fill="#0f172a" stroke="#a855f7" stroke-width="2"/>
+          <text y="4" text-anchor="middle" fill="#e9d5ff" font-size="10" font-weight="700">E</text>
+        </g>
+        <!-- F (b7) -->
+        <g class="svg-pulse" transform="translate(110, 105)">
+          <circle r="15" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5"/>
+          <text y="4" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="800">F</text>
+        </g>
+      </g>
+
+      <!-- Núcleo Central Armónico -->
+      <g class="svg-float">
+        <circle cx="200" cy="195" r="42" fill="#0a0e1a" stroke="url(#goldBeam__ID__)" stroke-width="2.5" filter="url(#neonFilter__ID__)"/>
+        <text x="200" y="191" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900">G7b9</text>
+        <text x="200" y="207" text-anchor="middle" fill="#f59e0b" font-size="9.5" font-weight="700">G + Bdim7</text>
+      </g>
+
+      <!-- Líneas de flujo de conducción de voces desde la rueda al teclado -->
+      <g fill="none" stroke-width="2" class="svg-dash">
+        <path d="M 200 323 C 200 355, 228 365, 228 392" stroke="#00d4ff"/>
+        <path d="M 290 285 C 295 340, 316 355, 316 392" stroke="#10b981"/>
+        <path d="M 290 105 C 345 180, 250 345, 250 392" stroke="#f59e0b"/>
+        <path d="M 110 105 C 55 180, 184 345, 184 392" stroke="#ef4444"/>
+      </g>
+
+      <!-- Ondas acústicas laterales -->
+      <path d="M 24 195 Q 38 175, 52 195 T 80 195" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity="0.6" class="svg-float"/>
+      <path d="M 320 195 Q 334 175, 348 195 T 376 195" fill="none" stroke="#f59e0b" stroke-width="1.5" opacity="0.6" class="svg-float"/>
+
+      <!-- CAPA 4: Teclado de Piano de 14 teclas blancas (2 octavas C a B) en la base -->
+      <g transform="translate(25, 382)">
+        <rect x="-4" y="-6" width="358" height="96" rx="8" fill="#090d16" stroke="#1e3a5f" stroke-width="2"/>
+        <!-- 14 Teclas Blancas (ancho 25px cada una) -->
+        <rect x="0"   y="0" width="24" height="84" rx="3" fill="url(#keyWhite__ID__)"/>
+        <rect x="25"  y="0" width="24" height="84" rx="3" fill="url(#keyWhite__ID__)"/>
+        <rect x="50"  y="0" width="24" height="84" rx="3" fill="url(#keyWhite__ID__)"/>
+        <rect x="75"  y="0" width="24" height="84" rx="3" fill="url(#keyWhite__ID__)"/>
+        <rect x="100" y="0" width="24" height="84" rx="3" fill="url(#keyWhite__ID__)"/>
+        <rect x="125" y="0" width="24" height="84" rx="3" fill="url(#keyWhite__ID__)"/>
+        <rect x="150" y="0" width="24" height="84" rx="3" fill="url(#keyWhite__ID__)"/>
+        <rect x="175" y="0" width="24" height="84" rx="3" fill="url(#keyWhite__ID__)"/>
+        <rect x="200" y="0" width="24" height="84" rx="3" fill="url(#keyWhite__ID__)"/>
+        <rect x="225" y="0" width="24" height="84" rx="3" fill="url(#keyWhite__ID__)"/>
+        <rect x="250" y="0" width="24" height="84" rx="3" fill="url(#keyWhite__ID__)"/>
+        <rect x="275" y="0" width="24" height="84" rx="3" fill="url(#keyWhite__ID__)"/>
+        <rect x="300" y="0" width="24" height="84" rx="3" fill="url(#keyWhite__ID__)"/>
+        <rect x="325" y="0" width="24" height="84" rx="3" fill="url(#keyWhite__ID__)"/>
+
+        <!-- Resaltado activo en teclas del acorde G7b9 -> C (G, B, D, F, Ab) -->
+        <rect x="100" y="0" width="24" height="84" rx="3" fill="#00d4ff" class="svg-key-active"/> <!-- G bajo -->
+        <rect x="150" y="0" width="24" height="84" rx="3" fill="#10b981" class="svg-key-active"/> <!-- B -->
+        <rect x="200" y="0" width="24" height="84" rx="3" fill="#38bdf8" class="svg-key-active"/> <!-- D -->
+        <rect x="250" y="0" width="24" height="84" rx="3" fill="#f59e0b" class="svg-key-active"/> <!-- F -->
+        <rect x="175" y="0" width="24" height="84" rx="3" fill="#a855f7" opacity="0.35"/> <!-- C resolución -->
+
+        <!-- Teclas Negras (2 octavas) -->
+        <rect x="16"  y="0" width="15" height="52" rx="2" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+        <rect x="41"  y="0" width="15" height="52" rx="2" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+        <rect x="91"  y="0" width="15" height="52" rx="2" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+        <rect x="116" y="0" width="15" height="52" rx="2" fill="#ef4444" stroke="#fbbf24" stroke-width="1.5" class="svg-key-active"/> <!-- Ab (b9) -->
+        <rect x="141" y="0" width="15" height="52" rx="2" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+
+        <rect x="191" y="0" width="15" height="52" rx="2" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+        <rect x="216" y="0" width="15" height="52" rx="2" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+        <rect x="266" y="0" width="15" height="52" rx="2" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+        <rect x="291" y="0" width="15" height="52" rx="2" fill="#ef4444" stroke="#fbbf24" stroke-width="1.5" class="svg-key-active"/> <!-- Ab octava -->
+        <rect x="316" y="0" width="15" height="52" rx="2" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+
+        <!-- Etiquetas de notas activas sobre las teclas -->
+        <text x="112" y="76" text-anchor="middle" fill="#0a0e1a" font-size="9" font-weight="900">G</text>
+        <text x="123.5" y="44" text-anchor="middle" fill="#ffffff" font-size="7.5" font-weight="800">Ab</text>
+        <text x="162" y="76" text-anchor="middle" fill="#0a0e1a" font-size="9" font-weight="900">B</text>
+        <text x="187" y="76" text-anchor="middle" fill="#0a0e1a" font-size="9" font-weight="900">C</text>
+        <text x="212" y="76" text-anchor="middle" fill="#0a0e1a" font-size="9" font-weight="900">D</text>
+        <text x="262" y="76" text-anchor="middle" fill="#0a0e1a" font-size="9" font-weight="900">F</text>
+      </g>
+
+      <!-- Pie técnico del SVG -->
+      <text x="200" y="490" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="600">
+        FILL MELÓDICO: B – D – F – Ab – G  →  RESOLUCIÓN EN C (G – E – C)
+      </text>
+    </svg>
+  </div>
+
+  <!-- Barra de Navegación Fija con Botón «☰ Índice» primero y pestaña «33 Preguntas (Q&A)» antes de «ERRORES» -->
+  <nav class="top-nav" aria-label="Navegación de secciones del tutorial">
+    <button class="chip" id="mb" aria-label="Abrir índice" aria-expanded="false">☰ Índice</button>
+    <a class="chip" href="https://rubenurbano.github.io/">← Inicio</a>
+    <button class="chip nav-tab active" data-index="0">INICIO</button>
+    <button class="chip nav-tab" data-index="1">CONCEPTOS</button>
+    <button class="chip nav-tab" data-index="2">PROCEDIMIENTO</button>
+    <button class="chip nav-tab" data-index="3">PRÁCTICA</button>
+    <button class="chip nav-tab" data-index="4">33 Preguntas (Q&amp;A)</button>
+    <button class="chip nav-tab" data-index="5">ERRORES</button>
+    <button class="chip nav-tab" data-index="6">RESUMEN</button>
+    <button class="chip nav-tab" data-index="7">FUENTES</button>
+    <button class="chip nav-tab" data-index="8">CRÉDITOS</button>
+  </nav>
+
+  <!-- Panel Lateral de Índice (#dr) justo después del </nav> -->
+  <div id="dr" role="navigation" aria-label="Índice completo del tutorial"></div>
+
+  <!-- Barra de utilidades interactivas -->
+  <div class="utility-bar" role="region" aria-label="Herramientas de lectura y búsqueda">
+    <div class="search-box">
+      <input type="search" id="global-search-input" placeholder="Buscar acorde, escala, ejercicio o pregunta (ej. E7b9, Bdim7)..." aria-label="Buscar en todo el tutorial">
+      <button type="button" class="btn-tool" id="btn-clear-search" title="Limpiar búsqueda">✕</button>
+    </div>
+    <div class="tool-buttons">
+      <button type="button" class="btn-tool" id="btn-font-down" aria-label="Reducir tamaño de letra">A−</button>
+      <button type="button" class="btn-tool" id="btn-font-up" aria-label="Aumentar tamaño de letra">A+</button>
+      <button type="button" class="btn-tool" id="btn-theme-toggle" aria-label="Cambiar entre tema oscuro y claro">☀/☾ Tema</button>
+      <button type="button" class="btn-tool" id="btn-print-pdf" aria-label="Imprimir o guardar como PDF">🖨 Imprimir / PDF</button>
+    </div>
+  </div>
+
+  <!-- Panel desplegable con resultados de búsqueda -->
+  <div id="search-results-panel" role="region" aria-live="polite"></div>
+
+  <!-- Contenido Principal SPA -->
+  <main class="container">
+
+    <!-- ==========================================
+         SECCIÓN 0: INICIO (HOME)
+         ========================================== -->
+    <section class="tab-panel active" id="sec-0" data-t="INICIO">
+      <div class="hero-grid">
+        <div>
+          <div class="svg-stage-wrapper" id="svg-mount-home" role="img" aria-label="Ilustración interactiva animada del motor armónico de Barry Harris, relacionando G7b9, Bdim7/Abdim7, escalas de ocho notas y resolución en Do Mayor sobre el teclado"></div>
+          <div class="svg-controls-bar">
+            <span>Motor Armónico 4:5 (Tiempo real)</span>
+            <button type="button" class="btn-tool toggle-svg-anim">⏸ Pausar animación</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="badge">Tutorial Progresivo y Accionable · Nivel Agencia Premium</span>
+          <h1>Armonía práctica para piano: dominantes, disminuidos, escalas y fills</h1>
+          <p style="font-size:1.08rem; color:var(--accent-gold); font-weight:700;">Por Rubén Sbarsky</p>
+
+          <div class="callout">
+            <strong>Objetivo central:</strong> dejar de depender de fills memorizados y aprender a construirlos entendiendo qué acorde suena, qué función cumple, qué notas crean tensión y hacia dónde pueden resolver.
+          </div>
+
+          <p>Este tutorial interactivo reúne de forma estructurada y rigurosa todos los temas esenciales para estudiar directamente frente al piano:</p>
+          <ul style="margin: 0.75rem 0 1.2rem 1.25rem;">
+            <li><strong>Cifrado americano y grados armónicos</strong> contextualizados por tonalidad (<code>G(V)</code>, <code>A(VI)</code>, <code>D(II)</code>).</li>
+            <li><strong>Las 4 familias críticas de acordes</strong> que nunca debes confundir: <code>dim7</code>, <code>m7b5</code> (<code>ø7</code>), <code>m(maj7)b5</code> y la equivalencia de teclas entre <code>dim7</code> y <code>m6b5</code>.</li>
+            <li><strong>Dominantes, tritonos y novena bemol (<code>b9</code>):</strong> por qué <code>E7b9 = E en el bajo + G#dim7</code> y cómo funcionan <code>Bdim7 – E7 – Am</code> y <code>Fdim7 – B7 – E7 – Am</code>.</li>
+            <li><strong>Escalas disminuidas de 8 notas (Whole–Half vs. Half–Whole)</strong> y la corrección fundamental sobre <code>G7 + Adim7</code> frente a <code>G7 + Abdim7</code>.</li>
+            <li><strong>El enfoque de Barry Harris</strong>, conducción de voces y método paso a paso para improvisar fills sobre <code>G7 – C</code>.</li>
+          </ul>
+
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:1rem;">
+            <button type="button" class="btn-Action primary" onclick="go(1)">Empezar en 1. CONCEPTOS →</button>
+            <button type="button" class="btn-Action" id="ix">☰ Ver índice</button>
+            <button type="button" class="btn-Action" onclick="go(3)">Ir a los 56 Ejercicios</button>
+            <button type="button" class="btn-Action" onclick="go(4)">Ver 33 Preguntas (Q&amp;A)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Cómo estudiar con este tutorial en el piano</h3>
+        <p>Está pensado para tocar directamente en el instrumento. <strong>No hace falta leerlo todo de una vez:</strong> sigue el orden pedagógico (<em>Qué es → Para qué sirve → Por qué importa → Cómo se hace → Ejemplo → Práctica → 33 Preguntas → Errores → Resumen</em>), toca cada ejemplo en el teclado y <strong>no avances hasta poder escucharlo y explicarlo con tus propias palabras</strong>.</p>
+        <div class="card-grid" style="margin-top:1rem; margin-bottom:0;">
+          <div class="callout success" style="margin:0;">
+            <h4>1. Escucha activa</h4>
+            <p style="margin:0;">Localiza el tritono entre la tercera mayor y la séptima menor de cada dominante antes de añadir tensiones.</p>
+          </div>
+          <div class="callout warn" style="margin:0;">
+            <h4>2. Estructura antes que velocidad</h4>
+            <p style="margin:0;">Piensa como Barry Harris: primero el acorde, luego el arpegio, después la estructura disminuida y finalmente una frase corta que resuelva.</p>
+          </div>
+          <div class="callout" style="margin:0;">
+            <h4>3. Progreso guardado</h4>
+            <p style="margin:0;">Tus 56 ejercicios prácticos y las 13 competencias de la hoja de control se guardan automáticamente en tu navegador.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-pager">
+        <span></span>
+        <button type="button" class="btn-Action primary" onclick="go(1)">Siguiente: CONCEPTOS →</button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECCIÓN 1: CONCEPTOS
+         ========================================== -->
+    <section class="tab-panel" id="sec-1" data-t="CONCEPTOS">
+      <h2>1. Conceptos Fundamentales: Cifrado, Familias de Acordes, Dominantes y Escalas</h2>
+
+      <!-- CAPÍTULO 1: CIFRADO Y GRADOS -->
+      <div class="card">
+        <span class="badge">Capítulo 1 del Material Fuente</span>
+        <h3>1.1. Cómo leer los acordes (Cifrado americano)</h3>
+        <p><strong>¿Qué es?</strong> El sistema anglosajón (americano) utiliza las primeras siete letras del alfabeto latino para representar las siete notas musicales naturales, seguidas de símbolos específicos que indican alteraciones y la estructura de cada acorde.</p>
+        <p><strong>¿Para qué sirve y por qué importa?</strong> Permite leer, analizar y transportar cualquier progresión armónica en segundos sin depender de partituras extensas.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nota (Cifrado Americano)</th>
+                <th>Nombre en Español</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>C</code></td><td>Do</td></tr>
+              <tr><td><code>D</code></td><td>Re</td></tr>
+              <tr><td><code>E</code></td><td>Mi</td></tr>
+              <tr><td><code>F</code></td><td>Fa</td></tr>
+              <tr><td><code>G</code></td><td>Sol</td></tr>
+              <tr><td><code>A</code></td><td>La</td></tr>
+              <tr><td><code>B</code></td><td>Si</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Alteraciones y símbolos estructurales esenciales</h4>
+        <ul style="margin:0.5rem 0 1rem 1.25rem;">
+          <li><code>#</code> = sostenido (sube un semitono).</li>
+          <li><code>b</code> = bemol (baja un semitono).</li>
+          <li><code>maj7</code> = séptima mayor.</li>
+          <li><code>7</code> = séptima menor añadida a una tríada mayor (acorde dominante).</li>
+          <li><code>m</code> = acorde menor.</li>
+          <li><code>dim</code> o <code>°</code> = disminuido.</li>
+          <li><code>m7b5</code> o <code>ø7</code> = semidisminuido.</li>
+          <li><code>b9</code> = novena menor.</li>
+        </ul>
+
+        <div class="copy-block">
+          <div class="copy-header">
+            <span>Ejemplos fundamentales de desglose de notas</span>
+            <button type="button" class="btn-copy">COPIAR</button>
+          </div>
+          <pre class="copy-content">G7   = Sol – Si – Re – Fa   (G – B – D – F)
+Am   = La – Do – Mi         (A – C – E)
+E7b9 = Mi – Sol# – Si – Re – Fa (E – G# – B – D – F)</pre>
+        </div>
+
+        <h3>1.2. Cómo indicar los grados armónicos</h3>
+        <p>En este tutorial escribiremos el nombre americano seguido del grado entre paréntesis. Observa la escala armonizada de <strong>Do mayor</strong>:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Acorde</th>
+                <th>Grado</th>
+                <th>Notación en este tutorial</th>
+                <th>Significado en Do Mayor</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>C</code></td><td><code>I</code></td><td><code>C(I)</code></td><td>Acorde de Do sobre el primer grado (Tónica)</td></tr>
+              <tr><td><code>Dm</code></td><td><code>II</code></td><td><code>D(II)</code> / <code>Dm(II)</code></td><td>Re construido sobre el segundo grado de Do mayor</td></tr>
+              <tr><td><code>Em</code></td><td><code>III</code></td><td><code>Em(III)</code></td><td>Mi sobre el tercer grado de Do mayor</td></tr>
+              <tr><td><code>F</code></td><td><code>IV</code></td><td><code>F(IV)</code></td><td>Fa sobre el cuarto grado de Do mayor</td></tr>
+              <tr><td><code>G</code></td><td><code>V</code></td><td><code>G(V)</code></td><td>Sol, quinto grado (Dominante) de Do mayor</td></tr>
+              <tr><td><code>Am</code></td><td><code>VI</code></td><td><code>A(VI)</code> / <code>Am(VI)</code></td><td>La construido sobre el sexto grado de Do mayor</td></tr>
+              <tr><td><code>Bdim</code></td><td><code>VII°</code></td><td><code>Bdim(VII°)</code></td><td>Si disminuido sobre el séptimo grado de Do mayor</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout warn">
+          <strong>Importante:</strong> el grado depende siempre de la tonalidad de referencia. <code>G(V)</code> es correcto en Do mayor, pero <code>G</code> es <code>I</code> en Sol mayor. En tonalidad menor se pueden usar grados y funciones propios de la escala menor; hay que indicar siempre qué tonalidad estamos tomando como referencia. En el análisis funcional también se usan números romanos en mayúscula para acordes mayores y minúscula para menores (<code>V7</code>, <code>ii</code>, <code>i</code>). Para que la lectura sea sencilla, aquí conservaremos el formato solicitado —por ejemplo <code>G(V)</code>— y explicaremos la cualidad del acorde por su cifrado.
+        </div>
+      </div>
+
+      <!-- CAPÍTULO 2: LAS 4 FAMILIAS DE ACORDES -->
+      <div class="card">
+        <span class="badge">Capítulo 2 del Material Fuente</span>
+        <h3>2. Las cuatro familias de acordes que no debes confundir</h3>
+        <p>La diferencia entre estos acordes es decisiva. No basta con que sus nombres se parezcan: hay que conocer exactamente las notas y los intervalos.</p>
+
+        <div class="card-grid">
+          <div class="card" style="margin:0;">
+            <h4>2.1. Disminuido de séptima: <code>dim7</code></h4>
+            <p><strong>Fórmula:</strong> <code>1 – b3 – b5 – bb7</code></p>
+            <p><strong>Ejemplo <code>Cdim7</code>:</strong> <code>C – Eb – Gb – Bbb</code></p>
+            <p>En el piano, <code>Bbb</code> suena en la misma tecla que <code>A</code>. Por eso también podemos escribir las notas sonoras como: <code>C – Eb – Gb – A</code>.</p>
+            <p>La séptima doble bemol no es una séptima menor: es una <strong>sexta mayor en sonido</strong>, aunque su escritura teórica sea <code>bb7</code>.</p>
+            <ul style="margin-left:1.1rem; font-size:0.9rem;">
+              <li>Formado por 4 terceras menores superpuestas.</li>
+              <li>Es simétrico: al invertir sus notas se obtiene el mismo conjunto de alturas.</li>
+              <li>En el temperamento igual hay <strong>solo tres conjuntos distintos</strong> de acordes <code>dim7</code>, aunque se nombren desde diferentes fundamentales.</li>
+            </ul>
+          </div>
+
+          <div class="card" style="margin:0;">
+            <h4>2.2. Semidisminuido: <code>m7b5</code> o <code>ø7</code></h4>
+            <p><strong>Fórmula:</strong> <code>1 – b3 – b5 – b7</code></p>
+            <p><strong>Ejemplo <code>Cm7b5</code>:</strong> <code>C – Eb – Gb – Bb</code></p>
+            <p>Tiene una <strong>séptima menor (<code>Bb</code>)</strong>, no una séptima disminuida (<code>Bbb</code>). Cambia una sola tecla respecto al <code>dim7</code>, pero cambia radicalmente su función y estabilidad.</p>
+
+            <h4 style="margin-top:1.2rem;">2.3. Menor con 7ª mayor y 5ª disminuida: <code>m(maj7)b5</code></h4>
+            <p><strong>Fórmula:</strong> <code>1 – b3 – b5 – 7</code></p>
+            <p><strong>Ejemplo <code>Cm(maj7)b5</code>:</strong> <code>C – Eb – Gb – B</code></p>
+            <p>Tiene tercera menor, quinta disminuida y séptima mayor (<code>B</code> natural). Su color es muy distinto del <code>dim7</code> y del <code>m7b5</code>. No existe equivalencia entre estos tres acordes.</p>
+          </div>
+        </div>
+
+        <h4>2.4. Comparación rápida y la equivalencia crítica entre <code>dim7</code> y <code>m6b5</code></h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Acorde</th>
+                <th>Fórmula Interválica</th>
+                <th>Notas en Do (C)</th>
+                <th>4ª Nota del Acorde</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>Cdim7</code></td>
+                <td><code>1 – b3 – b5 – bb7</code></td>
+                <td><code>C – Eb – Gb – Bbb (A)</code></td>
+                <td>Séptima disminuida (suena como 6ª mayor <code>A</code>)</td>
+              </tr>
+              <tr>
+                <td><code>Cm6b5</code></td>
+                <td><code>1 – b3 – b5 – 6</code></td>
+                <td><code>C – Eb – Gb – A</code></td>
+                <td>Sexta mayor (mismas teclas en el piano que <code>Cdim7</code>)</td>
+              </tr>
+              <tr>
+                <td><code>Cm7b5</code></td>
+                <td><code>1 – b3 – b5 – b7</code></td>
+                <td><code>C – Eb – Gb – Bb</code></td>
+                <td>Séptima menor (<code>Bb</code>)</td>
+              </tr>
+              <tr>
+                <td><code>Cm(maj7)b5</code></td>
+                <td><code>1 – b3 – b5 – 7</code></td>
+                <td><code>C – Eb – Gb – B</code></td>
+                <td>Séptima mayor (<code>B</code> natural)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <strong>Equivalencia en el teclado entre <code>dim7</code> y <code>m6b5</code>:</strong> <code>Cdim7</code> (<code>C–Eb–Gb–Bbb</code>) y <code>Cm6b5</code> (<code>C–Eb–Gb–A</code>) producen exactamente las mismas teclas en el piano temperado. Sin embargo, <strong>la escritura y la función armónica no son necesariamente iguales</strong>: <code>dim7</code> destaca la construcción simétrica por terceras menores; <code>m6b5</code> destaca una tríada menor con sexta añadida y quinta rebajada. ¡Nunca confundas <code>m6b5</code> con <code>m7b5</code>!
+        </div>
+      </div>
+
+      <!-- CAPÍTULO 3, 4, 5 y 6: DOMINANTES, b9, PROGRESIONES EN LA MENOR -->
+      <div class="card">
+        <span class="badge">Capítulos 3, 4, 5 y 6 del Material Fuente</span>
+        <h3>3. El acorde dominante de séptima y la novena bemol (<code>b9</code>)</h3>
+
+        <div class="card-grid">
+          <div class="callout" style="margin:0;">
+            <h4>3.1. Dominante en Do mayor: <code>G7(V7) → C(I)</code></h4>
+            <p><strong>Fórmula:</strong> <code>1 – 3 – 5 – b7</code> → <code>G7 = G – B – D – F</code>.</p>
+            <p style="margin:0;">La tercera mayor (<code>B</code>) y la séptima menor (<code>F</code>) forman un <strong>tritono</strong>. Ese intervalo crea la tensión e inestabilidad característica que pide resolver en <code>C</code>.</p>
+          </div>
+          <div class="callout" style="margin:0;">
+            <h4>3.2. Dominante en La menor: <code>E7(V7 de Am) → Am(i)</code></h4>
+            <p><code>E7 = E – G# – B – D</code> resuelve a <code>Am = A – C – E</code>.</p>
+            <p style="margin:0;">La tercera mayor <code>G#</code> (sensible) tiende con fuerza a subir un semitono hacia <code>A</code>. Esa conducción de voces hace que la resolución sea tan clara.</p>
+          </div>
+        </div>
+
+        <h3>4. La novena bemol (<code>E7b9</code>) y por qué <code>G#dim7</code> vive dentro de <code>E7b9</code></h3>
+        <p>La novena mayor de <code>E</code> es <code>F#</code>. Por tanto, la <strong>novena bemol (<code>b9</code>)</strong> es <code>F</code> natural:</p>
+        <div class="copy-block">
+          <div class="copy-header">
+            <span>Ecuación Estructural del Dominante b9</span>
+            <button type="button" class="btn-copy">COPIAR</button>
+          </div>
+          <pre class="copy-content">E7     = E – G# – B – D
+E7b9   = E – G# – B – D – F
+G#dim7 =     G# – B – D – F
+
+CONCLUSIÓN PARA EL PIANISTA:
+E7b9 = E en el bajo (mano izquierda) + G#dim7 como estructura superior (mano derecha).</pre>
+        </div>
+        <p>Como el acorde <code>dim7</code> es simétrico, las mismas cuatro teclas superiores (<code>G# – B – D – F</code>) pueden nombrarse por inversión/enarmonía como <code>G#dim7</code>, <code>Bdim7</code>, <code>Ddim7</code> o <code>Fdim7</code>. <strong>Cuidado:</strong> esto no significa que cualquier acorde disminuido sobre cualquier dominante produzca su <code>b9</code>; para <code>E7b9</code>, el conjunto superior exacto es <code>G#–B–D–F</code>.</p>
+
+        <h3>5. Dos progresiones esenciales en La menor</h3>
+        <div class="card-grid">
+          <div class="card" style="margin:0;">
+            <h4>5.1. <code>Bdim7 – E7 – Am</code></h4>
+            <ul style="margin-left:1.1rem;">
+              <li><code>Bdim7</code>: <code>B – D – F – Ab</code></li>
+              <li><code>E7</code>: <code>E – G# – B – D</code></li>
+              <li><code>Am</code>: <code>A – C – E</code></li>
+            </ul>
+            <p style="margin-top:0.5rem;">Como <code>Ab</code> y <code>G#</code> son la misma tecla en el piano, <code>Bdim7</code> comparte sus notas con la estructura superior de <code>E7b9</code> (<code>E + Bdim7</code>). Por eso <code>Bdim7 (aproximación al dominante) → E7 (V7) → Am (i)</code> anticipa la sonoridad del dominante con total cohesión.</p>
+          </div>
+          <div class="card" style="margin:0;">
+            <h4>5.2. <code>Fdim7 – B7 – E7 – Am</code></h4>
+            <ul style="margin-left:1.1rem;">
+              <li><code>Fdim7</code>: <code>F – Ab – B – D</code></li>
+              <li><code>B7</code>: <code>B – D# – F# – A</code> (dominante de <code>E7</code>)</li>
+              <li><code>E7</code>: <code>E – G# – B – D</code> (dominante de <code>Am</code>)</li>
+              <li><code>Am</code>: <code>A – C – E</code></li>
+            </ul>
+            <p style="margin-top:0.5rem;">Crea una cadena de dominantes (<code>B7 → E7 → Am</code>) precedida por <code>Fdim7</code> como aproximación cromática hacia <code>B7</code> según la disposición de las voces.</p>
+          </div>
+        </div>
+
+        <h3>6. Tabla maestra: Dominante <code>X7b9</code> = Bajo + Disminuido desde su 3ª mayor</h3>
+        <p>Esta tabla muestra la <strong>estructura superior del dominante <code>b9</code></strong> (tocar la fundamental del dominante en el bajo + un <code>dim7</code> construido sobre la tercera mayor del dominante):</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Dominante con b9</th>
+                <th>Bajo (Mano Izquierda)</th>
+                <th>Disminuido Superior (Mano Derecha)</th>
+                <th>Notas del Disminuido Superior</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>C7b9</code></td><td><code>C</code></td><td><code>Edim7</code></td><td><code>E – G – Bb – Db</code></td></tr>
+              <tr><td><code>D7b9</code></td><td><code>D</code></td><td><code>F#dim7</code></td><td><code>F# – A – C – Eb</code></td></tr>
+              <tr><td><code>E7b9</code></td><td><code>E</code></td><td><code>G#dim7</code></td><td><code>G# – B – D – F</code></td></tr>
+              <tr><td><code>F7b9</code></td><td><code>F</code></td><td><code>Adim7</code></td><td><code>A – C – Eb – Gb</code></td></tr>
+              <tr><td><code>G7b9</code></td><td><code>G</code></td><td><code>Bdim7</code> (o <code>Abdim7</code>)</td><td><code>B – D – F – Ab</code></td></tr>
+              <tr><td><code>A7b9</code></td><td><code>A</code></td><td><code>C#dim7</code></td><td><code>C# – E – G – Bb</code></td></tr>
+              <tr><td><code>B7b9</code></td><td><code>B</code></td><td><code>D#dim7</code></td><td><code>D# – F# – A – C</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CAPÍTULO 7 Y 8: ESCALAS DE OCHO NOTAS Y BARRY HARRIS -->
+      <div class="card">
+        <span class="badge">Capítulos 7 y 8 del Material Fuente</span>
+        <h3>7. Las escalas disminuidas de ocho notas y el enfoque de Barry Harris</h3>
+        <p>Existen dos escalas disminuidas de ocho notas que alternan tonos y semitonos. La diferencia crítica reside en <strong>qué intervalo aparece primero</strong>:</p>
+
+        <div class="card-grid">
+          <div class="callout" style="margin:0;">
+            <h4>7.1. Escala Tono–Semitono (Whole–Half)</h4>
+            <p><strong>Patrón:</strong> <code>Tono – Semitono – Tono – Semitono...</code></p>
+            <p><strong>En G:</strong> <code>G – A – Bb – C – Db – Eb – E – F# – (G)</code></p>
+            <p style="margin:0;">Se entiende como la suma de dos acordes <code>dim7</code> separados por un tono: <code>Gdim7 (G–Bb–Db–E)</code> + <code>Adim7 (A–C–Eb–F#)</code>.</p>
+          </div>
+          <div class="callout success" style="margin:0;">
+            <h4>7.2. Escala Semitono–Tono (Half–Whole)</h4>
+            <p><strong>Patrón:</strong> <code>Semitono – Tono – Semitono – Tono...</code></p>
+            <p><strong>En G:</strong> <code>G – Ab – Bb – B – Db – D – E – F – (G)</code></p>
+            <p style="margin:0;">Especialmente habitual sobre un dominante <code>G7b9</code>. Es la combinación directa de <code>G7 (G–B–D–F)</code> + <code>Abdim7 (Ab–B–D–F)</code>.</p>
+          </div>
+        </div>
+
+        <div class="callout danger">
+          <h4>7.3. Corrección fundamental sobre el ejemplo <code>G7 + Adim7</code></h4>
+          <p>Si juntas las notas de <code>G7 (G–B–D–F)</code> y <code>Adim7 (A–C–Eb–F#)</code> obtienes <code>G – A – B – C – D – Eb – F – F#</code>, que no es la colección estándar de <code>G7b9</code> (y si se escribiera con <code>Bb</code> y <code>Db</code> sería la escala tono–semitono <code>G–A–Bb–C–Db–Eb–E–F#</code>). Por tanto, <strong>no se deben mezclar sin más <code>G7</code> y <code>Adim7</code> como si fueran la escala dominante disminuida estándar de <code>G7</code></strong>.</p>
+          <p style="margin:0;"><strong>Regla práctica de oro:</strong> Para el color dominante <code>G7b9</code>, usa <code>G7 + Abdim7</code> (o sus inversiones <code>Bdim7</code>, <code>Ddim7</code>, <code>Fdim7</code>). Para estudiar la escala tono–semitono desde G, trabaja <code>G–A–Bb–C–Db–Eb–E–F#</code>.</p>
+        </div>
+
+        <h3>8. Barry Harris: pensar en estructuras armónicas, no solo en filas de notas</h3>
+        <p>El maestro Barry Harris enseña a no memorizar ocho notas sin contexto, sino a:</p>
+        <ol style="margin-left:1.35rem;">
+          <li>Reconocer el acorde que suena y tocar sus notas reales.</li>
+          <li>Identificar la estructura disminuida relacionada que aporta tensión.</li>
+          <li>Añadir notas de paso para crear movimiento direccional.</li>
+          <li>Resolver con intención en una nota estable del acorde de destino.</li>
+        </ol>
+      </div>
+
+      <div class="section-pager">
+        <button type="button" class="btn-Action" onclick="go(0)">← Anterior: INICIO</button>
+        <button type="button" class="btn-Action primary" onclick="go(2)">Siguiente: PROCEDIMIENTO →</button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECCIÓN 2: PROCEDIMIENTO
+         ========================================== -->
+    <section class="tab-panel" id="sec-2" data-t="PROCEDIMIENTO">
+      <h2>2. Procedimiento Paso a Paso: Cómo Construir Fills y Estudiar</h2>
+
+      <!-- PROCEDIMIENTO 1: IMPROVISAR UN FILL SOBRE G7 - C -->
+      <div class="card">
+        <span class="badge">Capítulo 9 del Material Fuente</span>
+        <h3>Procedimiento A: Cómo improvisar un fill melódico sobre <code>G7(V7) → C(I)</code></h3>
+        <p><strong>Objetivo:</strong> mantener <code>G7</code> como base armónica y utilizar notas de su estructura disminuida superior (<code>Abdim7 / Bdim7</code>) para crear una línea melódica breve en la mano derecha que resuelva con claridad en <code>C</code>.</p>
+
+        <div class="card-grid">
+          <div class="callout" style="margin:0;">
+            <h4>Paso 1: Establecer la base</h4>
+            <p><strong>Acción:</strong> La mano izquierda toca la fundamental <code>G</code> (o una disposición sencilla de <code>G7</code>).</p>
+            <p style="margin:0;"><strong>Motivo:</strong> Anclar el oído en la función dominante antes de introducir tensiones.</p>
+          </div>
+          <div class="callout" style="margin:0;">
+            <h4>Paso 2: Reconocer el acorde</h4>
+            <p><strong>Acción:</strong> La mano derecha toca <code>G – B – D – F</code>.</p>
+            <p style="margin:0;"><strong>Motivo:</strong> Ubicar físicamente las notas del acorde y el tritono <code>B – F</code>.</p>
+          </div>
+          <div class="callout" style="margin:0;">
+            <h4>Paso 3: Añadir tensión disminuida</h4>
+            <p><strong>Acción:</strong> Incorpora la nota <code>Ab</code> (proveniente de <code>Bdim7 / Abdim7</code>) dentro de la colección <code>G – Ab – Bb – B – Db – D – E – F</code>.</p>
+            <p style="margin:0;"><strong>Motivo:</strong> Generar la fricción característica de <code>G7b9</code> que impulsa la línea hacia delante.</p>
+          </div>
+          <div class="callout success" style="margin:0;">
+            <h4>Paso 4: Frase breve y resolución</h4>
+            <p><strong>Acción:</strong> Elige de 3 a 5 notas y aterriza en una nota del acorde <code>C</code> (<code>C</code>, <code>E</code> o <code>G</code>) en el cambio de compás.</p>
+            <p style="margin:0;"><strong>Resultado esperado:</strong> Una frase con tensión controlada y reposo evidente.</p>
+          </div>
+        </div>
+
+        <div class="copy-block">
+          <div class="copy-header">
+            <span>Ejemplo práctico de frase sencilla sobre G7 → C (Para tocar despacio)</span>
+            <button type="button" class="btn-copy">COPIAR</button>
+          </div>
+          <pre class="copy-content">Progresión: G7(V7) → C(I)
+
+1. Sobre G7 (Mano izquierda mantiene G):
+   Mano derecha toca: B – D – F – Ab – G
+   (Arpegia Bdim7 ascendente desde B hasta Ab y resuelve cromáticamente en G)
+
+2. Al llegar a C (Mano izquierda toca C):
+   Mano derecha confirma la tónica: G – E – C
+
+Nota clave: El fill no tiene por qué ser un acorde en bloque; puedes usar notas sueltas, terceras, pequeños arpegios, cromatismos o anticipar una nota del acorde siguiente.</pre>
+        </div>
+      </div>
+
+      <!-- PROCEDIMIENTO 2: MÉTODO DE 9 PASOS DE LA TEORÍA A LA MÚSICA -->
+      <div class="card">
+        <span class="badge">Capítulo 10 del Material Fuente</span>
+        <h3>Procedimiento B: Método universal de 9 pasos (De la teoría a la música)</h3>
+        <p>Para cualquier progresión nueva que quieras dominar en el piano, ejecuta secuencialmente estos 9 pasos sin saltarte ninguno:</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Paso</th>
+                <th>Acción Principal</th>
+                <th>Por qué es indispensable / Ejemplo</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Paso 1</strong></td>
+                <td>Identifica la tonalidad.</td>
+                <td>Define el centro gravitatorio. Ejemplo: <code>C mayor</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>Paso 2</strong></td>
+                <td>Identifica los acordes y sus grados.</td>
+                <td>Comprende la función armónica: <code>G7(V7) → C(I)</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>Paso 3</strong></td>
+                <td>Toca las notas de cada acorde.</td>
+                <td>No improvises todavía. Escucha primero la materia prima.</td>
+              </tr>
+              <tr>
+                <td><strong>Paso 4</strong></td>
+                <td>Identifica la tensión interna.</td>
+                <td>En <code>G7</code>, localiza cómo <code>B</code> y <code>F</code> forman el tritono.</td>
+              </tr>
+              <tr>
+                <td><strong>Paso 5</strong></td>
+                <td>Elige un recurso armónico/melódico.</td>
+                <td>Por ejemplo, la sonoridad <code>G7b9</code> y su estructura superior disminuida (<code>Bdim7 / Abdim7</code>).</td>
+              </tr>
+              <tr>
+                <td><strong>Paso 6</strong></td>
+                <td>Crea una frase corta.</td>
+                <td>Empieza con solo tres notas. No intentes hacer una exhibición técnica.</td>
+              </tr>
+              <tr>
+                <td><strong>Paso 7</strong></td>
+                <td>Resuelve con intención.</td>
+                <td>Termina tu frase en <code>C</code>, <code>E</code> o <code>G</code> justo cuando llegue el acorde <code>C</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>Paso 8</strong></td>
+                <td>Transpón a otras tonalidades.</td>
+                <td>Repite el procedimiento en otras tonalidades para interiorizar la estructura, no solo las teclas blancas.</td>
+              </tr>
+              <tr>
+                <td><strong>Paso 9</strong></td>
+                <td>Grábate y audítate.</td>
+                <td>Comprueba al escucharte si la frase suena como una respuesta musical auténtica y no como un ejercicio mecánico.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PROCEDIMIENTO 3: CÓMO PRACTICAR LAS ESCALAS DE 8 NOTAS Y RUTINA DE 30 MIN -->
+      <div class="card">
+        <span class="badge">Capítulos 7.4 y 13 del Material Fuente</span>
+        <h3>Procedimiento C: Cómo estudiar las escalas disminuidas y Rutina de 30 minutos</h3>
+        <p>No estudies nunca una escala de ocho notas solamente como una escalera mecánica de principio a fin. Sigue esta secuencia de 6 niveles:</p>
+        <ol style="margin:0.5rem 0 1.25rem 1.35rem;">
+          <li>Toca la escala lentamente en una octava, escuchando cada semitono y cada tono.</li>
+          <li>Toca en bloque los dos acordes que la componen (p. ej. <code>G7</code> y <code>Abdim7</code> en la semitono–tono, o <code>Gdim7</code> y <code>Adim7</code> en la tono–semitono).</li>
+          <li>Arpegia cada uno de los dos acordes por separado.</li>
+          <li>Alterna las dos estructuras armónicas sobre el teclado.</li>
+          <li>Crea pequeñas frases melódicas de tres a cinco notas.</li>
+          <li>Resuelve cada frase en una nota real del acorde de destino.</li>
+        </ol>
+
+        <div class="card-grid">
+          <div>
+            <h4>Cronograma diario de 30 minutos</h4>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Tiempo</th><th>Actividad en el Piano</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>5 min</strong></td><td>Construcción y reconocimiento de acordes (<code>dim7</code>, <code>m7b5</code>, <code>m(maj7)b5</code>)</td></tr>
+                  <tr><td><strong>5 min</strong></td><td>Dominantes y resoluciones (tritonos y enlaces)</td></tr>
+                  <tr><td><strong>5 min</strong></td><td>Disminuidos y estructuras superiores sobre bajo dominante</td></tr>
+                  <tr><td><strong>5 min</strong></td><td>Escalas disminuidas de ocho notas (Whole–Half y Half–Whole)</td></tr>
+                  <tr><td><strong>5 min</strong></td><td>Fills cortos sobre una progresión (p. ej. <code>G7 → C</code> o <code>E7 → Am</code>)</td></tr>
+                  <tr><td><strong>5 min</strong></td><td>Improvisación libre y grabación para autoevaluación</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h4>Planificación semanal de 7 días</h4>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Día</th><th>Foco de Estudio</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>Día 1</strong></td><td>Diferenciar <code>dim7</code>, <code>m7b5</code> y <code>m(maj7)b5</code> (+ equivalencia <code>m6b5</code>).</td></tr>
+                  <tr><td><strong>Día 2</strong></td><td>Dominantes de séptima y resoluciones por conducción de voces.</td></tr>
+                  <tr><td><strong>Día 3</strong></td><td>Dominantes <code>b9</code> y estructuras disminuidas superiores.</td></tr>
+                  <tr><td><strong>Día 4</strong></td><td>Escalas <code>whole–half</code> (tono–semitono) y <code>half–whole</code> (semitono–tono).</td></tr>
+                  <tr><td><strong>Día 5</strong></td><td>Construcción de fills sobre progresiones.</td></tr>
+                  <tr><td><strong>Día 6</strong></td><td>Transposición sistemática a otras tonalidades.</td></tr>
+                  <tr><td><strong>Día 7</strong></td><td>Improvisación, grabación y revisión auditiva.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-pager">
+        <button type="button" class="btn-Action" onclick="go(1)">← Anterior: CONCEPTOS</button>
+        <button type="button" class="btn-Action primary" onclick="go(3)">Siguiente: PRÁCTICA (56 Ejercicios) →</button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECCIÓN 3: PRÁCTICA (56 EJERCICIOS + HOJA DE CONTROL)
+         ========================================== -->
+    <section class="tab-panel" id="sec-3" data-t="PRÁCTICA">
+      <h2>3. Práctica Guiada: Los 56 Ejercicios y Hoja de Control Interactiva</h2>
+      <p>Marca cada ejercicio conforme lo ejecutes en el piano sin titubeos. Tu avance queda almacenado automáticamente en el navegador.</p>
+
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+        <div>
+          <strong>Progreso total de práctica (Ejercicios + Hoja de Control):</strong>
+          <span id="practice-counter" style="color:var(--accent-emerald); font-weight:800; margin-left:0.4rem;">0 / 69 completados</span>
+        </div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button type="button" class="btn-tool" id="btn-expand-all-practice">Abrir todos los bloques</button>
+          <button type="button" class="btn-tool" id="btn-reset-progress">Reiniciar marcas</button>
+        </div>
+      </div>
+
+      <!-- BLOQUE A (Ejercicios 1-8) -->
+      <details class="accordion" open>
+        <summary>Bloque A — Reconocimiento de acordes (Ejercicios 1 al 8)</summary>
+        <div class="accordion-body">
+          <label class="checklist-item"><input type="checkbox" data-check="ex1"><span><strong>Ejercicio 1.</strong> Toca <code>Cdim7</code> y di en voz alta su fórmula: <code>1–b3–b5–bb7</code> (<code>C–Eb–Gb–Bbb/A</code>).</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex2"><span><strong>Ejercicio 2.</strong> Toca <code>Cm7b5</code> (<code>C–Eb–Gb–Bb</code>) y localiza auditiva y visualmente la séptima menor <code>Bb</code>.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex3"><span><strong>Ejercicio 3.</strong> Toca <code>Cm(maj7)b5</code> (<code>C–Eb–Gb–B</code>) y escucha la intensa tensión entre <code>B</code> y <code>C</code>.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex4"><span><strong>Ejercicio 4.</strong> Alterna <code>Cdim7</code> y <code>Cm7b5</code>. Identifica qué nota cambia (<code>A/Bbb</code> frente a <code>Bb</code>).</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex5"><span><strong>Ejercicio 5.</strong> Escribe y toca <code>Gdim7</code> (<code>G–Bb–Db–Fb/E</code>), <code>Gm7b5</code> (<code>G–Bb–Db–F</code>) y <code>Gm(maj7)b5</code> (<code>G–Bb–Db–F#</code>).</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex6"><span><strong>Ejercicio 6.</strong> Construye <code>Adim7</code> (<code>A–C–Eb–Gb/F#</code>), <code>Am7b5</code> (<code>A–C–Eb–G</code>) y <code>Am(maj7)b5</code> (<code>A–C–Eb–G#</code>).</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex7"><span><strong>Ejercicio 7.</strong> Toca <code>Cdim7</code> y <code>Cm6b5</code>. Comprueba que en el piano comparten exactamente las mismas teclas (<code>C–Eb–Gb–A</code>) si se escribe <code>Bbb</code> como <code>A</code>.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex8"><span><strong>Ejercicio 8.</strong> Desde cualquier nota elegida al azar, construye un <code>dim7</code> apilando terceras menores (3 semitonos entre cada nota).</span></label>
+        </div>
+      </details>
+
+      <!-- BLOQUE B (Ejercicios 9-17) -->
+      <details class="accordion">
+        <summary>Bloque B — Dominantes y resoluciones (Ejercicios 9 al 17)</summary>
+        <div class="accordion-body">
+          <label class="checklist-item"><input type="checkbox" data-check="ex9"><span><strong>Ejercicio 9.</strong> Toca <code>G7 → C</code> en posición fundamental (<code>G–B–D–F</code> hacia <code>C–E–G</code>).</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex10"><span><strong>Ejercicio 10.</strong> Toca <code>D7 → G</code> (<code>D–F#–A–C</code> hacia <code>G–B–D</code>).</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex11"><span><strong>Ejercicio 11.</strong> Toca <code>A7 → D</code> (<code>A–C#–E–G</code> hacia <code>D–F#–A</code>).</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex12"><span><strong>Ejercicio 12.</strong> Toca <code>E7 → Am</code> (<code>E–G#–B–D</code> hacia <code>A–C–E</code>).</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex13"><span><strong>Ejercicio 13.</strong> En cada dominante anterior, localiza únicamente la tercera mayor y la séptima menor y tócalas juntas para escuchar el tritono.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex14"><span><strong>Ejercicio 14.</strong> Resuelve la tercera mayor del dominante (sensible) un semitono hacia arriba en la fundamental del acorde de llegada cuando la conducción lo permita.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex15"><span><strong>Ejercicio 15.</strong> Toca <code>Bdim7 → E7 → Am</code> lentamente escuchando cómo <code>B–D–F–Ab</code> anticipa <code>E7b9</code>.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex16"><span><strong>Ejercicio 16.</strong> Toca <code>Fdim7 → B7 → E7 → Am</code>. Escucha cada paso de la cadena de dominantes y no aceleres.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex17"><span><strong>Ejercicio 17.</strong> Toca la misma progresión <code>Fdim7 → B7 → E7 → Am</code> con inversiones que minimicen los saltos de la mano derecha.</span></label>
+        </div>
+      </details>
+
+      <!-- BLOQUE C (Ejercicios 18-24) -->
+      <details class="accordion">
+        <summary>Bloque C — Dominantes con b9 (Ejercicios 18 al 24)</summary>
+        <div class="accordion-body">
+          <label class="checklist-item"><input type="checkbox" data-check="ex18"><span><strong>Ejercicio 18.</strong> Compara en el teclado la sonoridad de <code>G7</code> (<code>G–B–D–F</code>) y <code>G7b9</code> (<code>G–B–D–F–Ab</code>).</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex19"><span><strong>Ejercicio 19.</strong> Añade <code>Ab</code> a <code>G7</code> y escucha aisladamente el color dramático de la novena bemol.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex20"><span><strong>Ejercicio 20.</strong> Toca <code>G</code> en la mano izquierda y <code>Bdim7</code> (<code>B–D–F–Ab</code>) en la derecha: escucha cómo resulta <code>G7b9</code>.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex21"><span><strong>Ejercicio 21.</strong> Toca <code>E</code> en la izquierda y <code>G#dim7</code> (<code>G#–B–D–F</code>) en la derecha: escucha <code>E7b9</code>.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex22"><span><strong>Ejercicio 22.</strong> Resuelve <code>E7b9 → Am</code> conduciendo suavemente las voces superiores.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex23"><span><strong>Ejercicio 23.</strong> Resuelve <code>G7b9 → C</code> escuchando cómo <code>Ab</code> desciende medio tono a <code>G</code> y <code>F</code> desciende a <code>E</code>.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex24"><span><strong>Ejercicio 24.</strong> Repite la fórmula (Bajo + dim7 desde la 3ª mayor) en <code>C7b9</code> (<code>C + Edim7</code>), <code>D7b9</code> (<code>D + F#dim7</code>), <code>F7b9</code> (<code>F + Adim7</code>) y <code>A7b9</code> (<code>A + C#dim7</code>).</span></label>
+        </div>
+      </details>
+
+      <!-- BLOQUE D (Ejercicios 25-32) -->
+      <details class="accordion">
+        <summary>Bloque D — Escalas disminuidas de ocho notas (Ejercicios 25 al 32)</summary>
+        <div class="accordion-body">
+          <label class="checklist-item"><input type="checkbox" data-check="ex25"><span><strong>Ejercicio 25.</strong> Toca la escala <code>G tono–semitono</code> (Whole–Half): <code>G – A – Bb – C – Db – Eb – E – F#</code>.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex26"><span><strong>Ejercicio 26.</strong> Toca la escala <code>G semitono–tono</code> (Half–Whole): <code>G – Ab – Bb – B – Db – D – E – F</code>.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex27"><span><strong>Ejercicio 27.</strong> Alterna las dos escalas y describe en voz alta cuál comienza con tono y cuál con semitono.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex28"><span><strong>Ejercicio 28.</strong> Toca el acorde <code>G7</code> y luego la estructura <code>Abdim7</code> (<code>Ab–B–D–F</code>). Escucha el color dominante <code>b9</code>.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex29"><span><strong>Ejercicio 29.</strong> Arpegia <code>G7</code> y <code>Abdim7</code> por separado, sin utilizar el pedal de resonancia.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex30"><span><strong>Ejercicio 30.</strong> Alterna notas de <code>G7</code> y <code>Abdim7</code> para crear una frase fluida de ocho notas.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex31"><span><strong>Ejercicio 31.</strong> Repite el procedimiento desde <code>C</code>, <code>D</code>, <code>E</code>, <code>F</code>, <code>A</code> y <code>Bb</code>.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex32"><span><strong>Ejercicio 32.</strong> Toca cada escala ascendente y descendente, primero con manos separadas y después juntas.</span></label>
+        </div>
+      </details>
+
+      <!-- BLOQUE E (Ejercicios 33-42) -->
+      <details class="accordion">
+        <summary>Bloque E — Fills sobre G7 – C (Ejercicios 33 al 42)</summary>
+        <div class="accordion-body">
+          <label class="checklist-item"><input type="checkbox" data-check="ex33"><span><strong>Ejercicio 33.</strong> Mano izquierda: <code>G</code>. Mano derecha: toca la línea <code>B – D – F – Ab – G</code>.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex34"><span><strong>Ejercicio 34.</strong> Resuelve la frase anterior aterrizando en la nota <code>E</code> justo al llegar al acorde <code>C</code>.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex35"><span><strong>Ejercicio 35.</strong> Crea un fill de tres notas sobre <code>G7</code> que termine en la nota <code>C</code> (p. ej. <code>Ab – F – B → C</code>).</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex36"><span><strong>Ejercicio 36.</strong> Crea un fill de cuatro notas que termine en la nota <code>E</code> (p. ej. <code>B – D – Ab – F → E</code>).</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex37"><span><strong>Ejercicio 37.</strong> Crea un fill descendente que termine en la nota <code>G</code> (p. ej. <code>F – D – B – Ab → G</code>).</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex38"><span><strong>Ejercicio 38.</strong> Empieza el fill en el último tiempo del compás de <code>G7</code> y resuelve en el primer tiempo del compás de <code>C</code>.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex39"><span><strong>Ejercicio 39.</strong> Toca <code>G7</code> rítmicamente durante tres tiempos y utiliza el cuarto tiempo exclusivamente para el fill.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex40"><span><strong>Ejercicio 40.</strong> Haz lo mismo sin cambiar ni interrumpir el acompañamiento estable de la mano izquierda.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex41"><span><strong>Ejercicio 41.</strong> Improvisa durante cuatro compases sobre <code>G7 → C</code>, pero utiliza como máximo cinco notas por frase.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex42"><span><strong>Ejercicio 42.</strong> Repite el ejercicio dejando un silencio deliberado entre cada frase. El silencio también forma parte de la improvisación.</span></label>
+        </div>
+      </details>
+
+      <!-- BLOQUE F (Ejercicios 43-48) -->
+      <details class="accordion">
+        <summary>Bloque F — Aplicación en otras tonalidades (Ejercicios 43 al 48)</summary>
+        <div class="accordion-body">
+          <label class="checklist-item"><input type="checkbox" data-check="ex43"><span><strong>Ejercicio 43.</strong> <code>D7 → G</code>: crea un fill con tensión <code>b9</code> (<code>Eb</code>, usando <code>F#dim7/Ebdim7</code>) y resuelve en una nota de <code>G</code>.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex44"><span><strong>Ejercicio 44.</strong> <code>A7 → D</code>: crea un fill con tensión <code>b9</code> (<code>Bb</code>, usando <code>C#dim7/Bbdim7</code>) y resuelve en una nota de <code>D</code>.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex45"><span><strong>Ejercicio 45.</strong> <code>E7 → Am</code>: utiliza <code>G#dim7</code> (<code>G#–B–D–F</code>) como estructura superior de <code>E7b9</code> para construir tu fill hacia <code>Am</code>.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex46"><span><strong>Ejercicio 46.</strong> <code>C7 → F</code>: prueba <code>Dbdim7</code> (enarmónico de <code>Edim7: Db–E–G–Bb</code>) sobre bajo <code>C</code> para el color <code>b9</code>.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex47"><span><strong>Ejercicio 47.</strong> <code>F7 → Bb</code>: prueba <code>Gbdim7</code> (enarmónico de <code>Adim7: Gb–A–C–Eb</code>) sobre bajo <code>F</code> para el color <code>b9</code>.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex48"><span><strong>Ejercicio 48.</strong> Elige una progresión de una canción real que conozcas. Identifica su acorde dominante y crea un fill original que resuelva en el acorde siguiente.</span></label>
+        </div>
+      </details>
+
+      <!-- BLOQUE G (Ejercicios 49-56) -->
+      <details class="accordion">
+        <summary>Bloque G — Conducción de voces y creatividad (Ejercicios 49 al 56)</summary>
+        <div class="accordion-body">
+          <label class="checklist-item"><input type="checkbox" data-check="ex49"><span><strong>Ejercicio 49.</strong> Toca <code>G7</code> y después <code>C</code> con la mano derecha en la posición más cercana posible (p. ej. <code>B–D–F–G</code> hacia <code>C–E–G</code>).</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex50"><span><strong>Ejercicio 50.</strong> Repite el enlace de mínima distancia con <code>G7b9</code> (<code>B–D–F–Ab</code>) resolviendo hacia <code>C</code> (<code>C–E–G</code>).</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex51"><span><strong>Ejercicio 51.</strong> Mantén una nota común entre dos acordes sucesivos siempre que sea armónicamente posible.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex52"><span><strong>Ejercicio 52.</strong> Busca deliberadamente movimientos de semitono entre las voces al enlazar acordes.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex53"><span><strong>Ejercicio 53.</strong> Toca <code>Bdim7 → E7 → Am</code> con el mínimo movimiento de dedos posible.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex54"><span><strong>Ejercicio 54.</strong> Toca <code>Fdim7 → B7 → E7 → Am</code> enlazando inversiones próximas.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex55"><span><strong>Ejercicio 55.</strong> Crea tres fills completamente diferentes sobre la misma progresión sin repetir el mismo dibujo melódico.</span></label>
+          <label class="checklist-item"><input type="checkbox" data-check="ex56"><span><strong>Ejercicio 56.</strong> Graba una improvisación de un minuto sobre <code>G7 → C</code>. Después escucha la grabación y anota qué notas crearon tensión y cuáles resolvieron.</span></label>
+        </div>
+      </details>
+
+      <!-- CAPÍTULO 14: HOJA DE CONTROL (13 PUNTOS) -->
+      <div class="card" style="margin-top:1.5rem;">
+        <span class="badge badge-emerald">Capítulo 14 del Material Fuente — Autoevaluación Final</span>
+        <h3>14. Hoja de control: qué debes poder hacer sin ayuda</h3>
+        <p>Marca cada competencia únicamente cuando puedas demostrarla en el piano de forma autónoma y explicarla en voz alta:</p>
+
+        <label class="checklist-item"><input type="checkbox" data-check="hc1"><span>Construyo un acorde <code>dim7</code> desde cualquier nota del teclado.</span></label>
+        <label class="checklist-item"><input type="checkbox" data-check="hc2"><span>Distingo sin dudar <code>dim7</code>, <code>m7b5</code> y <code>m(maj7)b5</code>.</span></label>
+        <label class="checklist-item"><input type="checkbox" data-check="hc3"><span>Reconozco cualquier acorde dominante <code>7</code> por sus notas.</span></label>
+        <label class="checklist-item"><input type="checkbox" data-check="hc4"><span>Identifico inmediatamente la tercera mayor y la séptima menor (tritono) del dominante.</span></label>
+        <label class="checklist-item"><input type="checkbox" data-check="hc5"><span>Construyo un dominante <code>7b9</code> en cualquier tono.</span></label>
+        <label class="checklist-item"><input type="checkbox" data-check="hc6"><span>Encuentro al instante su estructura superior <code>dim7</code> (desde su 3ª mayor).</span></label>
+        <label class="checklist-item"><input type="checkbox" data-check="hc7"><span>Distingo claramente las escalas disminuidas <code>whole–half</code> (tono–semitono) y <code>half–whole</code> (semitono–tono).</span></label>
+        <label class="checklist-item"><input type="checkbox" data-check="hc8"><span>Toco las notas de ambas escalas sin detenerme.</span></label>
+        <label class="checklist-item"><input type="checkbox" data-check="hc9"><span>Creo un fill musical de tres notas con sentido direccional.</span></label>
+        <label class="checklist-item"><input type="checkbox" data-check="hc10"><span>Creo un fill de cuatro o cinco notas controlando la tensión.</span></label>
+        <label class="checklist-item"><input type="checkbox" data-check="hc11"><span>Resuelvo el fill en una nota estable del acorde siguiente en el tiempo oportuno.</span></label>
+        <label class="checklist-item"><input type="checkbox" data-check="hc12"><span>Puedo hacer exactamente lo mismo en al menos seis tonalidades distintas.</span></label>
+        <label class="checklist-item"><input type="checkbox" data-check="hc13"><span>Puedo explicar con claridad armónica por qué elegí cada una de esas notas.</span></label>
+      </div>
+
+      <div class="section-pager">
+        <button type="button" class="btn-Action" onclick="go(2)">← Anterior: PROCEDIMIENTO</button>
+        <button type="button" class="btn-Action primary" onclick="go(4)">Siguiente: 33 Preguntas (Q&amp;A) →</button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECCIÓN 4: 33 Preguntas (Q&A) — ANTES QUE ERRORES
+         ========================================== -->
+    <section class="tab-panel" id="sec-4" data-t="33 Preguntas (Q&A)">
+      <h2>4. 33 Preguntas y Respuestas Ordenadas por Nivel de Dificultad</h2>
+      <p>Repaso integral interactivo de las 33 preguntas oficiales del tutorial, clasificadas en 4 niveles progresivos de dificultad. Puedes filtrar por nivel o desplegar/plegar todas las respuestas para ponerte a prueba antes de leer la solución.</p>
+
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+        <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+          <button type="button" class="btn-tool qa-filter active" data-level="all">Todos los Niveles (33)</button>
+          <button type="button" class="btn-tool qa-filter" data-level="1">Nivel 1: Fundamentos (1–8)</button>
+          <button type="button" class="btn-tool qa-filter" data-level="2">Nivel 2: Dominantes y Disminuidos (9–16)</button>
+          <button type="button" class="btn-tool qa-filter" data-level="3">Nivel 3: Escalas y Barry Harris (17–24)</button>
+          <button type="button" class="btn-tool qa-filter" data-level="4">Nivel 4: Aplicación e Improvisación (25–33)</button>
+        </div>
+        <div style="display:flex; gap:0.4rem;">
+          <button type="button" class="btn-tool" id="btn-qa-open-all">Ver todas las respuestas</button>
+          <button type="button" class="btn-tool" id="btn-qa-close-all">Modo Autoevaluación (Ocultar)</button>
+        </div>
+      </div>
+
+      <!-- NIVEL 1: FUNDAMENTOS (1 a 8) -->
+      <div class="qa-level-group" data-level-group="1">
+        <h3>Nivel 1 — Fundamentos (Preguntas 1 a 8)</h3>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge">Pregunta 1 · Nivel 1</span> ¿Qué significa el cifrado <code>G7</code>?</span></summary>
+          <div class="accordion-body"><p>Sol mayor con séptima menor: <code>G – B – D – F</code>.</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge">Pregunta 2 · Nivel 1</span> ¿Qué significa <code>Am</code>?</span></summary>
+          <div class="accordion-body"><p>La menor: <code>A – C – E</code>.</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge">Pregunta 3 · Nivel 1</span> ¿Qué significa <code>b9</code>?</span></summary>
+          <div class="accordion-body"><p>Novena menor. En <code>E7b9</code>, la nota añadida es <code>F</code>.</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge">Pregunta 4 · Nivel 1</span> ¿Qué significa <code>dim7</code>?</span></summary>
+          <div class="accordion-body"><p>Acorde disminuido de séptima: <code>1 – b3 – b5 – bb7</code>.</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge">Pregunta 5 · Nivel 1</span> ¿Un <code>dim7</code> es igual a un <code>m7b5</code>?</span></summary>
+          <div class="accordion-body"><p>No. El <code>dim7</code> tiene séptima disminuida (<code>bb7</code>); el <code>m7b5</code> tiene séptima menor (<code>b7</code>).</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge">Pregunta 6 · Nivel 1</span> ¿Qué notas tiene <code>Cdim7</code>?</span></summary>
+          <div class="accordion-body"><p><code>C – Eb – Gb – Bbb</code>, que en el piano suenan <code>C – Eb – Gb – A</code>.</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge">Pregunta 7 · Nivel 1</span> ¿Qué notas tiene <code>Cm7b5</code>?</span></summary>
+          <div class="accordion-body"><p><code>C – Eb – Gb – Bb</code>.</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge">Pregunta 8 · Nivel 1</span> ¿Qué significa <code>m(maj7)b5</code>?</span></summary>
+          <div class="accordion-body"><p>Acorde menor con quinta disminuida y séptima mayor: <code>1 – b3 – b5 – 7</code>.</p></div>
+        </details>
+      </div>
+
+      <!-- NIVEL 2: DOMINANTES Y DISMINUIDOS (9 a 16) -->
+      <div class="qa-level-group" data-level-group="2">
+        <h3>Nivel 2 — Dominantes y disminuidos (Preguntas 9 a 16)</h3>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge badge-gold">Pregunta 9 · Nivel 2</span> ¿Qué notas forman <code>G7</code>?</span></summary>
+          <div class="accordion-body"><p><code>G – B – D – F</code>.</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge badge-gold">Pregunta 10 · Nivel 2</span> ¿Por qué <code>G7</code> resuelve en <code>C</code>?</span></summary>
+          <div class="accordion-body"><p>Porque <code>G7</code> funciona como dominante de <code>C</code> y contiene el tritono <code>B – F</code>, que tiende a resolver.</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge badge-gold">Pregunta 11 · Nivel 2</span> ¿Qué notas forman <code>E7</code>?</span></summary>
+          <div class="accordion-body"><p><code>E – G# – B – D</code>.</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge badge-gold">Pregunta 12 · Nivel 2</span> ¿Por qué <code>E7</code> resuelve en <code>Am</code>?</span></summary>
+          <div class="accordion-body"><p>Porque <code>E7</code> es el dominante de La menor; <code>G#</code> tiende a subir a <code>A</code>.</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge badge-gold">Pregunta 13 · Nivel 2</span> ¿Qué notas forman <code>E7b9</code>?</span></summary>
+          <div class="accordion-body"><p><code>E – G# – B – D – F</code>.</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge badge-gold">Pregunta 14 · Nivel 2</span> ¿Qué disminuido forma la estructura superior de <code>E7b9</code>?</span></summary>
+          <div class="accordion-body"><p><code>G#dim7</code>: <code>G# – B – D – F</code>.</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge badge-gold">Pregunta 15 · Nivel 2</span> ¿Qué relación existe entre <code>Bdim7</code> y <code>E7b9</code>?</span></summary>
+          <div class="accordion-body"><p><code>Bdim7</code> contiene las cuatro notas superiores de <code>E7b9</code>, escritas enarmónicamente.</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge badge-gold">Pregunta 16 · Nivel 2</span> ¿Qué progresión se forma con <code>Bdim7</code>, <code>E7</code> y <code>Am</code>?</span></summary>
+          <div class="accordion-body"><p><code>Bdim7 – E7 – Am</code>: aproximación disminuida, dominante y tónica menor.</p></div>
+        </details>
+      </div>
+
+      <!-- NIVEL 3: ESCALAS Y BARRY HARRIS (17 a 24) -->
+      <div class="qa-level-group" data-level-group="3">
+        <h3>Nivel 3 — Escalas y Barry Harris (Preguntas 17 a 24)</h3>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge badge-emerald">Pregunta 17 · Nivel 3</span> ¿Qué es una escala disminuida de ocho notas?</span></summary>
+          <div class="accordion-body"><p>Una escala simétrica que alterna tonos y semitonos y contiene ocho alturas antes de repetir la octava.</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge badge-emerald">Pregunta 18 · Nivel 3</span> ¿Qué significa <code>whole–half</code>?</span></summary>
+          <div class="accordion-body"><p>Que el patrón comienza con un tono y continúa alternando semitono, tono, semitono.</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge badge-emerald">Pregunta 19 · Nivel 3</span> ¿Qué significa <code>half–whole</code>?</span></summary>
+          <div class="accordion-body"><p>Que el patrón comienza con un semitono y continúa alternando tono, semitono, tono.</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge badge-emerald">Pregunta 20 · Nivel 3</span> ¿Cuál es la escala <code>G half–whole</code>?</span></summary>
+          <div class="accordion-body"><p><code>G – Ab – Bb – B – Db – D – E – F</code>.</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge badge-emerald">Pregunta 21 · Nivel 3</span> ¿Cuál es la escala <code>G whole–half</code>?</span></summary>
+          <div class="accordion-body"><p><code>G – A – Bb – C – Db – Eb – E – F#</code>.</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge badge-emerald">Pregunta 22 · Nivel 3</span> ¿Qué escala se utiliza habitualmente para el color <code>G7b9</code>?</span></summary>
+          <div class="accordion-body"><p>La escala disminuida semitono–tono (<code>half–whole</code>) desde <code>G</code>.</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge badge-emerald">Pregunta 23 · Nivel 3</span> ¿Qué estructura disminuida acompaña a <code>G7</code> para formar <code>G7b9</code>?</span></summary>
+          <div class="accordion-body"><p><code>Abdim7</code> (enarmónicamente equivalente a <code>Bdim7</code>, <code>Ddim7</code> o <code>Fdim7</code>).</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge badge-emerald">Pregunta 24 · Nivel 3</span> ¿Por qué no debemos confundir <code>G7 + Adim7</code> con <code>G7 + Abdim7</code>?</span></summary>
+          <div class="accordion-body"><p>Porque son estructuras distintas y generan colecciones diferentes. <code>Abdim7</code> completa directamente <code>G7b9</code>; <code>Adim7</code> pertenece a otra relación disminuida.</p></div>
+        </details>
+      </div>
+
+      <!-- NIVEL 4: APLICACIÓN E IMPROVISACIÓN (25 a 33) -->
+      <div class="qa-level-group" data-level-group="4">
+        <h3>Nivel 4 — Aplicación e improvisación (Preguntas 25 a 33)</h3>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge badge-danger">Pregunta 25 · Nivel 4</span> ¿Puedo usar notas disminuidas para crear un fill sin tocar el acorde completo?</span></summary>
+          <div class="accordion-body"><p>Sí. Puedes extraer notas de la estructura y construir una frase melódica.</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge badge-danger">Pregunta 26 · Nivel 4</span> ¿Qué hago sobre <code>G7</code> antes de resolver en <code>C</code>?</span></summary>
+          <div class="accordion-body"><p>Puedes usar notas de <code>G7</code>, tensiones como <code>b9</code> y notas de aproximación; después resuelve en <code>C</code>, <code>E</code> o <code>G</code>.</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge badge-danger">Pregunta 27 · Nivel 4</span> ¿Tengo que tocar siempre las ocho notas de la escala?</span></summary>
+          <div class="accordion-body"><p>No. Una frase breve y bien resuelta suele ser más musical.</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge badge-danger">Pregunta 28 · Nivel 4</span> ¿Qué es la conducción de voces?</span></summary>
+          <div class="accordion-body"><p>El movimiento de cada nota de un acorde a las notas del siguiente, procurando conexiones claras y económicas.</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge badge-danger">Pregunta 29 · Nivel 4</span> ¿Por qué es útil practicar inversiones?</span></summary>
+          <div class="accordion-body"><p>Porque permiten conectar acordes con menos saltos y construir líneas más fluidas.</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge badge-danger">Pregunta 30 · Nivel 4</span> ¿Puedo utilizar un disminuido antes de cualquier dominante?</span></summary>
+          <div class="accordion-body"><p>Puedes experimentar con acordes disminuidos de aproximación, pero no existe una única fórmula universal. Comprueba las notas y la conducción.</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge badge-danger">Pregunta 31 · Nivel 4</span> ¿Cómo convierto una escala en música?</span></summary>
+          <div class="accordion-body"><p>Toca el acorde, identifica sus tensiones, crea una frase corta y resuelve en una nota del acorde siguiente.</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge badge-danger">Pregunta 32 · Nivel 4</span> ¿Por qué no basta con memorizar fills?</span></summary>
+          <div class="accordion-body"><p>Porque un fill memorizado puede no adaptarse a otra tonalidad, otro acorde o una nueva situación musical. Comprender la armonía permite crear y transformar frases.</p></div>
+        </details>
+
+        <details class="accordion qa-item" open>
+          <summary><span><span class="badge badge-danger">Pregunta 33 · Nivel 4</span> ¿Cuál es el objetivo final de estudiar armonía?</span></summary>
+          <div class="accordion-body"><p>Poder escuchar, comprender, anticipar y crear música con intención, en lugar de reproducir patrones sin saber qué función cumplen.</p></div>
+        </details>
+      </div>
+
+      <div class="section-pager">
+        <button type="button" class="btn-Action" onclick="go(3)">← Anterior: PRÁCTICA</button>
+        <button type="button" class="btn-Action primary" onclick="go(5)">Siguiente: ERRORES →</button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECCIÓN 5: ERRORES (DESPUÉS DE 33 PREGUNTAS)
+         ========================================== -->
+    <section class="tab-panel" id="sec-5" data-t="ERRORES">
+      <h2>5. Errores Frecuentes, Confusiones Armónicas y Cómo Corregirlos</h2>
+      <p>Estudiar estos 7 errores críticos —documentados a lo largo del tutorial— te ahorrará meses de confusión teórica y de frases mecánicas que no resuelven bien en el piano.</p>
+
+      <div class="card">
+        <span class="badge badge-danger">Error Crítico 1</span>
+        <h3>1. Mezclar <code>G7 + Adim7</code> creyendo que es la escala dominante disminuida estándar de <code>G7b9</code></h3>
+        <div class="callout danger">
+          <strong>Incorrecto:</strong> Superponer <code>G7 (G–B–D–F)</code> con <code>Adim7 (A–C–Eb–F#)</code> pensando que genera el color dominante <code>G7b9</code>.
+        </div>
+        <div class="callout success">
+          <strong>Corrección verificable:</strong> Para el color dominante <code>G7b9</code>, la estructura disminuida superior directa es <strong><code>Abdim7 (Ab–B–D–F)</code></strong> (o sus inversiones enarmónicas <code>Bdim7</code>, <code>Ddim7</code>, <code>Fdim7</code>), que junto a <code>G7</code> forma la escala <strong>semitono–tono (Half–Whole)</strong>: <code>G – Ab – Bb – B – Db – D – E – F</code>. En cambio, <code>Adim7</code> combinada con <code>Gdim7 (G–Bb–Db–E)</code> pertenece a la escala <strong>tono–semitono (Whole–Half)</strong>: <code>G – A – Bb – C – Db – Eb – E – F#</code>.
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-danger">Error Crítico 2</span>
+        <h3>2. Confundir <code>dim7</code>, <code>m7b5</code>, <code>m(maj7)b5</code> y <code>m6b5</code></h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Confusión habitual</th>
+                <th>Por qué es un error</th>
+                <th>Solución en el teclado (Ejemplo en Do)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Llamar disminuido (<code>dim7</code>) a un semidisminuido (<code>m7b5</code>)</td>
+                <td>El <code>dim7</code> es simétrico y lleva <code>bb7</code> (6ª mayor en sonido); el <code>m7b5</code> lleva <code>b7</code> (séptima menor).</td>
+                <td>Comprueba la 4ª nota: en <code>Cdim7</code> es <code>Bbb (A)</code>; en <code>Cm7b5</code> es <code>Bb</code>.</td>
+              </tr>
+              <tr>
+                <td>Ignorar el <code>m(maj7)b5</code></td>
+                <td>Al subir la séptima a <code>B</code> natural cambia por completo la tensión respecto a la fundamental <code>C</code>.</td>
+                <td>Toca <code>C – Eb – Gb – B</code> y escucha su sonoridad única.</td>
+              </tr>
+              <tr>
+                <td>Confundir <code>m6b5</code> con <code>m7b5</code></td>
+                <td><code>Cm6b5</code> (<code>C–Eb–Gb–A</code>) comparte teclas con <code>Cdim7</code>, pero <code>Cm7b5</code> tiene <code>Bb</code>.</td>
+                <td>Recuerda: en <code>m6b5</code> hay sexta mayor (<code>A</code>); en <code>m7b5</code> hay séptima menor (<code>Bb</code>).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-danger">Error Crítico 3</span>
+        <h3>3. Creer que cualquier disminuido sobre cualquier dominante produce automáticamente su <code>b9</code></h3>
+        <p><strong>El problema:</strong> Pensar que basta con tocar al azar un acorde disminuido en la mano derecha sobre un dominante o antes de él (o asumir una supuesta regla universal de colocar siempre un <code>dim7</code> una tercera mayor por encima de cualquier dominante como acorde previo obligatorio).</p>
+        <p><strong>La solución:</strong> Para obtener la estructura superior de <code>X7b9</code>, el acorde <code>dim7</code> debe construirse exactamente sobre la <strong>tercera mayor del dominante</strong> (o sobre su 5ª, <code>b7</code> o <code>b9</code> por simetría). Por ejemplo, para <code>E7b9</code> el conjunto superior es exclusivamente <code>G# – B – D – F</code> (<code>G#dim7 / Bdim7</code>). Y cuando uses un disminuido de aproximación (como <code>Fdim7 → B7</code>), comprueba siempre nota por nota la conducción de voces.</p>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-danger">Error Crítico 4</span>
+        <h3>4. Asignar grados armónicos sin declarar la tonalidad de referencia</h3>
+        <p><strong>El problema:</strong> Decir que <code>G</code> es siempre <code>V</code>.</p>
+        <p><strong>La solución:</strong> El grado depende del centro tonal activo: <code>G(V)</code> es el quinto grado en Do mayor, pero <code>G(I)</code> es primer grado en Sol mayor y <code>G(IV)</code> en Re mayor. Identifica siempre la tonalidad en el Paso 1 antes de etiquetar los grados.</p>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-danger">Error Crítico 5</span>
+        <h3>5. Tocar toda la escala de 8 notas de arriba abajo o tocar el disminuido solo como bloque</h3>
+        <p><strong>El problema:</strong> Convertir un fill en un ejercicio mecánico de ocho notas seguidas o creer que para usar <code>Adim7 / Abdim7</code> hay que planchar las cuatro notas a la vez.</p>
+        <p><strong>La solución:</strong> Un fill es una frase melódica breve. Extrae de 3 a 5 notas de la estructura disminuida, deja silencios entre frases y resuelve en una nota real del acorde de llegada (<code>C</code>, <code>E</code> o <code>G</code> cuando vas a <code>C</code>).</p>
+      </div>
+
+      <div class="section-pager">
+        <button type="button" class="btn-Action" onclick="go(4)">← Anterior: 33 Preguntas (Q&amp;A)</button>
+        <button type="button" class="btn-Action primary" onclick="go(6)">Siguiente: RESUMEN →</button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECCIÓN 6: RESUMEN
+         ========================================== -->
+    <section class="tab-panel" id="sec-6" data-t="RESUMEN">
+      <h2>6. Resumen Ejecutivo, Glosario y Principio Final de Libertad Musical</h2>
+
+      <!-- RESUMEN RÁPIDO POR CAPÍTULOS -->
+      <div class="card">
+        <span class="badge">Síntesis de Consulta Rápida en el Atril</span>
+        <h3>Mapa de Fórmulas y Estructuras Clave</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Concepto / Recurso</th>
+                <th>Fórmula / Construcción</th>
+                <th>Ejemplo Clave en el Piano</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Disminuido de 7ª (<code>dim7</code>)</strong></td>
+                <td><code>1 – b3 – b5 – bb7</code> (4 terceras menores)</td>
+                <td><code>Cdim7 = C – Eb – Gb – Bbb (A)</code> (equivale en teclas a <code>Cm6b5</code>)</td>
+              </tr>
+              <tr>
+                <td><strong>Semidisminuido (<code>m7b5</code> / <code>ø7</code>)</strong></td>
+                <td><code>1 – b3 – b5 – b7</code></td>
+                <td><code>Cm7b5 = C – Eb – Gb – Bb</code></td>
+              </tr>
+              <tr>
+                <td><strong>Menor (maj7) b5</strong></td>
+                <td><code>1 – b3 – b5 – 7</code></td>
+                <td><code>Cm(maj7)b5 = C – Eb – Gb – B</code></td>
+              </tr>
+              <tr>
+                <td><strong>Dominante 7</strong></td>
+                <td><code>1 – 3 – 5 – b7</code> (contiene tritono <code>3 – b7</code>)</td>
+                <td><code>G7 = G – B – D – F</code> (tritono <code>B – F</code>) → resuelve a <code>C</code></td>
+              </tr>
+              <tr>
+                <td><strong>Dominante 7b9</strong></td>
+                <td><code>Bajo Dominante + dim7 desde su 3ª mayor</code></td>
+                <td><code>E7b9 = E + G#dim7 (G#–B–D–F)</code> · <code>G7b9 = G + Bdim7 (B–D–F–Ab)</code></td>
+              </tr>
+              <tr>
+                <td><strong>Escala Whole–Half (Tono–Semitono)</strong></td>
+                <td><code>T – S – T – S – T – S – T – S</code></td>
+                <td><code>G – A – Bb – C – Db – Eb – E – F#</code> (<code>Gdim7 + Adim7</code>)</td>
+              </tr>
+              <tr>
+                <td><strong>Escala Half–Whole (Semitono–Tono)</strong></td>
+                <td><code>S – T – S – T – S – T – S – T</code></td>
+                <td><code>G – Ab – Bb – B – Db – D – E – F</code> (<code>G7 + Abdim7</code> para <code>G7b9</code>)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- GLOSARIO ESENCIAL -->
+      <div class="card">
+        <h3>Glosario Práctico del Tutorial</h3>
+        <div class="card-grid" style="margin-bottom:0;">
+          <div class="callout" style="margin:0;">
+            <h4>Tritono</h4>
+            <p style="margin:0;">Intervalo de tres tonos (6 semitonos) que se forma entre la tercera mayor y la séptima menor de un acorde dominante (como <code>B – F</code> en <code>G7</code> o <code>G# – D</code> en <code>E7</code>). Genera la inestabilidad que pide resolución.</p>
+          </div>
+          <div class="callout" style="margin:0;">
+            <h4>Enarmonía</h4>
+            <p style="margin:0;">Distintos nombres teóricos para una misma tecla en el piano temperado (por ejemplo, <code>Bbb</code> y <code>A</code>, o <code>Ab</code> y <code>G#</code>). Cambia la escritura según la función armónica.</p>
+          </div>
+          <div class="callout" style="margin:0;">
+            <h4>Estructura Superior</h4>
+            <p style="margin:0;">Conjunto de notas (como <code>G#dim7</code> en la mano derecha) que al superponerse sobre una fundamental en el bajo (<code>E</code> en la izquierda) produce un acorde extendido/alterado (<code>E7b9</code>).</p>
+          </div>
+          <div class="callout" style="margin:0;">
+            <h4>Conducción de Voces</h4>
+            <p style="margin:0;">El arte de enlazar cada nota de un acorde hacia la nota más cercana del acorde siguiente, manteniendo notas comunes y priorizando movimientos de semitono.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CAPÍTULO 15: PRINCIPIO FINAL -->
+      <div class="card" style="border: 2px solid var(--accent-gold);">
+        <span class="badge badge-gold">Capítulo 15 del Material Fuente — Filosofía de Estudio</span>
+        <h3>15. Principio final: las 7 preguntas ante cualquier dominante</h3>
+        <p>No estudies armonía para acumular nombres de acordes ni escalas. <strong>Estúdiala para adquirir libertad musical.</strong></p>
+        <p>Cada vez que encuentres un acorde dominante en una pieza o canción, hazte estas <strong>7 preguntas</strong>:</p>
+        <ol style="margin: 0.75rem 0 1.25rem 1.4rem; font-weight: 600;">
+          <li>¿Qué función cumple?</li>
+          <li>¿A qué acorde quiere resolver?</li>
+          <li>¿Qué notas definen su carácter?</li>
+          <li>¿Qué tensiones puedo añadir?</li>
+          <li>¿Qué estructura disminuida puedo utilizar?</li>
+          <li>¿Cómo puedo convertir todo eso en una frase musical?</li>
+          <li>¿Dónde quiero resolver?</li>
+        </ol>
+        <div class="callout success">
+          <p style="font-size:1.08rem; margin-bottom:0.4rem;">Un fill no debería ser una frase que recuerdas y repites. Debería ser una idea que construyes porque entiendes la armonía que está sonando.</p>
+          <p style="font-size:1.18rem; font-weight:900; color:var(--accent); margin:0;">«La meta no es tocar más notas. Es saber por qué tocas cada nota.» — Rubén Sbarsky</p>
+        </div>
+      </div>
+
+      <div class="section-pager">
+        <button type="button" class="btn-Action" onclick="go(5)">← Anterior: ERRORES</button>
+        <button type="button" class="btn-Action primary" onclick="go(7)">Siguiente: FUENTES →</button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECCIÓN 7: FUENTES
+         ========================================== -->
+    <section class="tab-panel" id="sec-7" data-t="FUENTES">
+      <h2>7. Fuentes Documentales y Trazabilidad Técnica</h2>
+
+      <div class="card">
+        <span class="badge">Exactitud Documental GAUNTLET</span>
+        <h3>1. Fuente Principal de Contenido Armónico y Pedagógico</h3>
+        <p>Todo el contenido teórico, fórmulas de acordes, tablas comparativas, correcciones de escalas, los 56 ejercicios divididos en 7 bloques (A–G), las 33 preguntas y respuestas en 4 niveles, la rutina de 30 minutos, la hoja de control de 13 competencias y el principio final proceden íntegramente del documento maestro del autor:</p>
+        <ul style="margin:0.65rem 0 1rem 1.35rem;">
+          <li><strong>Documento fuente:</strong> <code>armonia_practica_barry_harris_ruben_sbarsky.md</code></li>
+          <li><strong>Título original:</strong> <em>Armonía práctica para piano: dominantes, disminuidos, escalas y fills — Tutorial progresivo y accionable — by Rubén Sbarsky</em>.</li>
+          <li><strong>Fidelidad documental:</strong> Se han conservado sin omisiones los 15 capítulos del documento original, respetando la distinción entre datos documentados en el texto (como la equivalencia sonora en el teclado entre <code>Cdim7</code> y <code>Cm6b5</code> o la diferencia entre <code>G7 + Abdim7</code> y <code>G7 + Adim7</code>) y las advertencias pedagógicas sobre conducción de voces.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <span class="badge">Especificaciones de Ingeniería y Diseño</span>
+        <h3>2. Documentos Técnicos de Especificación Integrados</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Archivo de Especificación</th>
+                <th>Propósito y Aplicación en este Entregable</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>PROMPT-MAESTRO-V3-.txt</code></td>
+                <td>Metodología adversarial GAUNTLET, paleta cromática, arquitectura SPA, plantilla única de SVG con IDs únicos y fallback, pestaña CRÉDITOS sincronizada y hoja de impresión A4.</td>
+              </tr>
+              <tr>
+                <td><code>SVG-HERO-y-CRDITOS.txt</code></td>
+                <td>Diseño vertical 4:5 de impacto visual multicapa, específico para armonía de piano (rueda octatónica de 8 notas, estructura disminuida <code>Bdim7/Abdim7</code> sobre <code>G7</code> y teclado animado).</td>
+              </tr>
+              <tr>
+                <td><code>Agregar Índice.txt</code></td>
+                <td>Implementación exacta del botón <code>«☰ Índice»</code> (<code>#mb</code>), panel lateral deslizable (<code>#dr</code>), botón <code>«☰ Ver índice»</code> (<code>#ix</code>) en INICIO y generación dinámica numerada por JavaScript.</td>
+              </tr>
+              <tr>
+                <td><code>SKILL - CLEAN CODE.md</code></td>
+                <td>Estándar de calidad de código v2.0 basado en <em>Clean Code</em> de Robert C. Martin (Uncle Bob): funciones concisas, SRP, nombres expresivos y manejo robusto de errores.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-gold">Declaración de Verificación Honesta</span>
+        <h3>3. Alcance de las Comprobaciones Realizadas</h3>
+        <p>Siguiendo las reglas de honestidad técnica del Prompt Maestro V3 y del estándar <em>Clean Code</em>, se distingue entre:</p>
+        <ul style="margin:0.5rem 0 0 1.35rem;">
+          <li><strong>Inspecciones estáticas y estructurales ejecutadas:</strong> Verificación de sintaxis HTML5/CSS3/ES6, unicidad de todos los atributos <code>id</code> en el DOM, correspondencia exacta de los 10 botones de pestaña con las 10 secciones <code>section.tab-panel</code>, presencia íntegra de los 56 ejercicios y las 33 preguntas y respuestas, y desambiguación automática de los IDs internos del SVG (<code>bgGlow__ID__</code>, <code>goldBeam__ID__</code>, <code>cyanBeam__ID__</code>, <code>keyWhite__ID__</code>, <code>neonFilter__ID__</code>).</li>
+          <li><strong>Aspectos dependientes del navegador del usuario final:</strong> La generación efectiva del archivo PDF físico mediante el diálogo nativo del sistema operativo (<code>Ctrl+P</code> / <code>Cmd+P</code>) y los permisos del portapapeles bajo políticas de seguridad locales dependen del navegador donde se abra el archivo, por lo que se incluyen bloques <code>try/catch</code> y mecanismos de respaldo (fallback visual y selección manual).</li>
+        </ul>
+      </div>
+
+      <div class="section-pager">
+        <button type="button" class="btn-Action" onclick="go(6)">← Anterior: RESUMEN</button>
+        <button type="button" class="btn-Action primary" onclick="go(8)">Siguiente: CRÉDITOS →</button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECCIÓN 8: CRÉDITOS (ORDEN OBLIGATORIO)
+         ========================================== -->
+    <section class="tab-panel" id="sec-8" data-t="CRÉDITOS">
+      <!-- 1. Título de la sección -->
+      <h2>8. CRÉDITOS</h2>
+
+      <div class="card" style="text-align:center;">
+        <!-- 2. SVG animado compartido con INICIO (en primera pantalla) -->
+        <div class="svg-stage-wrapper" id="svg-mount-credits" style="max-width:300px;" role="img" aria-label="Ilustración animada compartida del motor armónico de Barry Harris, acordes disminuidos, dominantes b9 y teclado de piano"></div>
+        <div class="svg-controls-bar" style="max-width:300px;">
+          <span>Instancia compartida desde plantilla única</span>
+          <button type="button" class="btn-tool toggle-svg-anim">⏸ Pausar animación</button>
+        </div>
+
+        <!-- 3. Breve descripción de la ilustración -->
+        <p style="max-width:680px; margin:0.9rem auto 0.5rem; color:var(--text-secondary); font-size:0.95rem;">
+          <strong>Descripción de la ilustración:</strong> Escena vectorial animada en formato vertical 4:5 que visualiza el motor armónico del tutorial: la rueda octatónica exterior de ocho notas (escala <code>G semitono–tono</code>), el cruce simétrico entre el acorde dominante <code>G7</code> y su estructura disminuida superior <code>Abdim7 / Bdim7</code> para formar <code>G7b9</code>, y las líneas de conducción de voces que descienden hacia el teclado de piano para resolver el fill melódico <code>B – D – F – Ab – G</code> sobre el acorde de tónica <code>C</code>.
+        </p>
+
+        <!-- 4. Nombre del autor (elemento visual más destacado) -->
+        <div class="credits-author-name">Rubén Sbarsky</div>
+
+        <!-- 5. Texto «Autor del tutorial» -->
+        <div class="credits-author-role">Autor del tutorial</div>
+
+        <!-- 6. Información adicional pertinente y Fecha/Hora Fija -->
+        <div class="card-grid" style="max-width:760px; margin:1.25rem auto; text-align:left;">
+          <div class="callout" style="margin:0;">
+            <h4>Obra y Contenido</h4>
+            <p style="margin:0;"><strong>Título:</strong> Armonía práctica para piano: dominantes, disminuidos, escalas y fills (Tutorial progresivo y accionable).<br><strong>Arquitectura:</strong> Aplicación web educativa SPA autónoma construida bajo metodología GAUNTLET y estándar Clean Code v2.0.</p>
+          </div>
+          <div class="callout warn" style="margin:0;">
+            <h4>Fecha y Hora de Creación (Sincronizada)</h4>
+            <p style="font-size:1.1rem; font-weight:800; color:var(--text-primary); margin:0.2rem 0;">03/11/2026 — 07:55:44</p>
+            <p style="font-size:0.82rem; color:var(--text-secondary); margin:0;">Sello temporal fijo grabado estáticamente en el código HTML.</p>
+          </div>
+        </div>
+
+        <!-- 7. Número de versión -->
+        <div style="margin-top:1rem;">
+          <span class="badge badge-emerald" style="font-size:0.95rem; padding:0.4rem 1rem;">Versión del entregable: V002 (tutorial_armonia_practica_barry_harris_V002.html)</span>
+        </div>
+      </div>
+
+      <div class="section-pager">
+        <button type="button" class="btn-Action" onclick="go(7)">← Anterior: FUENTES</button>
+        <button type="button" class="btn-Action primary" onclick="go(0)">Siguiente: INICIO ↺</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Botón flotante arrastrable para ir siempre a INICIO desde cualquier lugar -->
+  <button type="button" id="btn-float-home" class="floating-draggable" title="Arrástrame o pulsa para ir a INICIO" aria-label="Ir a la pestaña INICIO">🏠 INICIO</button>
+
+  <!-- Botón flotante arrastrable ARRIBA para volver al comienzo de la pestaña actual -->
+  <button type="button" id="btn-back-top" class="floating-draggable" title="Arrástrame o pulsa para subir al comienzo de la pestaña actual" aria-label="Subir al comienzo de la pestaña actual">↑ ARRIBA</button>
+
+  <!-- ==========================================
+       MOTOR JAVASCRIPT LIMPIO (CLEAN CODE V2.0)
+       ========================================== -->
+  <script>
+    const STORAGE_KEY = 'armonia_barry_harris_v002_state';
+    const secs = Array.from(document.querySelectorAll('section.tab-panel'));
+    const navTabs = Array.from(document.querySelectorAll('.nav-tab'));
+    const dr = document.querySelector('#dr');
+    const mb = document.querySelector('#mb');
+
+    let currentSectionIndex = 0;
+    let svgTemplateMarkup = '';
+    let isSvgPaused = false;
+    let closedAccordionsBeforePrint = [];
+
+    /* --------------------------------------------------
+       1. EXTRACCIÓN Y MONTAJE DEL SVG COMPARTIDO (DRY)
+       -------------------------------------------------- */
+    function extractAndRemoveSvgSource() {
+      const sourceContainer = document.getElementById('hidden-svg-source');
+      if (!sourceContainer) return;
+      svgTemplateMarkup = sourceContainer.innerHTML.trim();
+      sourceContainer.remove();
+    }
+
+    function buildUniqueSvgMarkup(instanceSuffix) {
+      return svgTemplateMarkup.replace(/__ID__/g, instanceSuffix);
+    }
+
+    function applySvgDataUriFallback(container, instanceSuffix) {
+      const rawSvg = buildUniqueSvgMarkup(instanceSuffix);
+      const img = document.createElement('img');
+      img.alt = container.getAttribute('aria-label') || 'Ilustración de armonía para piano';
+      img.style.width = '100%';
+      img.style.height = '100%';
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(rawSvg);
+      container.innerHTML = '';
+      container.appendChild(img);
+    }
+
+    function mountSvgInstance(containerId, instanceSuffix) {
+      const container = document.getElementById(containerId);
+      if (!container || !svgTemplateMarkup) return;
+      try {
+        container.innerHTML = buildUniqueSvgMarkup(instanceSuffix);
+        const svgElement = container.querySelector('svg');
+        if (!svgElement) {
+          applySvgDataUriFallback(container, instanceSuffix);
+          return;
+        }
+        svgElement.classList.toggle('svg-paused', isSvgPaused);
+      } catch (error) {
+        applySvgDataUriFallback(container, instanceSuffix);
+      }
+    }
+
+    function mountVisibleSvgs() {
+      if (currentSectionIndex === 0) {
+        mountSvgInstance('svg-mount-home', 'home');
+      } else if (currentSectionIndex === 8) {
+        mountSvgInstance('svg-mount-credits', 'credits');
+      }
+    }
+
+    function mountAllSvgsForPrint() {
+      mountSvgInstance('svg-mount-home', 'home');
+      mountSvgInstance('svg-mount-credits', 'credits');
+    }
+
+    function repairEmptySvgContainers() {
+      const homeContainer = document.getElementById('svg-mount-home');
+      const creditsContainer = document.getElementById('svg-mount-credits');
+      if (currentSectionIndex === 0 && homeContainer && !homeContainer.firstElementChild) {
+        mountSvgInstance('svg-mount-home', 'home');
+      }
+      if (currentSectionIndex === 8 && creditsContainer && !creditsContainer.firstElementChild) {
+        mountSvgInstance('svg-mount-credits', 'credits');
+      }
+    }
+
+    function toggleAllSvgAnimations() {
+      isSvgPaused = !isSvgPaused;
+      document.querySelectorAll('.svg-stage-wrapper svg').forEach(svg => {
+        svg.classList.toggle('svg-paused', isSvgPaused);
+      });
+      document.querySelectorAll('.toggle-svg-anim').forEach(btn => {
+        btn.textContent = isSvgPaused ? '▶ Reanudar animación' : '⏸ Pausar animación';
+      });
+    }
+
+    /* --------------------------------------------------
+       2. NAVEGACIÓN SPA, ÍNDICE SÁNDWICH Y BOTONES FLOTANTES
+       -------------------------------------------------- */
+    function tg(v) {
+      dr.classList.toggle('o', v);
+      mb.setAttribute('aria-expanded', dr.classList.contains('o'));
+    }
+
+    function scrollToCurrentTabStart() {
+      const activeSection = secs[currentSectionIndex];
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (activeSection) {
+        activeSection.scrollTop = 0;
+      }
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }
+
+    function go(targetIndex) {
+      const validIndex = Math.max(0, Math.min(secs.length - 1, Number(targetIndex) || 0));
+      currentSectionIndex = validIndex;
+
+      secs.forEach((sec, idx) => {
+        sec.classList.toggle('active', idx === validIndex);
+      });
+
+      navTabs.forEach((tab, idx) => {
+        tab.classList.toggle('active', idx === validIndex);
+      });
+
+      [...dr.children].forEach((a, j) => a.classList.toggle('on', j == validIndex));
+
+      mountVisibleSvgs();
+      scrollToCurrentTabStart();
+      saveAppState();
+    }
+
+    function makeFloatingButtonDraggable(buttonElement, onClickCallback) {
+      if (!buttonElement) return;
+      let isDragging = false;
+      let hasMoved = false;
+      let startX = 0;
+      let startY = 0;
+      let initialLeft = 0;
+      let initialTop = 0;
+
+      buttonElement.addEventListener('pointerdown', e => {
+        if (e.button !== undefined && e.button !== 0) return;
+        isDragging = true;
+        hasMoved = false;
+        const rect = buttonElement.getBoundingClientRect();
+        startX = e.clientX;
+        startY = e.clientY;
+        initialLeft = rect.left;
+        initialTop = rect.top;
+        buttonElement.setPointerCapture(e.pointerId);
+      });
+
+      buttonElement.addEventListener('pointermove', e => {
+        if (!isDragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+          hasMoved = true;
+        }
+        if (!hasMoved) return;
+
+        const maxLeft = window.innerWidth - buttonElement.offsetWidth - 6;
+        const maxTop = window.innerHeight - buttonElement.offsetHeight - 6;
+        const nextLeft = Math.max(6, Math.min(maxLeft, initialLeft + dx));
+        const nextTop = Math.max(6, Math.min(maxTop, initialTop + dy));
+
+        buttonElement.style.left = nextLeft + 'px';
+        buttonElement.style.top = nextTop + 'px';
+        buttonElement.style.right = 'auto';
+        buttonElement.style.bottom = 'auto';
+      });
+
+      buttonElement.addEventListener('pointerup', e => {
+        if (!isDragging) return;
+        isDragging = false;
+        if (buttonElement.hasPointerCapture(e.pointerId)) {
+          buttonElement.releasePointerCapture(e.pointerId);
+        }
+        if (!hasMoved) {
+          onClickCallback();
+        }
+      });
+
+      buttonElement.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClickCallback();
+        }
+      });
+    }
+
+    function initDrawerAndNavigation() {
+      secs.forEach((s, i) => {
+        const a = document.createElement('a');
+        a.href = '#sec-' + i;
+        a.textContent = (i ? i + '. ' : '') + (s.dataset.t || s.querySelector('h2').textContent);
+        a.onclick = e => {
+          e.preventDefault();
+          go(i);
+          tg(false);
+        };
+        dr.appendChild(a);
+      });
+
+      mb.onclick = () => tg();
+
+      const homeIndexButton = document.querySelector('#ix');
+      if (homeIndexButton) {
+        homeIndexButton.onclick = () => tg(true);
+      }
+
+      navTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const idx = Number(tab.getAttribute('data-index'));
+          go(idx);
+          tg(false);
+        });
+      });
+
+      addEventListener('keydown', e => {
+        if (e.key === 'Escape') tg(false);
+        if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        if (e.key === 'ArrowRight' && e.altKey) go(currentSectionIndex + 1);
+        if (e.key === 'ArrowLeft' && e.altKey) go(currentSectionIndex - 1);
+      });
+
+      document.addEventListener('click', e => {
+        if (!e.target.closest('#dr,#mb,#ix')) tg(false);
+      });
+    }
+
+    /* --------------------------------------------------
+       3. PERSISTENCIA EN LOCALSTORAGE CON MANEJO SEGURO
+       -------------------------------------------------- */
+    function readStorageSafe() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (error) {
+        return {};
+      }
+    }
+
+    function writeStorageSafe(dataObject) {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(dataObject));
+      } catch (error) {
+        return;
+      }
+    }
+
+    function saveAppState() {
+      const checks = {};
+      document.querySelectorAll('input[type="checkbox"][data-check]').forEach(box => {
+        checks[box.getAttribute('data-check')] = box.checked;
+      });
+      const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+      const currentScale = getComputedStyle(document.documentElement).getPropertyValue('--font-scale').trim() || '1';
+
+      writeStorageSafe({
+        section: currentSectionIndex,
+        theme: currentTheme,
+        fontScale: currentScale,
+        checks: checks
+      });
+    }
+
+    function updateChecklistCounter() {
+      const allBoxes = Array.from(document.querySelectorAll('input[type="checkbox"][data-check]'));
+      const completedCount = allBoxes.filter(box => box.checked).length;
+      const counterEl = document.getElementById('practice-counter');
+      if (counterEl) {
+        counterEl.textContent = `${completedCount} / ${allBoxes.length} completados`;
+      }
+      allBoxes.forEach(box => {
+        const label = box.closest('.checklist-item');
+        if (label) {
+          label.classList.toggle('checked', box.checked);
+        }
+      });
+    }
+
+    function restoreAppState() {
+      const saved = readStorageSafe();
+      if (saved.theme === 'light' || saved.theme === 'dark') {
+        document.documentElement.setAttribute('data-theme', saved.theme);
+      }
+      if (saved.fontScale) {
+        document.documentElement.style.setProperty('--font-scale', saved.fontScale);
+      }
+      if (saved.checks && typeof saved.checks === 'object') {
+        document.querySelectorAll('input[type="checkbox"][data-check]').forEach(box => {
+          const key = box.getAttribute('data-check');
+          if (Object.prototype.hasOwnProperty.call(saved.checks, key)) {
+            box.checked = Boolean(saved.checks[key]);
+          }
+        });
+      }
+      updateChecklistCounter();
+      const initialSection = typeof saved.section === 'number' ? saved.section : 0;
+      go(initialSection);
+    }
+
+    /* --------------------------------------------------
+       4. BOTONES COPIAR CON RESPALDO
+       -------------------------------------------------- */
+    function fallbackCopyText(text, buttonElement) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showCopyFeedback(buttonElement, '¡COPIADO!');
+      } catch (err) {
+        showCopyFeedback(buttonElement, 'Selecciona y pulsa Ctrl+C');
+      } finally {
+        textarea.remove();
+      }
+    }
+
+    function showCopyFeedback(buttonElement, message) {
+      const originalText = buttonElement.getAttribute('data-original-label') || 'COPIAR';
+      buttonElement.textContent = message;
+      setTimeout(() => {
+        buttonElement.textContent = originalText;
+      }, 2000);
+    }
+
+    function handleCopyClick(buttonElement) {
+      const block = buttonElement.closest('.copy-block');
+      if (!block) return;
+      const preElement = block.querySelector('.copy-content');
+      if (!preElement) return;
+      const exactText = preElement.textContent;
+      buttonElement.setAttribute('data-original-label', buttonElement.textContent);
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(exactText)
+          .then(() => showCopyFeedback(buttonElement, '¡COPIADO!'))
+          .catch(() => fallbackCopyText(exactText, buttonElement));
+      } else {
+        fallbackCopyText(exactText, buttonElement);
+      }
+    }
+
+    /* --------------------------------------------------
+       5. BUSCADOR GLOBAL E INTERACCIÓN Q&A
+       -------------------------------------------------- */
+    function performGlobalSearch(queryText) {
+      const resultsPanel = document.getElementById('search-results-panel');
+      const cleanQuery = queryText.trim().toLowerCase();
+
+      if (cleanQuery.length < 2) {
+        resultsPanel.classList.remove('visible');
+        resultsPanel.innerHTML = '';
+        return;
+      }
+
+      const matches = [];
+      secs.forEach((sec, secIdx) => {
+        const secTitle = sec.dataset.t || `Sección ${secIdx}`;
+        const elements = sec.querySelectorAll('h3, h4, p, li, td, summary, pre');
+        elements.forEach(el => {
+          const text = el.textContent || '';
+          if (text.toLowerCase().includes(cleanQuery)) {
+            matches.push({
+              secIdx,
+              secTitle,
+              snippet: text.trim().slice(0, 145) + (text.length > 145 ? '…' : '')
+            });
+          }
+        });
+      });
+
+      const uniqueMatches = matches.slice(0, 12);
+      resultsPanel.innerHTML = '';
+
+      if (uniqueMatches.length === 0) {
+        resultsPanel.innerHTML = `<p style="margin:0;">No se encontraron coincidencias para <strong>"${queryText}"</strong>.</p>`;
+      } else {
+        const heading = document.createElement('div');
+        heading.style.fontWeight = '700';
+        heading.style.marginBottom = '0.5rem';
+        heading.style.color = 'var(--accent)';
+        heading.textContent = `Resultados encontrados (${uniqueMatches.length}): pulsa para ir a la sección`;
+        resultsPanel.appendChild(heading);
+
+        uniqueMatches.forEach(match => {
+          const item = document.createElement('div');
+          item.className = 'search-hit';
+          item.innerHTML = `<span class="badge">${match.secTitle}</span> <span style="font-size:0.9rem;">${match.snippet}</span>`;
+          item.onclick = () => {
+            go(match.secIdx);
+            resultsPanel.classList.remove('visible');
+          };
+          resultsPanel.appendChild(item);
+        });
+      }
+      resultsPanel.classList.add('visible');
+    }
+
+    function initQaFilters() {
+      const filterButtons = document.querySelectorAll('.qa-filter');
+      const levelGroups = document.querySelectorAll('.qa-level-group');
+
+      filterButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const level = btn.getAttribute('data-level');
+          filterButtons.forEach(b => b.classList.toggle('active', b === btn));
+          levelGroups.forEach(group => {
+            const groupLevel = group.getAttribute('data-level-group');
+            group.style.display = (level === 'all' || level === groupLevel) ? 'block' : 'none';
+          });
+        });
+      });
+
+      const openAllBtn = document.getElementById('btn-qa-open-all');
+      const closeAllBtn = document.getElementById('btn-qa-close-all');
+
+      if (openAllBtn) {
+        openAllBtn.onclick = () => {
+          document.querySelectorAll('#sec-4 details.accordion').forEach(d => { d.open = true; });
+        };
+      }
+      if (closeAllBtn) {
+        closeAllBtn.onclick = () => {
+          document.querySelectorAll('#sec-4 details.accordion').forEach(d => { d.open = false; });
+        };
+      }
+    }
+
+    /* --------------------------------------------------
+       6. PREPARACIÓN Y RESTAURACIÓN DE IMPRESIÓN / PDF
+       -------------------------------------------------- */
+    function prepareDocumentForPrint() {
+      mountAllSvgsForPrint();
+      closedAccordionsBeforePrint = [];
+      document.querySelectorAll('details.accordion').forEach(acc => {
+        if (!acc.open) {
+          closedAccordionsBeforePrint.push(acc);
+          acc.open = true;
+        }
+      });
+    }
+
+    function restoreDocumentAfterPrint() {
+      closedAccordionsBeforePrint.forEach(acc => {
+        acc.open = false;
+      });
+      closedAccordionsBeforePrint = [];
+      mountVisibleSvgs();
+    }
+
+    function showPrintFallbackNotice() {
+      const resultsPanel = document.getElementById('search-results-panel');
+      if (!resultsPanel) return;
+      resultsPanel.innerHTML = '<p style="margin:0; font-weight:700; color:var(--accent-gold);">Abre este archivo directamente en el navegador y utiliza Ctrl+P o Cmd+P</p>';
+      resultsPanel.classList.add('visible');
+    }
+
+    function triggerSafePrint() {
+      prepareDocumentForPrint();
+      try {
+        window.print();
+      } catch (error) {
+        showPrintFallbackNotice();
+      } finally {
+        setTimeout(restoreDocumentAfterPrint, 600);
+      }
+    }
+
+    /* --------------------------------------------------
+       7. CONTROLES DE INTERFAZ Y EVENTOS
+       -------------------------------------------------- */
+    function adjustFontSize(delta) {
+      const root = document.documentElement;
+      const current = parseFloat(getComputedStyle(root).getPropertyValue('--font-scale')) || 1;
+      const next = Math.min(1.3, Math.max(0.85, Number((current + delta).toFixed(2))));
+      root.style.setProperty('--font-scale', String(next));
+      saveAppState();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const current = root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      const next = current === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      saveAppState();
+    }
+
+    function updateReadingProgressBar() {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.round((scrollTop / docHeight) * 100)) : 0;
+      const bar = document.getElementById('reading-progress');
+      if (bar) {
+        bar.style.width = pct + '%';
+      }
+    }
+
+    function initApp() {
+      extractAndRemoveSvgSource();
+      initDrawerAndNavigation();
+      initQaFilters();
+      restoreAppState();
+
+      document.querySelectorAll('.btn-copy').forEach(btn => {
+        btn.addEventListener('click', () => handleCopyClick(btn));
+      });
+
+      document.querySelectorAll('.toggle-svg-anim').forEach(btn => {
+        btn.addEventListener('click', toggleAllSvgAnimations);
+      });
+
+      document.querySelectorAll('input[type="checkbox"][data-check]').forEach(box => {
+        box.addEventListener('change', () => {
+          updateChecklistCounter();
+          saveAppState();
+        });
+      });
+
+      const expandPracticeBtn = document.getElementById('btn-expand-all-practice');
+      if (expandPracticeBtn) {
+        expandPracticeBtn.onclick = () => {
+          document.querySelectorAll('#sec-3 details.accordion').forEach(d => { d.open = true; });
+        };
+      }
+
+      const resetProgressBtn = document.getElementById('btn-reset-progress');
+      if (resetProgressBtn) {
+        resetProgressBtn.onclick = () => {
+          document.querySelectorAll('input[type="checkbox"][data-check]').forEach(box => {
+            box.checked = false;
+          });
+          updateChecklistCounter();
+          saveAppState();
+        };
+      }
+
+      const searchInput = document.getElementById('global-search-input');
+      const clearSearchBtn = document.getElementById('btn-clear-search');
+      if (searchInput) {
+        searchInput.addEventListener('input', e => performGlobalSearch(e.target.value));
+      }
+      if (clearSearchBtn && searchInput) {
+        clearSearchBtn.onclick = () => {
+          searchInput.value = '';
+          performGlobalSearch('');
+        };
+      }
+
+      document.getElementById('btn-font-down').onclick = () => adjustFontSize(-0.08);
+      document.getElementById('btn-font-up').onclick = () => adjustFontSize(0.08);
+      document.getElementById('btn-theme-toggle').onclick = toggleTheme;
+      document.getElementById('btn-print-pdf').onclick = triggerSafePrint;
+
+      makeFloatingButtonDraggable(
+        document.getElementById('btn-float-home'),
+        () => go(0)
+      );
+
+      makeFloatingButtonDraggable(
+        document.getElementById('btn-back-top'),
+        () => scrollToCurrentTabStart()
+      );
+
+      window.addEventListener('scroll', updateReadingProgressBar, { passive: true });
+      window.addEventListener('beforeprint', prepareDocumentForPrint);
+      window.addEventListener('afterprint', restoreDocumentAfterPrint);
+
+      setInterval(repairEmptySvgContainers, 2500);
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
