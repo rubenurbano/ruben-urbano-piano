@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0e1a">
+<title>Los siete modos paralelos de C by Rubén Sbarsky</title>
+<style>
+:root{--bg:#0a0e1a;--panel:#0f172a;--panel2:#16233a;--line:#29405f;--text:#e8eef8;--muted:#a8b8cf;--cyan:#55d6e8;--gold:#ffd166}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:64px 16px 26px;background:linear-gradient(145deg,#122642,#0f172a 75%);border-bottom:1px solid var(--line)}
+main{max-width:1100px;margin:auto;padding:16px}h1{font-size:clamp(25px,5vw,38px);line-height:1.15;margin:0 0 8px}h2{font-size:21px;margin:27px 0 12px}h3{font-size:18px;margin:0}
+p{color:var(--muted);margin:7px 0}.lead{color:#c3d5ec;max-width:850px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.pill{padding:5px 10px;border-radius:99px;font-size:12px;font-weight:800}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;overflow:hidden}
+.modehead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:11px}.modehead h3{margin:0}.tag{font-size:12px;font-weight:900;padding:4px 9px;border-radius:6px;color:#08111e}.formula{margin-left:auto;color:var(--gold);font-size:13px;font-weight:800}
+.notes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.note{background:var(--panel2);border:1px solid #263d5b;border-radius:9px;text-align:center;padding:9px 3px;min-width:0}
+.note strong{display:block;font-size:20px;color:white}.note small{display:block;color:var(--muted);font-size:11px}.step{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:5px;font-weight:900;font-size:11px}
+.W{background:#174f46;color:#a5f3d0}.H{background:#623b22;color:#ffd5a6}
+.feature{margin-top:10px;padding:9px 11px;border-radius:8px;background:#172a43;border:1px solid #345273;color:#dcecff;font-size:13px}.feature b{color:#ffd166}
+.callout{border-left:3px solid var(--cyan);padding:10px 13px;background:#102337;border-radius:0 8px 8px 0;color:#d6e7f8;margin:13px 0}
+table{width:100%;border-collapse:collapse}th,td{padding:10px 9px;border-bottom:1px solid #263b57;text-align:left}th{color:#9fc4eb;font-size:12px;text-transform:uppercase;letter-spacing:.04em}td{font-size:14px}td:first-child{font-weight:800}
+.small{font-size:12px;color:var(--muted)}button{background:#1c3554;color:var(--text);border:1px solid #42658e;border-radius:8px;padding:9px 13px;font-weight:650}
+@media(max-width:620px){main{padding:11px}.card{padding:10px}.notes{gap:3px}.note{padding:7px 1px}.note strong{font-size:16px}.note small{font-size:9px}.formula{width:100%;margin:0}.note .degree{font-size:10px}}
+@media print{body{background:white;color:#111}.card{break-inside:avoid;background:white;color:#111;border-color:#bbb}.note{background:#f4f4f4}.note strong{color:#111}.note small,p,.small{color:#444}header{background:white;color:#111}button,body>a{display:none!important}}
+</style>
+</head>
+<body>
+<a href="https://rubenurbano.github.io/" style="position:fixed;top:12px;left:12px;z-index:10;background:#0f172a;border:1px solid #42658e;color:#55d6e8;text-decoration:none;padding:8px 14px;border-radius:999px;font-weight:700;font-size:14px">← Inicio</a>
+<header><main>
+<h1>Los siete modos paralelos de C<br><span style="font-size:.55em;color:#ffd166">by Rubén Sbarsky</span></h1>
+<p class="lead">Todas las escalas tienen C como tónica. Cambian las alteraciones y los intervalos, pero el centro tonal permanece en C. Esta es la tabla de referencia para estudiar intercambio modal en C.</p>
+<div class="legend">
+<span class="pill W">W = Whole step · tono</span>
+<span class="pill H">H = Half step · semitono</span>
+<span class="pill" style="background:#263d5b;color:#d8eaff">Grado = función de la nota respecto a C</span>
+</div></main></header>
+<main>
+<div class="callout"><b>Lectura:</b> cada modo empieza en C. En cada casilla tienes la nota, su grado respecto a C y la distancia hacia la nota siguiente. La última distancia conduce a la octava de C.</div>
+<h2>Tabla de los siete modos</h2>
+<section id="modes"></section>
+<h2>Resumen comparativo</h2>
+<div class="card"><table>
+<thead><tr><th>Modo</th><th>Notas</th><th>Grados</th><th>Nota característica</th><th>Patrón</th></tr></thead>
+<tbody id="summary"></tbody>
+</table></div>
+<h2>Cómo utilizarla para intercambio modal</h2>
+<div class="callout">Mantén C como centro tonal y toma acordes de cualquiera de estos modos paralelos. Por ejemplo, puedes comparar C jónico con C dórico o C eólico: la tónica es la misma, pero algunos grados cambian. Esos cambios son los que generan los acordes prestados y sus colores armónicos.</div>
+<p class="small">Convención de escritura: se utilizan las grafías teóricas habituales de cada modo (por ejemplo, E♭ en lugar de D♯ y A♭ en lugar de G♯). W/H describe distancias consecutivas en la escala, no la distancia desde la nota anterior escrita en otra octava. En el Jónico, F (4 natural) se toma como nota característica al compararlo con el Lidio; el B natural (7) también es un grado definitorio del sonido mayor.</p>
+<button onclick="window.print()">Imprimir / Guardar como PDF</button>
+</main>
+<script>
+const modes=[
+{name:"Jónico",color:"#5bb6ff",notes:["C","D","E","F","G","A","B"],deg:["1","2","3","4","5","6","7"],steps:["W","W","H","W","W","W","H"],feature:"F · 4 natural",reason:"La cuarta justa distingue al Jónico del Lidio, que tiene F♯ (♯4)."},
+{name:"Dórico",color:"#6ed6a0",notes:["C","D","E♭","F","G","A","B♭"],deg:["1","2","♭3","4","5","6","♭7"],steps:["W","H","W","W","W","H","W"],feature:"A · 6 natural",reason:"La sexta mayor distingue al Dórico del Eólico, que tiene A♭ (♭6)."},
+{name:"Frigio",color:"#f28c8c",notes:["C","D♭","E♭","F","G","A♭","B♭"],deg:["1","♭2","♭3","4","5","♭6","♭7"],steps:["H","W","W","W","H","W","W"],feature:"D♭ · ♭2",reason:"La segunda menor es el color más reconocible del Frigio."},
+{name:"Lidio",color:"#c59cff",notes:["C","D","E","F♯","G","A","B"],deg:["1","2","3","♯4","5","6","7"],steps:["W","W","W","H","W","W","H"],feature:"F♯ · ♯4",reason:"La cuarta aumentada crea el color abierto y característico del Lidio."},
+{name:"Mixolidio",color:"#ffbd69",notes:["C","D","E","F","G","A","B♭"],deg:["1","2","3","4","5","6","♭7"],steps:["W","W","H","W","W","H","W"],feature:"B♭ · ♭7",reason:"La séptima menor distingue al Mixolidio del Jónico y aporta su carácter dominante."},
+{name:"Eólico (menor natural)",color:"#7bd1cf",notes:["C","D","E♭","F","G","A♭","B♭"],deg:["1","2","♭3","4","5","♭6","♭7"],steps:["W","H","W","W","H","W","W"],feature:"A♭ · ♭6",reason:"La sexta menor es el grado que caracteriza al Eólico frente al Dórico."},
+{name:"Locrio",color:"#e59acb",notes:["C","D♭","E♭","F","G♭","A♭","B♭"],deg:["1","♭2","♭3","4","♭5","♭6","♭7"],steps:["H","W","W","H","W","W","W"],feature:"G♭ · ♭5",reason:"La quinta disminuida es esencial para el sonido inestable del Locrio."}
+];
+document.getElementById("modes").innerHTML=modes.map((m,i)=>`
+<article class="card"><div class="modehead"><span class="tag" style="background:${m.color}">${i+1}</span><h3>C ${m.name}</h3><span class="formula">${m.steps.join(" · ")}</span></div>
+<div class="notes">${m.notes.map((n,j)=>`<div class="note"><strong>${n}</strong><small class="degree">Grado ${m.deg[j]}</small><span class="step ${m.steps[j]}">${m.steps[j]}</span></div>`).join("")}</div><div class="feature"><b>Nota característica: ${m.feature}</b> — ${m.reason}</div></article>`).join("");
+document.getElementById("summary").innerHTML=modes.map(m=>`<tr><td>C ${m.name}</td><td>${m.notes.join(" – ")}</td><td>${m.deg.join(" – ")}</td><td>${m.feature}</td><td>${m.steps.join(" ")}</td></tr>`).join("");
+</script>
+</body></html>
