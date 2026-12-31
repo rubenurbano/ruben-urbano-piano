@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e1a">
+<title>MODAL LAB · Tutorial paso a paso</title>
+<style>
+:root{--bg:#0a0e1a;--cd:#0f172a;--bd:#1e3a5f;--ac:#00d4ff;--gr:#22c55e;--am:#f59e0b;--rd:#ef4444;--pu:#a855f7;--tx:#e8eefb;--mu:#93a4c0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;padding-top:62px;background:radial-gradient(circle at 15% -5%,rgba(0,212,255,.12),transparent 40%),var(--bg);color:var(--tx);font:16px/1.65 'Segoe UI',system-ui,-apple-system,sans-serif;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.bar{position:fixed;inset:0 0 auto 0;height:58px;z-index:30;display:flex;align-items:center;gap:8px;padding:0 8px;background:rgba(10,14,26,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd)}
+.menu{flex:none;height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--ac);background:rgba(0,212,255,.1);font-weight:800;font-size:13px;color:var(--ac);letter-spacing:.04em}
+.tabs{position:relative;min-width:0;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;flex:1;padding:4px 0}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;scroll-snap-align:center;height:44px;padding:0 14px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--mu);font-weight:700;font-size:14px;white-space:nowrap}
+.tabs button[aria-current=page]{background:var(--ac);color:#04121b;box-shadow:0 0 16px rgba(0,212,255,.35)}
+#pg{position:fixed;top:58px;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--ac),var(--pu));z-index:31}
+.wrap{max-width:760px;margin:auto;padding:18px 14px 40px}
+.tab[hidden]{display:none}
+.tab{animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+h1{font-size:clamp(28px,8vw,44px);line-height:1.1;margin:10px 0 8px;letter-spacing:-.02em}
+h2{font-size:25px;line-height:1.2;margin:4px 0 12px}
+h3{font-size:18px;margin:20px 0 8px;color:var(--ac)}
+p{margin:0 0 12px}.mu{color:var(--mu)}
+.badge{display:inline-block;padding:5px 12px;border-radius:99px;border:1px solid var(--bd);background:rgba(0,212,255,.08);color:var(--ac);font-size:13px;font-weight:700}
+.sv{border-radius:16px;overflow:hidden;border:1px solid var(--bd);aspect-ratio:16/9;background:var(--cd);margin:14px 0}
+.sv svg,.sv img{display:block;width:100%;height:100%}
+.quote{border-left:4px solid var(--ac);padding:12px 14px;background:var(--cd);border-radius:0 12px 12px 0;font-style:italic;margin:14px 0}
+.met{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+.met div{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:12px;text-align:center}
+.met b{display:block;font-size:26px;color:var(--ac)}.met span{font-size:13px;color:var(--mu)}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:14px 0}
+.cl{border-radius:12px;padding:12px 14px;margin:14px 0;border:1px solid;font-size:15px}
+.cl b:first-child{display:block;font-size:12px;letter-spacing:.08em;margin-bottom:3px}
+.i{background:rgba(0,212,255,.08);border-color:rgba(0,212,255,.4)}.i b:first-child{color:var(--ac)}
+.ok{background:rgba(34,197,94,.08);border-color:rgba(34,197,94,.4)}.ok b:first-child{color:var(--gr)}
+.w{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.45)}.w b:first-child{color:var(--am)}
+.e{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.45)}.e b:first-child{color:var(--rd)}
+ol.st{list-style:none;counter-reset:s;padding:0;margin:10px 0}
+ol.st li{counter-increment:s;position:relative;padding:4px 0 10px 44px}
+ol.st li::before{content:counter(s);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;background:var(--ac);color:#04121b;font-weight:800;display:grid;place-items:center}
+.do{border:1px solid var(--bd);border-top:3px solid var(--am);border-radius:12px;background:var(--cd);padding:14px;margin:16px 0}
+.do>b{color:var(--am);display:block;margin-bottom:4px}
+kbd,.k{background:#16233b;border:1px solid var(--bd);border-radius:6px;padding:1px 7px;font:600 .92em 'Segoe UI',sans-serif;white-space:nowrap}
+.tw{overflow-x:auto;border:1px solid var(--bd);border-radius:12px;margin:14px 0}
+table{border-collapse:collapse;width:100%;min-width:430px;font-size:15px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--bd)}th{background:#12203a;color:var(--ac);font-size:13px}
+tr:last-child td{border:0}
+details{background:var(--cd);border:1px solid var(--bd);border-radius:12px;margin:10px 0}
+summary{padding:14px;font-weight:700;cursor:pointer;min-height:48px}
+details>div{padding:0 14px 12px}
+.ow{margin-left:6px;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--ac);background:none;color:var(--ac);font-weight:700;font-size:14px}
+.pn{display:grid;gap:10px;margin:30px 0 6px}
+.pn button{min-height:56px;border-radius:12px;border:1px solid var(--bd);background:var(--cd);font-weight:700;padding:10px 14px;text-align:left}
+.pn .nx{background:linear-gradient(135deg,var(--ac),#3b82f6);color:#04121b;border:0;text-align:center}
+.pn small{display:block;font-weight:500;opacity:.75;font-size:12px}
+.fab{position:fixed;z-index:25;width:54px;height:54px;border-radius:50%;border:1px solid var(--ac);background:rgba(15,23,42,.94);color:var(--ac);font-size:22px;box-shadow:0 6px 20px rgba(0,0,0,.5);display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
+.fab small{position:absolute;bottom:-17px;font-size:10px;color:var(--mu)}
+#fh{right:12px;bottom:112px}#fu{right:12px;bottom:44px}
+#bk{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40}
+#dr{position:fixed;top:0;bottom:0;left:0;width:min(86vw,340px);z-index:41;background:var(--cd);border-right:1px solid var(--bd);overflow-y:auto;padding:14px;animation:sl .25s ease}
+@keyframes sl{from{transform:translateX(-100%)}}
+#dr h3{margin:4px 0 12px}
+#dr button{display:flex;gap:12px;align-items:center;width:100%;min-height:52px;text-align:left;padding:8px 12px;margin-bottom:6px;border-radius:10px;border:1px solid var(--bd);background:transparent}
+#dr button[aria-current=page]{border-color:var(--ac);background:rgba(0,212,255,.1)}
+#dr i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;background:#16233b;color:var(--ac);display:grid;place-items:center;font-size:13px;font-weight:800}
+footer{border-top:1px solid var(--bd);padding:22px 14px 90px;text-align:center;color:var(--mu);font-size:14px;line-height:1.9}
+@media(min-width:640px){.met{grid-template-columns:repeat(4,1fr)}.pn{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tab,#dr{animation:none}}
+</style>
+</head>
+<body>
+<header class="bar"><a href="https://rubenurbano.github.io/" style="flex:none;display:flex;align-items:center;height:44px;padding:0 8px;border-radius:10px;border:1px solid var(--bd);color:var(--ac);text-decoration:none;font-weight:700;font-size:12px;white-space:nowrap">← Inicio</a><button class="menu" id="mn" aria-expanded="false" aria-controls="dr">☰ ÍNDICE</button><nav class="tabs" id="tb" aria-label="Pestañas"></nav></header>
+<div id="pg"></div>
+<main class="wrap">
+
+<section class="tab" id="t0" data-s="INICIO" data-l="Inicio">
+ <span class="badge">TUTORIAL · APRENDER HACIENDO</span>
+ <h1>MODAL LAB: los acordes de los siete modos, paso a paso by Rubén Sbarsky</h1>
+ <p class="mu">No necesitas saber teoría. Abre la app, sigue los pasos y entenderás para qué sirve usándola.</p>
+ <div class="sv" id="sv0"></div>
+ <div class="quote">“Si no puedes explicarlo de forma sencilla, es que no lo entiendes lo suficientemente bien.”</div>
+ <div class="met"><div><b>7</b><span>modos</span></div><div><b>17</b><span>tónicas</span></div><div><b>10</b><span>tipos de acorde</span></div><div><b>4</b><span>pasos + retos</span></div></div>
+ <p class="mu">📅 07/11/2026 · Hora: 06:38:11</p>
+ <p>La animación muestra lo esencial de la app: con la misma tónica C, al pasar de Jónico a Dórico bajan dos notas (E y B) y el acorde C(I)–E(III)–G(V) pasa de mayor a menor.</p>
+</section>
+
+<section class="tab" id="t1" data-s="¿PARA QUÉ?" data-l="¿Para qué sirve MODAL LAB?" hidden>
+ <h2>¿Para qué sirve MODAL LAB?</h2>
+ <p>Imagina que tocas una canción en C mayor y los acordes de siempre te suenan repetidos. Quieres un color distinto, pero no sabes qué acordes “encajan” sin sonar a error.</p>
+ <p>MODAL LAB te lo enseña: eliges una tónica y la app te muestra los acordes de <b>siete modos distintos</b> que parten de esa misma nota. Además marca cuáles <b>no están en el mayor</b>. Esos acordes se llaman <span class="k">prestados</span> y usarlos se llama <b>intercambio modal</b>.</p>
+ <h3>Cuatro usos reales</h3>
+ <div class="card"><b>1 · Cambiar el color de una canción.</b><br>En C mayor, el F(IV) puede sustituirse por Fm(iv), que viene de C Eólico. Ya lo harás en el Reto 1.</div>
+ <div class="card"><b>2 · Componer o improvisar en un modo.</b><br>Ves qué notas lleva el modo y qué acordes contienen su nota característica (★).</div>
+ <div class="card"><b>3 · Escribir bien las notas.</b><br>La app deletrea cada escala con una letra por grado (por ejemplo F♯ y no G♭ en D Lidio) y te avisa cuando una tónica obliga a dobles alteraciones.</div>
+ <div class="card"><b>4 · Estudiar.</b><br>El buscador te dice en qué modos aparece cada tipo de acorde y con qué número romano.</div>
+ <div class="cl i"><b>INFO</b>Qué necesitas: el archivo MODAL_LAB.html abierto en el navegador del móvil. Un piano o teclado es opcional, pero ayuda: toca cada acorde que veas.</div>
+</section>
+
+<section class="tab" id="t2" data-s="BASE" data-l="Lo mínimo que hay que saber" hidden>
+ <h2>Lo mínimo que hay que saber</h2>
+ <p>Solo tres ideas. Las demás las irás viendo en pantalla.</p>
+ <div class="card"><b>Tónica</b> = la nota de partida. En todo el tutorial usaremos C.</div>
+ <div class="card"><b>Modo</b> = una escala de 7 notas que empieza en la tónica. Como todos empiezan en la misma nota, se llaman <b>modos paralelos</b>. Cada uno suena distinto porque cambia alguna nota frente al mayor.</div>
+ <div class="card"><b>Acorde</b> = notas apiladas de dos en dos. En C mayor, el primero es C(I)–E(III)–G(V).</div>
+ <p>Los grados van de I a VII: C(I), D(II), E(III), F(IV), G(V), A(VI), B(VII).</p>
+ <h3>Los siete modos desde C</h3>
+ <div class="tw"><table><tr><th>Modo</th><th>Notas</th><th>Frente al mayor</th></tr>
+ <tr><td>Lidio</td><td>C D E F♯ G A B</td><td>♯4</td></tr>
+ <tr><td>Jónico (mayor)</td><td>C D E F G A B</td><td>ninguna</td></tr>
+ <tr><td>Mixolidio</td><td>C D E F G A B♭</td><td>♭7</td></tr>
+ <tr><td>Dórico</td><td>C D E♭ F G A B♭</td><td>♭3 ♭7</td></tr>
+ <tr><td>Eólico</td><td>C D E♭ F G A♭ B♭</td><td>♭3 ♭6 ♭7</td></tr>
+ <tr><td>Frigio</td><td>C D♭ E♭ F G A♭ B♭</td><td>♭2 ♭3 ♭6 ♭7</td></tr>
+ <tr><td>Locrio</td><td>C D♭ E♭ F G♭ A♭ B♭</td><td>♭2 ♭3 ♭5 ♭6 ♭7</td></tr></table></div>
+ <div class="cl i"><b>INFO</b>El orden de la tabla es de más brillante a más oscuro: cuantas más notas bajan frente al mayor, más oscuro. La app usa ese mismo orden por defecto.</div>
+</section>
+
+<section class="tab" id="t3" data-s="PASO 1" data-l="Paso 1 · Tónica y modo" hidden>
+ <h2>Paso 1 · Elige la tónica y el modo</h2>
+ <div class="do"><b>🛠 Haz esto</b>
+ <ol class="st"><li>Abre MODAL_LAB.html. Arriba, en <span class="k">Tónica</span>, verás C. Déjala así.</li><li>Pulsa el botón <span class="k">Jónico</span>.</li></ol></div>
+ <div class="cl ok"><b>DEBERÍAS VER</b>«C Jónico», «Es la escala mayor.», fórmula T T S T T T S y, en «Frente al mayor», la palabra «ninguna». La nota característica es F (4).</div>
+ <div class="do"><b>🛠 Ahora el siguiente</b>
+ <ol class="st"><li>Pulsa <span class="k">Dórico</span>.</li><li>Lee la ficha del modo.</li></ol></div>
+ <div class="cl ok"><b>DEBERÍAS VER</b>Notas C D E♭ F G A B♭ con sus grados 1 2 ♭3 4 5 6 ♭7. «Mismas notas que B♭ mayor, empezando por su grado 2.» Frente al mayor: ♭3 ♭7. Característica: A (6).</div>
+ <div class="cl i"><b>PARA QUÉ SIRVE</b>«Frente al mayor» te dice qué notas cambian. «Característica» es la nota que distingue ese modo de su vecino más parecido. Los números bajo cada botón (1♯, 1♭, 2♭…) cuentan esas alteraciones.</div>
+ <div class="do"><b>🛠 Prueba el aviso de dobles alteraciones</b>
+ <ol class="st"><li>En <span class="k">Tónica</span> elige D♭.</li><li>Pulsa <span class="k">Frigio</span>.</li></ol></div>
+ <div class="cl w"><b>ADVERTENCIA</b>Aparece un aviso: D♭ Frigio exige dobles alteraciones (♭♭ o ♯♯). Escrito desde C♯ lleva menos: C♯ D E F♯ G♯ A B. Pulsa <span class="k">Cambiar a C♯</span>. Suenan las mismas notas; solo cambia cómo se escriben.</div>
+ <p>Para terminar, cambia <span class="k">Orden de modos</span> entre «Por brillo» y «Por escala» y mira cómo se reordenan los botones.</p>
+</section>
+
+<section class="tab" id="t4" data-s="PASO 2" data-l="Paso 2 · Acordes del modo" hidden>
+ <h2>Paso 2 · Lee los acordes del modo</h2>
+ <div class="do"><b>🛠 Haz esto</b>
+ <ol class="st"><li>Vuelve a C y elige <span class="k">Dórico</span>. Deja <span class="k">Tríadas</span> activado.</li><li>Mira la cuadrícula de «Acordes del modo».</li></ol></div>
+ <div class="cl ok"><b>DEBERÍAS VER</b>Siete tarjetas: Cm (i), Dm (ii), E♭ (♭III), F (IV), Gm (v), A° (vi°), B♭ (♭VII).</div>
+ <h3>Cómo leer cada tarjeta</h3>
+ <div class="card"><b>Número romano.</b> Es relativo a la escala mayor. Por eso E♭ es ♭III. Mayúscula = acorde mayor; minúscula = menor o disminuido.<br><br><b>★</b> El acorde contiene la nota característica del modo. En Dórico: Dm, F y A°.<br><br><b>Prestado.</b> No pertenece al Jónico de la misma tónica. En Dórico: Cm, E♭, Gm, A° y B♭.</div>
+ <div class="cl i"><b>FÍJATE</b>F(IV) lleva ★ y no es prestado: es mayor, igual que en C mayor. Ese IV mayor es lo que distingue al Dórico del Eólico, donde el acorde es Fm.</div>
+ <div class="do"><b>🛠 Pasa a séptimas</b>
+ <ol class="st"><li>Pulsa <span class="k">Con séptima</span>.</li><li>En «Filtrar por calidad» elige <span class="k">Menor 7 (3)</span>.</li></ol></div>
+ <div class="cl ok"><b>DEBERÍAS VER</b>«3 de 7 acordes»: Cm7 (i7), Dm7 (ii7) y Gm7 (v7). Sin filtro, los siete son Cm7, Dm7, E♭maj7, F7, Gm7, Am7♭5 y B♭maj7. El semidisminuido se cifra con ø (viø7).</div>
+ <div class="cl w"><b>ADVERTENCIA</b>El filtro solo ofrece las calidades que existen en el modo y el tipo de acorde elegidos, con su recuento.</div>
+</section>
+
+<section class="tab" id="t5" data-s="PASO 3" data-l="Paso 3 · Ficha del acorde" hidden>
+ <h2>Paso 3 · Abre la ficha de un acorde</h2>
+ <p>Al tocar una tarjeta, la ficha de la derecha (en el móvil, la que aparece debajo) se actualiza.</p>
+ <div class="do"><b>🛠 Haz esto</b>
+ <ol class="st"><li>Elige C, <span class="k">Jónico</span> y <span class="k">Tríadas</span>.</li><li>Toca la tarjeta del grado 7, B°.</li></ol></div>
+ <div class="cl ok"><b>DEBERÍAS VER</b>«Grado 7 · C Jónico», símbolo B°, calidad Disminuido. Notas B D F con grados 7, 2, 4. Intervalos: D = 3ª menor (3 semitonos), F = 5ª disminuida (6 semitonos). Terceras apiladas: menor + menor. Y el texto: «Contiene un tritono (B–F).»</div>
+ <div class="cl i"><b>PARA QUÉ SIRVE</b>La ficha te da las notas exactas para tocarlas. El tritono explica por qué B° suena inestable.</div>
+ <div class="do"><b>🛠 Ahora un acorde prestado</b>
+ <ol class="st"><li>Elige <span class="k">Dórico</span> y toca Gm (v).</li><li>Baja a «Mismo acorde en otros modos de C».</li></ol></div>
+ <div class="cl ok"><b>DEBERÍAS VER</b>«No pertenece al Jónico de C: es un acorde prestado del Dórico.» Y dos botones: «Mixolidio · v» y «Eólico · v». Tócalos: la app salta a ese modo con Gm seleccionado.</div>
+ <p class="mu">Esos botones responden a una pregunta práctica: si Gm no te convence en Dórico, ya sabes en qué otros modos puedes encontrarlo.</p>
+</section>
+
+<section class="tab" id="t6" data-s="PASO 4" data-l="Paso 4 · Buscador" hidden>
+ <h2>Paso 4 · Busca un tipo de acorde en los siete modos</h2>
+ <p>Al final de la app está la pregunta «¿En qué modos aparece este tipo de acorde?». Funciona para la tónica que tengas elegida.</p>
+ <div class="do"><b>🛠 Haz esto</b>
+ <ol class="st"><li>En <span class="k">Calidad</span> elige <span class="k">Dominante 7</span>.</li><li>Toca cualquier resultado.</li></ol></div>
+ <div class="cl ok"><b>DEBERÍAS VER</b>Un resultado por cada modo: cada tarjeta muestra el acorde, el modo y su número romano. Al tocarla, la app sube y abre ese acorde. Con <span class="k">Semidisminuido</span> pasa lo mismo: uno por modo.</div>
+ <div class="do"><b>🛠 Un caso sin resultados</b>
+ <ol class="st"><li>Elige <span class="k">Aumentado</span>.</li></ol></div>
+ <div class="cl w"><b>ADVERTENCIA</b>No es un fallo. La app explica que ningún modo de los siete contiene tríadas aumentadas; aparecen, por ejemplo, en el 3.er grado de las escalas menor armónica y menor melódica. Lo mismo ocurre con Disminuido 7 y Menor con 7ª mayor.</div>
+ <div class="cl i"><b>TRUCO</b>El buscador usa la tónica y no el modo. Cambia la tónica arriba y los resultados se recalculan.</div>
+</section>
+
+<section class="tab" id="t7" data-s="RETOS" data-l="Retos de la vida real" hidden>
+ <h2>Retos de la vida real</h2>
+ <p>Resuélvelos con la app abierta. Toca cada pregunta para ver la respuesta.</p>
+ <details><summary>Reto 1 · Cambia el F de C–F–G–C por un acorde menor</summary><div>En C <b>Eólico</b> (también en Frigio) está Fm, que es el iv. La progresión queda C(I)–Fm(iv)–G(V)–C(I). Fm aparece marcado como Prestado. Tócala y decide si te gusta.</div></details>
+ <details><summary>Reto 2 · ¿Qué acorde mayor trae C Lidio en el II?</summary><div>D mayor, escrito como II. Aparece como Prestado porque en C mayor el acorde sobre D es menor (Dm).</div></details>
+ <details><summary>Reto 3 · ¿Qué calidades de séptima tiene C Jónico?</summary><div>Cuatro: Mayor 7 (2: Cmaj7 y Fmaj7), Menor 7 (3: Dm7, Em7 y Am7), Dominante 7 (1: G7) y Semidisminuido (1: Bm7♭5).</div></details>
+ <details><summary>Reto 4 · Elige D♭ Frigio. ¿Qué te propone la app?</summary><div>Cambiar a C♯, que escribe el modo como C♯ D E F♯ G♯ A B, sin dobles bemoles.</div></details>
+ <details><summary>Reto 5 · En C Mixolidio con séptimas, ¿por qué C7 sale como Prestado y en tríadas no?</summary><div>Como tríada, C mayor también existe en C mayor. Con séptima, el Jónico tiene Cmaj7 y no C7, así que C7 no pertenece a él.</div></details>
+ <details><summary>Reto 6 · Tu turno</summary><div>Elige una canción que conozcas en C mayor. Busca un acorde Prestado en Eólico o Dórico, tócalo en lugar de uno de los suyos y cuenta qué cambia. No hay respuesta única.</div></details>
+ <div class="cl ok"><b>EJEMPLO</b>Resultado final: sabes elegir tónica y modo, leer los acordes, abrir su ficha y buscar dónde más aparece cada uno.</div>
+</section>
+
+<section class="tab" id="t8" data-s="CRÉDITOS" data-l="Créditos" hidden>
+ <h2>Créditos</h2>
+ <div class="sv" id="sv1"></div>
+ <div class="card"><b>MODAL LAB: los acordes de los siete modos, paso a paso</b><br>Autor: <b>Rubén Sbarsky</b><br>📅 Fecha: 07/11/2026<br>Hora: 06:38:11<br>Versión del tutorial: V001</div>
+ <p class="mu">📚 Tutorial solo con fines Educativos y Divulgación.</p>
+ <p><i>Fiat iustitia, ruat caelum.</i></p>
+</section>
+
+</main>
+<footer>📚 Tutorial solo con fines Educativos y Divulgación<br>👨‍💻 Créditos: Rubén Sbarsky<br>📅 FECHA: 07/11/2026<br>Hora: 06:38:11<br><i>Fiat iustitia, ruat caelum.</i></footer>
+<button class="fab" id="fh" aria-label="Ir a INICIO">🏠<small>Inicio</small></button>
+<button class="fab" id="fu" aria-label="Ir arriba">↑<small>Arriba</small></button>
+<div id="bk" hidden></div><nav id="dr" hidden aria-label="Índice"><h3>ÍNDICE</h3></nav>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),secs=[...document.querySelectorAll(".tab")],tb=$("tb"),dr=$("dr");
+let cur=0,uid=0;
+// SVG animado (plantilla única; se monta en INICIO y CRÉDITOS)
+function tpl(u){
+ const X=i=>70+i*80,Y=s=>300-18*s,A=[0,2,4,5,7,9,11],B=[0,2,3,5,7,9,10],N=["C","D","E","F","G","A","B"],R=["I","II","III","IV","V","VI","VII"];
+ const D='dur="8s" repeatCount="indefinite" keyTimes="0;.45;.55;.95;1"',v=(a,b)=>`${a};${a};${b};${b};${a}`;
+ const pts=s=>s.map((p,i)=>X(i)+","+Y(p)).join(" ");
+ let o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Animación: C Jónico pasa a C Dórico; bajan E y B y el acorde C-E-G pasa de mayor a menor"><defs><linearGradient id="g${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#0a0e1a"/></linearGradient></defs><rect width="640" height="360" fill="url(#g${u})"/>`;
+ for(let s=0;s<12;s++)o+=`<line x1="40" x2="600" y1="${Y(s)}" y2="${Y(s)}" stroke="#1e3a5f" stroke-width="${s%12===0?1.5:.6}" opacity=".7"/>`;
+ o+=`<text x="32" y="40" fill="#00d4ff" font-size="15" font-weight="700" font-family="Segoe UI,sans-serif" letter-spacing="2">MODAL LAB</text>`;
+ o+=`<text x="32" y="76" fill="#ffffff" font-size="30" font-weight="800" font-family="Segoe UI,sans-serif">C Jónico<animate attributeName="opacity" values="${v(1,0)}" ${D}/></text><text x="32" y="76" fill="#c084fc" font-size="30" font-weight="800" font-family="Segoe UI,sans-serif" opacity="0">C Dórico<animate attributeName="opacity" values="${v(0,1)}" ${D}/></text>`;
+ o+=`<text x="608" y="40" text-anchor="end" fill="#f59e0b" font-size="18" font-weight="700" font-family="Segoe UI,sans-serif">C – E – G · mayor<animate attributeName="opacity" values="${v(1,0)}" ${D}/></text><text x="608" y="40" text-anchor="end" fill="#f59e0b" font-size="18" font-weight="700" font-family="Segoe UI,sans-serif" opacity="0">C – E♭ – G · menor<animate attributeName="opacity" values="${v(0,1)}" ${D}/></text>`;
+ o+=`<polyline fill="none" stroke="#00d4ff" stroke-width="2.5" stroke-linejoin="round" opacity=".55" points="${pts(A)}"><animate attributeName="points" values="${pts(A)};${pts(A)};${pts(B)};${pts(B)};${pts(A)}" ${D}/></polyline>`;
+ for(let i=0;i<7;i++){const ch=A[i]!==B[i];
+  o+=`<circle cx="${X(i)}" cy="${Y(A[i])}" r="9" fill="#00d4ff">${ch?`<animate attributeName="cy" values="${v(Y(A[i]),Y(B[i]))}" ${D}/><animate attributeName="fill" values="${v("#00d4ff","#a855f7")}" ${D}/>`:""}</circle>`;
+  o+=`<text x="${X(i)}" y="326" text-anchor="middle" fill="#e8eefb" font-size="17" font-weight="700" font-family="Segoe UI,sans-serif">${N[i]}${ch?`<animate attributeName="opacity" values="${v(1,0)}" ${D}/>`:""}</text>`;
+  if(ch)o+=`<text x="${X(i)}" y="326" text-anchor="middle" fill="#c084fc" font-size="17" font-weight="700" font-family="Segoe UI,sans-serif" opacity="0">${N[i]}♭<animate attributeName="opacity" values="${v(0,1)}" ${D}/></text>`;
+  o+=`<text x="${X(i)}" y="347" text-anchor="middle" fill="#93a4c0" font-size="12" font-family="Segoe UI,sans-serif">${R[i]}</text>`}
+ [0,2,4].forEach(i=>{const ch=A[i]!==B[i];o+=`<circle cx="${X(i)}" cy="${Y(A[i])}" r="16" fill="none" stroke="#f59e0b" stroke-width="3"><animate attributeName="r" values="14;19;14" dur="2s" repeatCount="indefinite"/>${ch?`<animate attributeName="cy" values="${v(Y(A[i]),Y(B[i]))}" ${D}/>`:""}</circle>`});
+ return o+`</svg>`;
+}
+function mount(box){
+ if(!box)return;uid++;box.innerHTML=tpl(uid);
+ const s=box.querySelector("svg");try{s.setCurrentTime(0);if(s.unpauseAnimations)s.unpauseAnimations()}catch(e){}
+ setTimeout(()=>{try{if(box.isConnected&&box.offsetParent&&s.getCurrentTime()<.2)box.innerHTML='<img alt="Animación de modos" src="data:image/svg+xml;utf8,'+encodeURIComponent(tpl(uid+1000))+'">'}catch(e){}},1500);
+}
+const boxOf=i=>i===0?$("sv0"):i===secs.length-1?$("sv1"):null;
+function ensure(){const b=boxOf(cur);if(b&&!b.querySelector("svg,img"))mount(b)}
+setInterval(ensure,1500);
+addEventListener("beforeprint",()=>{mount($("sv0"));mount($("sv1"))});
+// navegación
+secs.forEach((s,i)=>{
+ const b=document.createElement("button");b.textContent=s.dataset.s;b.onclick=()=>show(i);tb.append(b);
+ const d=document.createElement("button");d.innerHTML=`<i>${i+1}</i><span>${s.dataset.l}</span>`;d.onclick=()=>show(i);dr.append(d);
+ const p=document.createElement("div");p.className="pn";
+ if(i<secs.length-1){const n=document.createElement("button");n.className="nx";n.innerHTML=`<small>Siguiente</small>${secs[i+1].dataset.l} →`;n.onclick=()=>show(i+1);p.append(n)}
+ if(i>0){const a=document.createElement("button");a.innerHTML=`<small>Anterior</small>← ${secs[i-1].dataset.l}`;a.onclick=()=>show(i-1);p.prepend(a)}
+ s.append(p);
+});
+function show(i){
+ cur=i;
+ secs.forEach((s,k)=>s.hidden=k!==i);
+ [...tb.children,...[...dr.children].slice(1)].forEach((b,k)=>{const on=(k%secs.length)===i;on?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")});
+ const b=tb.children[i];tb.scrollTo({left:b.offsetLeft-(tb.clientWidth-b.offsetWidth)/2,behavior:"smooth"});
+ const bx=boxOf(i);if(bx)mount(bx);
+ closeDr();scrollTo({top:0,behavior:"instant"});upd();
+}
+function openDr(){dr.hidden=$("bk").hidden=false;$("mn").setAttribute("aria-expanded","true")}
+function closeDr(){dr.hidden=$("bk").hidden=true;$("mn").setAttribute("aria-expanded","false")}
+$("mn").onclick=()=>dr.hidden?openDr():closeDr();$("bk").onclick=closeDr;
+addEventListener("keydown",e=>{if(e.key==="Escape")closeDr()});
+function upd(){
+ const h=document.documentElement.scrollHeight-innerHeight;$("pg").style.width=(h>0?Math.min(100,scrollY/h*100):0)+"%";
+ $("fu").style.display=scrollY>180?"grid":"none";$("fh").style.display=cur===0?"none":"grid";
+}
+addEventListener("scroll",upd,{passive:true});addEventListener("resize",upd);
+// botones flotantes movibles
+function drag(el,go){
+ let sx,sy,ox,oy,mv=false;
+ el.addEventListener("pointerdown",e=>{const r=el.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;mv=false;el.setPointerCapture(e.pointerId)});
+ el.addEventListener("pointermove",e=>{
+  if(!el.hasPointerCapture(e.pointerId))return;
+  const dx=e.clientX-sx,dy=e.clientY-sy;
+  if(!mv&&Math.hypot(dx,dy)<8)return;mv=true;
+  el.style.right=el.style.bottom="auto";
+  el.style.left=Math.max(4,Math.min(innerWidth-el.offsetWidth-4,ox+dx))+"px";
+  el.style.top=Math.max(64,Math.min(innerHeight-el.offsetHeight-4,oy+dy))+"px";
+ });
+ el.addEventListener("pointerup",e=>{if(el.hasPointerCapture(e.pointerId))el.releasePointerCapture(e.pointerId);if(!mv)go()});
+ el.addEventListener("click",e=>{if(e.detail===0)go()});
+}
+drag($("fh"),()=>show(0));
+drag($("fu"),()=>scrollTo({top:0,behavior:"smooth"}));
+// enlaces externos: botón «Abrir en otra ventana»
+document.querySelectorAll('a[href^="http"]').forEach(a=>{a.target="_blank";a.rel="noopener noreferrer";const b=document.createElement("button");b.className="ow";b.textContent="Abrir en otra ventana";b.onclick=()=>window.open(a.href,"_blank","noopener,noreferrer");a.after(b)});
+show(0);
+</script>
+</body>
+</html>
