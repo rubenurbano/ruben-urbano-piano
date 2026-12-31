@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="es" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Componer canciones aprendiendo de The Beatles by Rubén Sbarsky</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        studio: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#161d2b',
+                            700: '#242f46',
+                            gold: '#f59e0b',
+                            amber: '#fbbf24',
+                            accent: '#38bdf8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Ocultar barra de scroll en las pestañas pero mantener desplazamiento táctil suave */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        /* Optimización táctil y visual para Samsung Galaxy A02s (720x1600 viewport ~360px CSS width) */
+        body {
+            background-color: #07090e;
+            color: #f1f5f9;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .glass-header {
+            background: rgba(7, 9, 14, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+
+        .glass-card {
+            background: linear-gradient(145deg, rgba(22, 29, 43, 0.85) 0%, rgba(13, 17, 26, 0.92) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+        }
+
+        .gold-border-glow {
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            box-shadow: 0 0 25px -5px rgba(245, 158, 11, 0.15);
+        }
+
+        .chord-pill {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(245, 158, 11, 0.14);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            padding: 0.15rem 0.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            display: inline-block;
+            margin: 0.1rem 0;
+        }
+
+        .chord-block {
+            font-family: 'JetBrains Mono', monospace;
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.14) 0%, rgba(15, 23, 42, 0.9) 100%);
+            border-left: 4px solid #f59e0b;
+            padding: 0.85rem 1rem;
+            border-radius: 0.75rem;
+            color: #fde68a;
+            font-weight: 600;
+            margin: 0.75rem 0;
+            letter-spacing: 0.02em;
+            overflow-x: auto;
+        }
+
+        /* Botones flotantes arrastrables */
+        .draggable-fab {
+            position: fixed;
+            z-index: 90;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: grab;
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+        }
+        .draggable-fab:active {
+            cursor: grabbing;
+            transform: scale(1.08);
+        }
+
+        /* Animación de entrada de pestañas */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .tab-animate {
+            animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Teclas de piano decorativas e interactivas */
+        .piano-key-white {
+            transition: all 0.15s ease;
+        }
+        .piano-key-white:active, .piano-key-white.active-note {
+            background-color: #fbbf24 !important;
+            color: #07090e !important;
+            transform: translateY(2px);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-500 selection:text-slate-950">
+<a href="https://rubenurbano.github.io/" style="position:fixed;bottom:1rem;left:1rem;z-index:9999;background:#141b2d;border:1px solid #232d45;color:#6ea8fe;text-decoration:none;padding:.5rem .9rem;border-radius:999px;font:600 .85rem system-ui,sans-serif">← Inicio</a>
+
+    <!-- BARRA SUPERIOR PERMANENTE (HEADER + BARRA DE PESTAÑAS HORIZONTAL) -->
+    <header class="sticky top-0 z-50 glass-header border-b border-white/10 shadow-2xl">
+        <!-- Fila Superior: Identidad + Botón ÍNDICE Menú Sándwich -->
+        <div class="max-w-3xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
+                    <!-- Icono Piano SVG -->
+                    <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 11.5h.25V19h-4.5v-4.5H10c.55 0 1-.45 1-1V5h2v8.5c0 .55.45 1 1 1zM5 5h2v8.5c0 .55.45 1 1 1h.25V19H5V5zm14 14h-3.25v-4.5H16c.55 0 1-.45 1-1V5h2v14z"/>
+                    </svg>
+                </div>
+                <div class="truncate">
+                    <span class="block text-[10px] font-mono uppercase tracking-widest text-amber-400 font-semibold">Abbey Road Piano Lab</span>
+                    <p class="text-xs sm:text-sm font-bold text-white truncate">Composición Musical • The Beatles</p>
+                </div>
+            </div>
+
+            <!-- Botón ÍNDICE (Menú Sándwich) -->
+            <button id="openIndexBtn" onclick="toggleIndexDrawer(true)" aria-label="Abrir Índice Completo" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 border border-amber-500/40 text-amber-300 font-semibold text-xs tracking-wide transition shadow-sm shrink-0">
+                <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+                <span>ÍNDICE</span>
+            </button>
+        </div>
+
+        <!-- Barra de Pestañas Horizontal con Desplazamiento Táctil y Auto-centrado -->
+        <nav aria-label="Secciones del tutorial" class="border-t border-white/5 bg-studio-950/60">
+            <div id="topTabsContainer" class="max-w-3xl mx-auto px-2 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth">
+                <!-- Generado dinámicamente por JS -->
+            </div>
+        </nav>
+    </header>
+
+    <!-- DRAWER MODAL: ÍNDICE MENÚ SÁNDWICH (LISTA VERTICAL COMPLETA) -->
+    <div id="indexDrawerBackdrop" onclick="toggleIndexDrawer(false)" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden opacity-0 transition-opacity duration-200"></div>
+    <aside id="indexDrawer" class="fixed top-0 right-0 bottom-0 z-50 w-[88vw] max-w-sm bg-studio-900 border-l border-white/15 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="p-4 border-b border-white/10 flex items-center justify-between bg-studio-950">
+            <div>
+                <span class="text-[10px] font-mono uppercase tracking-widest text-amber-400 block">Navegación Directa</span>
+                <h2 class="text-base font-bold text-white">Índice Completo del Tutorial</h2>
+            </div>
+            <button onclick="toggleIndexDrawer(false)" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 active:scale-95">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        <div id="drawerIndexList" class="p-3 overflow-y-auto flex-1 space-y-1.5">
+            <!-- Lista vertical generada por JS -->
+        </div>
+        <div class="p-3 border-t border-white/10 bg-studio-950 text-center">
+            <p class="text-[11px] text-slate-400">Toca cualquier sección para ir directamente</p>
+        </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL DE LAS PESTAÑAS -->
+    <main id="mainContentArea" class="flex-1 max-w-3xl w-full mx-auto px-3.5 pt-4 pb-28">
+
+        <!-- ==========================================
+             PESTAÑA 0: INICIO
+        =========================================== -->
+        <section id="tab-0" class="tab-panel tab-animate space-y-5">
+            <!-- Hero Card con Título exclusivo con "by Rubén Sbarsky" -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-studio-800 via-studio-900 to-studio-950 p-5 sm:p-7 gold-border-glow">
+                <div class="absolute -right-10 -top-10 w-44 h-44 bg-amber-500/10 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-medium mb-3">
+                    <span>🎹</span>
+                    <span>Tutorial práctico y autodidacta para piano</span>
+                </div>
+                <h1 class="font-serif text-2xl sm:text-4xl font-bold text-white leading-tight mb-3">
+                    Componer canciones aprendiendo de The Beatles <span class="text-amber-400 block sm:inline font-sans text-lg sm:text-2xl font-extrabold mt-1 sm:mt-0">by Rubén Sbarsky</span>
+                </h1>
+                <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                    <strong class="text-amber-300">Objetivo:</strong> aprender recursos de composición asociados al lenguaje musical de The Beatles y convertirlos en herramientas propias. No se trata de copiar canciones, sino de comprender procedimientos armónicos, melódicos, formales y rítmicos que puedas reutilizar.
+                </p>
+                <div class="mt-4 pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <p class="text-xs sm:text-sm text-slate-300">
+                        <strong class="text-sky-300">Instrumento de trabajo:</strong> piano o teclado. Los ejemplos están escritos principalmente en Do mayor para facilitar su lectura. Se pueden transportar a cualquier tonalidad.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Cómo utilizar este tutorial -->
+            <div class="glass-card rounded-2xl p-5 space-y-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 font-bold text-sm">1</span>
+                    <h2 class="text-lg sm:text-xl font-bold text-white">Cómo utilizar este tutorial</h2>
+                </div>
+                <ol class="space-y-2.5 text-sm sm:text-base text-slate-200 list-decimal list-inside marker:text-amber-400 marker:font-bold">
+                    <li class="p-2.5 rounded-xl bg-white/[0.03] border border-white/5">Lee una lección y toca sus ejemplos lentamente.</li>
+                    <li class="p-2.5 rounded-xl bg-white/[0.03] border border-white/5">Primero toca las fundamentales con la mano izquierda y las tríadas con la derecha.</li>
+                    <li class="p-2.5 rounded-xl bg-white/[0.03] border border-white/5">Después busca inversiones que hagan que las voces se muevan lo menos posible.</li>
+                    <li class="p-2.5 rounded-xl bg-white/[0.03] border border-white/5">Canta o tararea una melodía encima. No empieces intentando hacer algo complicado.</li>
+                    <li class="p-2.5 rounded-xl bg-white/[0.03] border border-white/5">Graba una versión breve y escucha si la idea transmite lo que pretendías.</li>
+                    <li class="p-2.5 rounded-xl bg-white/[0.03] border border-white/5">Cambia al menos dos elementos —ritmo, melodía, registro, inversión o acorde— para convertir el ejercicio en material propio.</li>
+                </ol>
+            </div>
+
+            <!-- Convención -->
+            <div class="glass-card rounded-2xl p-5 space-y-3 border-l-4 border-l-sky-400">
+                <h3 class="text-base sm:text-lg font-bold text-sky-300 flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    Convención
+                </h3>
+                <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
+                    <strong>Convención:</strong> C = Do, D = Re, E = Mi, F = Fa, G = Sol, A = La, B = Si.
+                </p>
+                <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+                    En el análisis por grados, <span class="chord-pill">I</span> significa acorde construido sobre el primer grado; <span class="chord-pill">ii</span>, acorde menor sobre el segundo; <span class="chord-pill">V</span>, dominante sobre el quinto; <span class="chord-pill">bVII</span>, acorde mayor sobre el séptimo grado rebajado. Los números romanos describen funciones relativas a una tonalidad, no digitaciones.
+                </p>
+            </div>
+
+            <!-- Importante -->
+            <div class="glass-card rounded-2xl p-5 space-y-2 border-l-4 border-l-amber-500">
+                <h3 class="text-base sm:text-lg font-bold text-amber-400 flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                    Aviso Pedagógico Importante
+                </h3>
+                <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
+                    <strong>Importante:</strong> los ejemplos son ejercicios didácticos inspirados en recursos generales del pop y en procedimientos que aparecen en la música de The Beatles. No son transcripciones exactas de las canciones citadas. Las canciones de referencia sirven para escuchar y analizar; las progresiones propuestas pueden ser distintas de sus armonías originales.
+                </p>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             PESTAÑA 1: PREPARAR EL PIANO Y EL OÍDO (PARTE I)
+        =========================================== -->
+        <section id="tab-1" class="tab-panel hidden space-y-5">
+            <div class="rounded-2xl bg-gradient-to-r from-amber-500/20 via-studio-800 to-studio-900 p-5 border border-amber-500/30">
+                <span class="text-xs font-mono uppercase tracking-widest text-amber-400">PARTE I</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">PARTE I. Preparar el piano y el oído</h2>
+            </div>
+
+            <!-- 1. Las herramientas mínimas -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <h3 class="text-lg sm:text-xl font-bold text-amber-300">1. Las herramientas mínimas</h3>
+                <p class="text-sm sm:text-base text-slate-200">Para seguir el curso necesitas reconocer:</p>
+                <ul class="space-y-2 text-sm sm:text-base text-slate-200 list-disc list-inside marker:text-amber-400">
+                    <li>Las doce notas: Do, Do♯/Re♭, Re, Re♯/Mi♭, Mi, Fa, Fa♯/Sol♭, Sol, Sol♯/La♭, La, La♯/Si♭ y Si.</li>
+                    <li>Una escala mayor: tono, tono, semitono, tono, tono, tono, semitono.</li>
+                    <li>Tríadas mayores y menores.</li>
+                    <li>Acordes de séptima, especialmente <span class="chord-pill">7</span>, <span class="chord-pill">maj7</span> y <span class="chord-pill">m7</span>.</li>
+                    <li>Compases de 4/4 y 3/4.</li>
+                    <li>La diferencia entre melodía, bajo y acompañamiento.</li>
+                </ul>
+                <p class="text-sm sm:text-base text-amber-200/90 bg-amber-500/10 border border-amber-500/20 p-3 rounded-xl">
+                    No hace falta dominar todo antes de empezar. Aprende cada concepto tocándolo.
+                </p>
+            </div>
+
+            <!-- 2. La escala de Do mayor -->
+            <div class="glass-card rounded-2xl p-5 space-y-4">
+                <h3 class="text-lg sm:text-xl font-bold text-amber-300">2. La escala de Do mayor</h3>
+                <div class="chord-block">Notas: C – D – E – F – G – A – B – C.</div>
+
+                <!-- Visualizador de Teclado en Do Mayor -->
+                <div class="bg-studio-950 p-3 rounded-xl border border-white/10">
+                    <span class="text-[11px] font-mono text-slate-400 block mb-2 text-center">Mapa visual de teclas naturales (Do Mayor):</span>
+                    <div class="grid grid-cols-8 gap-1 text-center font-mono text-xs font-bold">
+                        <div class="piano-key-white bg-white text-slate-900 py-5 rounded-b-lg shadow">C<span class="block text-[9px] font-normal text-slate-600">Do</span></div>
+                        <div class="piano-key-white bg-white text-slate-900 py-5 rounded-b-lg shadow">D<span class="block text-[9px] font-normal text-slate-600">Re</span></div>
+                        <div class="piano-key-white bg-white text-slate-900 py-5 rounded-b-lg shadow">E<span class="block text-[9px] font-normal text-slate-600">Mi</span></div>
+                        <div class="piano-key-white bg-white text-slate-900 py-5 rounded-b-lg shadow">F<span class="block text-[9px] font-normal text-slate-600">Fa</span></div>
+                        <div class="piano-key-white bg-white text-slate-900 py-5 rounded-b-lg shadow">G<span class="block text-[9px] font-normal text-slate-600">Sol</span></div>
+                        <div class="piano-key-white bg-white text-slate-900 py-5 rounded-b-lg shadow">A<span class="block text-[9px] font-normal text-slate-600">La</span></div>
+                        <div class="piano-key-white bg-white text-slate-900 py-5 rounded-b-lg shadow">B<span class="block text-[9px] font-normal text-slate-600">Si</span></div>
+                        <div class="piano-key-white bg-amber-100 text-slate-900 py-5 rounded-b-lg shadow">C<span class="block text-[9px] font-normal text-slate-600">Do</span></div>
+                    </div>
+                </div>
+
+                <p class="text-sm sm:text-base font-semibold text-white">Acordes diatónicos de tríada:</p>
+                <div class="overflow-x-auto rounded-xl border border-white/10">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-white/10 text-amber-300 font-mono text-xs uppercase">
+                            <tr>
+                                <th class="py-2.5 px-3">Grado</th>
+                                <th class="py-2.5 px-3">Acorde</th>
+                                <th class="py-2.5 px-3">Calidad</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/10 font-mono text-slate-200">
+                            <tr class="bg-white/[0.02]"><td class="py-2 px-3 font-bold text-amber-400">I</td><td class="py-2 px-3">C</td><td class="py-2 px-3 font-sans">Mayor</td></tr>
+                            <tr><td class="py-2 px-3 font-bold text-amber-400">ii</td><td class="py-2 px-3">Dm</td><td class="py-2 px-3 font-sans">Menor</td></tr>
+                            <tr class="bg-white/[0.02]"><td class="py-2 px-3 font-bold text-amber-400">iii</td><td class="py-2 px-3">Em</td><td class="py-2 px-3 font-sans">Menor</td></tr>
+                            <tr><td class="py-2 px-3 font-bold text-amber-400">IV</td><td class="py-2 px-3">F</td><td class="py-2 px-3 font-sans">Mayor</td></tr>
+                            <tr class="bg-white/[0.02]"><td class="py-2 px-3 font-bold text-amber-400">V</td><td class="py-2 px-3">G</td><td class="py-2 px-3 font-sans">Mayor</td></tr>
+                            <tr><td class="py-2 px-3 font-bold text-amber-400">vi</td><td class="py-2 px-3">Am</td><td class="py-2 px-3 font-sans">Menor</td></tr>
+                            <tr class="bg-white/[0.02]"><td class="py-2 px-3 font-bold text-amber-400">vii°</td><td class="py-2 px-3">Bdim</td><td class="py-2 px-3 font-sans">Disminuido</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="space-y-1.5 text-sm sm:text-base text-slate-200">
+                    <p class="font-semibold text-sky-300">En el piano:</p>
+                    <ul class="list-disc list-inside space-y-1 marker:text-sky-400">
+                        <li>Mano izquierda: toca una fundamental por compás.</li>
+                        <li>Mano derecha: toca la tríada correspondiente.</li>
+                        <li>Cuenta cuatro pulsos por compás.</li>
+                        <li>Escucha cómo cada acorde parece descansar, avanzar o pedir continuación.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 3. Construir tríadas e inversiones -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <h3 class="text-lg sm:text-xl font-bold text-amber-300">3. Construir tríadas e inversiones</h3>
+                <p class="text-sm sm:text-base text-slate-200">Una tríada se forma apilando terceras. Por ejemplo:</p>
+                <div class="grid grid-cols-2 gap-2 font-mono text-xs sm:text-sm">
+                    <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 text-amber-300">C: C–E–G.</div>
+                    <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 text-amber-300">Dm: D–F–A.</div>
+                    <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 text-amber-300">G: G–B–D.</div>
+                    <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 text-amber-300">Fm: F–Ab–C.</div>
+                </div>
+                <p class="text-sm sm:text-base text-slate-200 pt-2">Las inversiones cambian qué nota queda abajo, pero no cambian la identidad básica del acorde:</p>
+                <ul class="space-y-1.5 text-sm sm:text-base text-slate-200 list-disc list-inside marker:text-amber-400">
+                    <li>C posición fundamental: <span class="chord-pill">C–E–G</span>.</li>
+                    <li>C primera inversión: <span class="chord-pill">E–G–C</span>.</li>
+                    <li>C segunda inversión: <span class="chord-pill">G–C–E</span>.</li>
+                </ul>
+                <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-sm sm:text-base text-slate-100">
+                    <strong class="text-amber-400">Ejercicio:</strong> toca C–F–G–C en posición fundamental. Luego busca inversiones para que la mano derecha se desplace lo mínimo posible. El resultado suele sonar más ligado y profesional.
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             PESTAÑA 2: EL VOCABULARIO ARMÓNICO (PARTE II)
+        =========================================== -->
+        <section id="tab-2" class="tab-panel hidden space-y-5">
+            <div class="rounded-2xl bg-gradient-to-r from-amber-500/20 via-studio-800 to-studio-900 p-5 border border-amber-500/30">
+                <span class="text-xs font-mono uppercase tracking-widest text-amber-400">PARTE II</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">PARTE II. El vocabulario armónico</h2>
+            </div>
+
+            <!-- 4. Progresiones funcionales -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <h3 class="text-lg sm:text-xl font-bold text-amber-300">4. Progresiones funcionales: la casa, el viaje y el regreso</h3>
+                <p class="text-sm sm:text-base text-slate-200">En una tonalidad mayor, tres funciones básicas son:</p>
+                <ul class="space-y-2 text-sm sm:text-base text-slate-200 list-disc list-inside marker:text-amber-400">
+                    <li><strong>Tónica:</strong> sensación de reposo; en Do, C o Am según el contexto.</li>
+                    <li><strong>Predominante:</strong> prepara el movimiento; por ejemplo, Dm o F.</li>
+                    <li><strong>Dominante:</strong> crea tensión que suele resolver en la tónica; en Do, G o G7.</li>
+                </ul>
+                <p class="text-sm sm:text-base text-slate-200">Una ruta muy conocida es:</p>
+                <div class="chord-block">
+                    C – F – G – C<br>
+                    I – IV – V – I
+                </div>
+                <p class="text-sm sm:text-base text-slate-300">No es una fórmula exclusiva de los Beatles: es parte del vocabulario tonal común. Su utilidad está en cómo la presentas, ritmas, melodizas y transformas.</p>
+                <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-sm sm:text-base text-slate-100">
+                    <strong class="text-amber-400">Práctica:</strong> toca cada acorde durante cuatro pulsos. Después prueba dos pulsos por acorde. Por último inventa tres melodías distintas sobre la misma progresión. Comprueba que la melodía cambia por completo la personalidad del resultado.
+                </div>
+            </div>
+
+            <!-- 5. Fórmula 1 -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <h3 class="text-lg sm:text-xl font-bold text-amber-300">5. Fórmula 1: el acorde menor sobre el segundo grado</h3>
+                <p class="text-sm sm:text-base text-slate-200">En Do mayor, el segundo grado es Dm.</p>
+                <p class="text-xs font-mono uppercase text-slate-400">Ejemplo:</p>
+                <div class="chord-block">C – Dm – F – G – C</div>
+                <p class="text-xs font-mono uppercase text-slate-400">Análisis:</p>
+                <div class="chord-block">I – ii – IV – V – I</div>
+                <p class="text-sm sm:text-base text-slate-200"><strong class="text-amber-300">Efecto:</strong> movimiento suave, continuidad y un color introspectivo sin salir de la tonalidad.</p>
+                <div class="space-y-1 text-sm sm:text-base text-slate-200">
+                    <p class="font-bold text-sky-300">En el piano:</p>
+                    <ol class="list-decimal list-inside space-y-1 marker:text-sky-400">
+                        <li>Mano izquierda: C, D, F, G, C.</li>
+                        <li>Mano derecha: toca las tríadas.</li>
+                        <li>Usa inversiones cercanas.</li>
+                        <li>Canta una melodía con notas largas.</li>
+                        <li>Repite y cambia el ritmo de la melodía, no los acordes.</li>
+                    </ol>
+                </div>
+                <p class="text-sm sm:text-base text-slate-200"><strong>Variación:</strong> <span class="chord-pill">C – Dm – C</span>. El acorde ii puede funcionar como breve desvío antes de volver a casa.</p>
+                <p class="text-sm sm:text-base text-slate-300 bg-white/5 p-3 rounded-xl border border-white/10">
+                    <strong class="text-amber-400">Escucha orientativa:</strong> <em>In My Life</em>. Atiende a la relación entre sencillez armónica, melodía memorable y carácter nostálgico; no tomes el ejemplo anterior como transcripción literal.
+                </p>
+            </div>
+
+            <!-- 6. Fórmula 2 -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <h3 class="text-lg sm:text-xl font-bold text-amber-300">6. Fórmula 2: dominante secundario</h3>
+                <p class="text-sm sm:text-base text-slate-200">Un dominante secundario es un acorde dominante que apunta temporalmente a un acorde distinto de la tónica.</p>
+                <p class="text-sm sm:text-base text-slate-200">En Do mayor:</p>
+                <div class="chord-block">C – A7 – Dm – G7 – C</div>
+                <p class="text-xs font-mono uppercase text-slate-400">Análisis:</p>
+                <div class="chord-block">I – V/ii – ii – V – I</div>
+                <p class="text-sm sm:text-base text-slate-200">A7 contiene C♯, nota ajena a Do mayor, y crea una atracción hacia Dm.</p>
+                <div class="space-y-1 text-sm sm:text-base text-slate-200">
+                    <p class="font-bold text-sky-300">En el piano:</p>
+                    <ul class="list-disc list-inside space-y-1 marker:text-sky-400">
+                        <li>Toca A7: A–C♯–E–G.</li>
+                        <li>Resuelve a Dm: D–F–A.</li>
+                        <li>Escucha cómo C♯ sube a D y G puede bajar a F.</li>
+                    </ul>
+                </div>
+                <div class="space-y-1 text-sm sm:text-base text-slate-200">
+                    <p class="font-bold text-amber-300">Variaciones:</p>
+                    <ul class="list-disc list-inside space-y-1">
+                        <li><span class="chord-pill">C – E7 – Am – D7 – G7 – C</span></li>
+                        <li><span class="chord-pill">C – D7 – G7 – C</span></li>
+                    </ul>
+                </div>
+                <p class="text-sm sm:text-base text-slate-200">No encadenes dominantes porque sí: cada uno debe tener un destino perceptible.</p>
+                <p class="text-sm sm:text-base text-slate-300 bg-white/5 p-3 rounded-xl border border-white/10">
+                    <strong class="text-amber-400">Escucha orientativa:</strong> analiza cómo los cambios de acorde pueden intensificar una frase en canciones como <em>Yesterday</em>. La progresión didáctica no es una transcripción de esa canción.
+                </p>
+            </div>
+
+            <!-- 7. Fórmula 3 -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <h3 class="text-lg sm:text-xl font-bold text-amber-300">7. Fórmula 3: bajo descendente e inversiones</h3>
+                <p class="text-sm sm:text-base text-slate-200">El bajo puede crear una melodía propia mientras los acordes cambian lentamente.</p>
+                <p class="text-xs font-mono uppercase text-slate-400">Ejemplo:</p>
+                <div class="chord-block">C – C/B – Am – Am/G – F</div>
+                <p class="text-xs font-mono uppercase text-slate-400">Bajo:</p>
+                <div class="chord-block">C – B – A – G – F</div>
+                <p class="text-sm sm:text-base text-slate-200">En la mano derecha puedes mantener notas comunes o cambiar las voces con suavidad.</p>
+                <div class="space-y-1 text-sm sm:text-base text-slate-200">
+                    <p class="font-bold text-sky-300">Pasos:</p>
+                    <ol class="list-decimal list-inside space-y-1 marker:text-sky-400">
+                        <li>Toca solo el bajo descendente.</li>
+                        <li>Añade los acordes.</li>
+                        <li>Busca inversiones para evitar saltos grandes.</li>
+                        <li>Prueba una melodía que ascienda mientras el bajo desciende.</li>
+                    </ol>
+                </div>
+                <p class="text-sm sm:text-base text-slate-200"><strong class="text-amber-300">Efecto:</strong> continuidad, dirección y una sensación narrativa.</p>
+                <p class="text-sm sm:text-base text-slate-300 bg-white/5 p-3 rounded-xl border border-white/10">
+                    <strong class="text-amber-400">Escucha orientativa:</strong> <em>Something</em>. Escucha el papel del movimiento armónico y de la línea de bajo, sin asumir que el ejemplo es su transcripción exacta.
+                </p>
+            </div>
+
+            <!-- 8. Fórmula 4 -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <h3 class="text-lg sm:text-xl font-bold text-amber-300">8. Fórmula 4: mezcla modal y acorde prestado</h3>
+                <p class="text-sm sm:text-base text-slate-200">La mezcla modal consiste en tomar un acorde de la tonalidad paralela. Do mayor y Do menor comparten la misma tónica, pero no todos sus acordes.</p>
+                <p class="text-sm sm:text-base text-slate-200">Un recurso muy expresivo en Do mayor es <span class="chord-pill">Fm</span>, tomado de Do menor.</p>
+                <div class="chord-block">C – F – Fm – C</div>
+                <p class="text-xs font-mono uppercase text-slate-400">Análisis:</p>
+                <div class="chord-block">I – IV – iv – I</div>
+                <p class="text-sm sm:text-base text-slate-200">El cambio de A a Ab dentro del acorde de Fa menor produce un movimiento cromático muy expresivo.</p>
+                <div class="space-y-1 text-sm sm:text-base text-slate-200">
+                    <p class="font-bold text-sky-300">En el piano:</p>
+                    <ol class="list-decimal list-inside space-y-1 marker:text-sky-400">
+                        <li>Toca F: F–A–C.</li>
+                        <li>Cambia a Fm: F–Ab–C.</li>
+                        <li>Mantén F y C si puedes; mueve A a Ab.</li>
+                        <li>Resuelve a C.</li>
+                    </ol>
+                </div>
+                <p class="text-sm sm:text-base text-slate-200"><strong class="text-amber-300">Efecto:</strong> nostalgia, intimidad o melancolía. El acorde menor no es automáticamente triste; el contexto y la melodía deciden.</p>
+                <p class="text-sm sm:text-base text-slate-300 bg-white/5 p-3 rounded-xl border border-white/10">
+                    <strong class="text-amber-400">Escucha orientativa:</strong> busca el uso de colores mayores y menores en <em>While My Guitar Gently Weeps</em> y compara cómo cambia el carácter entre secciones.
+                </p>
+            </div>
+
+            <!-- 9. Fórmula 5 -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <h3 class="text-lg sm:text-xl font-bold text-amber-300">9. Fórmula 5: el acorde bVII</h3>
+                <p class="text-sm sm:text-base text-slate-200">En Do mayor, <span class="chord-pill">bVII</span> es Bb mayor.</p>
+                <p class="text-xs font-mono uppercase text-slate-400">Ejemplo:</p>
+                <div class="chord-block">C – Bb – F – C</div>
+                <p class="text-xs font-mono uppercase text-slate-400">Análisis:</p>
+                <div class="chord-block">I – bVII – IV – I</div>
+                <p class="text-sm sm:text-base text-slate-200">Este acorde procede de un color modal asociado a Do mixolidio o a la mezcla modal. No es el acorde diatónico del séptimo grado de Do mayor (que sería Bdim).</p>
+                <div class="space-y-1 text-sm sm:text-base text-slate-200">
+                    <p class="font-bold text-sky-300">En el piano:</p>
+                    <ul class="list-disc list-inside space-y-1 marker:text-sky-400">
+                        <li>Toca C–E–G.</li>
+                        <li>Baja la fundamental y las voces apropiadas para formar Bb–D–F.</li>
+                        <li>Continúa a F y regresa a C.</li>
+                        <li>Prueba una melodía que use Bb como nota característica.</li>
+                    </ul>
+                </div>
+                <p class="text-sm sm:text-base text-slate-200"><strong class="text-amber-300">Efecto:</strong> sonido amplio, directo, con carácter pop-rock o modal.</p>
+                <p class="text-sm sm:text-base text-slate-300 bg-white/5 p-3 rounded-xl border border-white/10">
+                    <strong class="text-amber-400">Escucha orientativa:</strong> <em>Hey Jude</em>. Escucha la fuerza de los acordes y de la repetición; el ejercicio propuesto es una ruta de práctica, no una transcripción.
+                </p>
+            </div>
+
+            <!-- 10. Fórmula 6 -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <h3 class="text-lg sm:text-xl font-bold text-amber-300">10. Fórmula 6: subdominante menor</h3>
+                <p class="text-sm sm:text-base text-slate-200">Es una aplicación concreta de la mezcla modal. En Do:</p>
+                <div class="chord-block">C – F – Fm – C</div>
+                <p class="text-sm sm:text-base text-slate-200">También puedes probar:</p>
+                <div class="chord-block">C – Fm – C/G – G7 – C</div>
+                <p class="text-sm sm:text-base text-slate-200"><strong class="text-amber-300">Por qué funciona:</strong> Fm contiene Ab, que se desplaza con facilidad hacia G o G, y puede crear una resolución especialmente emotiva hacia C.</p>
+                <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-sm sm:text-base text-slate-100">
+                    <strong class="text-amber-400">Ejercicio:</strong> toca la progresión diez veces. En cada repetición cambia únicamente la melodía. Busca una nota que haga que Fm parezca inevitable y otra que lo haga parecer sorprendente.
+                </div>
+            </div>
+
+            <!-- 11. Fórmula 7 -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <h3 class="text-lg sm:text-xl font-bold text-amber-300">11. Fórmula 7: pedal armónico</h3>
+                <p class="text-sm sm:text-base text-slate-200">Un pedal es una nota sostenida o repetida mientras la armonía cambia.</p>
+                <p class="text-sm sm:text-base text-slate-200">Ejemplo con Do en el bajo:</p>
+                <div class="chord-block">C/C – F/C – Am/C – G/C</div>
+                <p class="text-sm sm:text-base text-slate-200">La nota de bajo sigue siendo C; la mano derecha cambia los acordes.</p>
+                <div class="space-y-1 text-sm sm:text-base text-slate-200">
+                    <p class="font-bold text-sky-300">En el piano:</p>
+                    <ol class="list-decimal list-inside space-y-1 marker:text-sky-400">
+                        <li>Mantén C grave con la izquierda.</li>
+                        <li>Toca C, F, Am y G con la derecha.</li>
+                        <li>Escucha qué acordes encajan y cuáles producen tensión.</li>
+                        <li>Cambia el pedal a G y repite el experimento.</li>
+                    </ol>
+                </div>
+                <p class="text-sm sm:text-base text-slate-200"><strong class="text-amber-300">Efecto:</strong> unidad, suspensión y atmósfera. Un pedal no significa que cualquier acorde vaya a funcionar igual de bien: el oído debe juzgar la tensión.</p>
+                <p class="text-sm sm:text-base text-slate-300 bg-white/5 p-3 rounded-xl border border-white/10">
+                    <strong class="text-amber-400">Escucha orientativa:</strong> <em>Across the Universe</em>. Atiende a la continuidad y al efecto envolvente del acompañamiento.
+                </p>
+            </div>
+
+            <!-- 12. Fórmula 8 -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <h3 class="text-lg sm:text-xl font-bold text-amber-300">12. Fórmula 8: secuencias de dominantes</h3>
+                <p class="text-sm sm:text-base text-slate-200">En Do mayor:</p>
+                <div class="chord-block">C – D7 – G7 – C</div>
+                <p class="text-xs font-mono uppercase text-slate-400">Análisis:</p>
+                <div class="chord-block">I – V/V – V – I</div>
+                <p class="text-sm sm:text-base text-slate-200">D7 apunta a G; G7 apunta a C. Es una cadena de preparación y resolución.</p>
+                <p class="text-sm sm:text-base text-slate-200">También puedes ampliar:</p>
+                <div class="chord-block">C – E7 – A7 – D7 – G7 – C</div>
+                <p class="text-sm sm:text-base text-slate-200">Esta cadena recorre varios centros momentáneos. Puede sonar convincente, teatral o excesiva según el ritmo y la melodía.</p>
+                <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-sm sm:text-base text-slate-100">
+                    <strong class="text-amber-400">Ejercicio:</strong> toca cada dominante durante dos pulsos y resuelve al acorde de destino. Luego alarga el último dominante para aumentar la expectativa.
+                </div>
+            </div>
+
+            <!-- 13. Fórmula 9 -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <h3 class="text-lg sm:text-xl font-bold text-amber-300">13. Fórmula 9: repetición con variación (motivo)</h3>
+                <p class="text-sm sm:text-base text-slate-200">Un motivo es una idea musical breve y reconocible: puede ser un ritmo, un contorno melódico o una combinación de ambos.</p>
+                <div class="space-y-1 text-sm sm:text-base text-slate-200">
+                    <p class="font-bold text-sky-300">Método:</p>
+                    <ol class="list-decimal list-inside space-y-1 marker:text-sky-400">
+                        <li>Inventa una frase de dos compases.</li>
+                        <li>Repítela casi igual.</li>
+                        <li>Cambia el final de la segunda repetición.</li>
+                        <li>En la tercera, desplaza el motivo a otra altura o cambia su dirección.</li>
+                        <li>En la cuarta, crea una conclusión.</li>
+                    </ol>
+                </div>
+                <p class="text-sm sm:text-base text-slate-200">Una estructura útil para desarrollar frases es <strong>SRDC</strong>:</p>
+                <ul class="list-disc list-inside space-y-1 text-sm sm:text-base text-slate-200 marker:text-amber-400">
+                    <li><strong>Statement:</strong> presentación.</li>
+                    <li><strong>Restatement:</strong> repetición.</li>
+                    <li><strong>Departure:</strong> alejamiento o contraste.</li>
+                    <li><strong>Conclusion:</strong> conclusión.</li>
+                </ul>
+                <p class="text-sm sm:text-base text-slate-300">No es una receta rígida ni una etiqueta exclusiva de The Beatles; es una herramienta analítica y compositiva útil.</p>
+                <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-sm sm:text-base text-slate-100">
+                    <strong class="text-amber-400">Ejemplo en Do:</strong> melodía con notas C–D–E–G; repítela cambiando la última nota a A; después empieza en E y desciende; finalmente concluye en C. Toca el ejemplo con un ritmo propio.
+                </div>
+                <p class="text-sm sm:text-base text-slate-300 bg-white/5 p-3 rounded-xl border border-white/10">
+                    <strong class="text-amber-400">Escucha orientativa:</strong> <em>From Me to You</em> y otras canciones con motivos vocales fáciles de reconocer.
+                </p>
+            </div>
+
+            <!-- 14. Fórmula 10 -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <h3 class="text-lg sm:text-xl font-bold text-amber-300">14. Fórmula 10: contraste entre secciones</h3>
+                <p class="text-sm sm:text-base text-slate-200">Una canción puede tener una estrofa contenida y un estribillo abierto, o al revés. El contraste puede venir de:</p>
+                <ul class="list-disc list-inside space-y-1 text-sm sm:text-base text-slate-200 marker:text-amber-400">
+                    <li>registro más alto o más bajo;</li>
+                    <li>notas más largas o más cortas;</li>
+                    <li>mayor densidad de acordes;</li>
+                    <li>cambio de dinámica;</li>
+                    <li>otra progresión;</li>
+                    <li>entrada o retirada del bajo;</li>
+                    <li>cambio de textura.</li>
+                </ul>
+                <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-sm sm:text-base text-slate-100">
+                    <strong class="text-amber-400">Ejercicio:</strong> crea una estrofa de ocho compases con una nota por pulso y pocos cambios armónicos. Haz un estribillo de ocho compases con melodía más alta, notas sostenidas y acordes más amplios. No cambies necesariamente de tonalidad.
+                </div>
+            </div>
+
+            <!-- 15. Fórmula 11 -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <h3 class="text-lg sm:text-xl font-bold text-amber-300">15. Fórmula 11: puente que prepara el regreso</h3>
+                <p class="text-sm sm:text-base text-slate-200">El puente debe ofrecer contraste y, a la vez, ayudar a volver a la sección principal.</p>
+                <p class="text-sm sm:text-base text-slate-200">En Do mayor, prueba:</p>
+                <div class="chord-block">
+                    F – Dm – G7 – G7<br>
+                    IV – ii – V – V
+                </div>
+                <p class="text-sm sm:text-base text-slate-200">Después vuelve a:</p>
+                <div class="chord-block">C – Am – F – G</div>
+                <p class="text-sm sm:text-base text-slate-200">El puente puede:</p>
+                <ul class="list-disc list-inside space-y-1 text-sm sm:text-base text-slate-200 marker:text-amber-400">
+                    <li>comenzar en IV;</li>
+                    <li>explorar una tonalidad cercana;</li>
+                    <li>usar una secuencia de dominantes;</li>
+                    <li>cambiar el ritmo armónico;</li>
+                    <li>presentar una melodía nueva.</li>
+                </ul>
+                <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-sm sm:text-base text-slate-100">
+                    <strong class="text-amber-400">Ejercicio:</strong> escribe un puente de cuatro u ocho compases que termine en G7. No vuelvas a C hasta el siguiente compás. Escucha cómo el silencio o la espera aumentan la sensación de regreso.
+                </div>
+            </div>
+
+            <!-- 16. Fórmula 12 -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <h3 class="text-lg sm:text-xl font-bold text-amber-300">16. Fórmula 12: modulación</h3>
+                <p class="text-sm sm:text-base text-slate-200">Modular es cambiar de tonalidad. No es lo mismo que introducir un acorde prestado: la modulación establece un nuevo centro tonal que se percibe como una nueva casa.</p>
+                <h4 class="text-base font-bold text-sky-300 pt-1">Modulación mediante acorde pivote</h4>
+                <p class="text-sm sm:text-base text-slate-200">Do mayor y Sol mayor comparten varios acordes. D es <span class="chord-pill">ii</span> en Do? No: en Do mayor Dm es ii; en Sol mayor Am es ii y Em es vi. Un acorde compartido puede reinterpretarse, pero hay que escoger uno que realmente pertenezca a ambas tonalidades.</p>
+                <p class="text-sm sm:text-base text-slate-200">Ejemplo: <span class="chord-pill">C – Am – D7 – G</span></p>
+                <ul class="list-disc list-inside space-y-1 text-sm sm:text-base text-slate-200 marker:text-amber-400">
+                    <li>C y Am pertenecen a Do mayor.</li>
+                    <li>D7 funciona como dominante de G.</li>
+                    <li>G puede consolidarse como nueva tónica.</li>
+                </ul>
+                <p class="text-sm sm:text-base text-slate-300">No es una modulación automática por tocar D7: la melodía, la duración y las frases posteriores deben confirmar G como nuevo centro.</p>
+                <h4 class="text-base font-bold text-sky-300 pt-1">Modulación directa</h4>
+                <p class="text-sm sm:text-base text-slate-200">Termina una sección en C y comienza la siguiente en D mayor. El salto puede ser muy efectivo si la melodía y la forma lo justifican.</p>
+                <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-sm sm:text-base text-slate-100 space-y-1">
+                    <p class="font-bold text-amber-400">Ejercicio</p>
+                    <ol class="list-decimal list-inside space-y-1">
+                        <li>Compón cuatro compases en C.</li>
+                        <li>Introduce D7.</li>
+                        <li>Llega a G.</li>
+                        <li>Escribe cuatro compases que descansen claramente en G.</li>
+                        <li>Canta la misma idea melódica transportada y observa qué cambia.</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- 17. Fórmula 13 -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <h3 class="text-lg sm:text-xl font-bold text-amber-300">17. Fórmula 13: armonizar una melodía</h3>
+                <p class="text-sm sm:text-base text-slate-200">No siempre debes empezar por los acordes. Puedes crear una melodía y después encontrar armonías posibles.</p>
+                <div class="space-y-1 text-sm sm:text-base text-slate-200">
+                    <p class="font-bold text-sky-300">Pasos:</p>
+                    <ol class="list-decimal list-inside space-y-1 marker:text-sky-400">
+                        <li>Escribe una melodía de cuatro compases.</li>
+                        <li>Identifica las notas importantes, especialmente las que caen en tiempos fuertes.</li>
+                        <li>Busca acordes que contengan esas notas.</li>
+                        <li>Prueba más de una armonización.</li>
+                        <li>Elige la que mejor apoye el sentido de la frase.</li>
+                    </ol>
+                </div>
+                <p class="text-sm sm:text-base text-slate-200">Una nota puede pertenecer a varios acordes. Por eso una misma melodía admite armonizaciones diferentes.</p>
+                <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-sm sm:text-base text-slate-100">
+                    <strong class="text-amber-400">Ejercicio:</strong> usa la melodía C–E–G–E | D–F–A–F. Prueba acompañarla con <span class="chord-pill">C | Dm</span>, luego con <span class="chord-pill">Am | Dm</span>, y compara.
+                </div>
+            </div>
+
+            <!-- 18. Fórmula 14 -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <h3 class="text-lg sm:text-xl font-bold text-amber-300">18. Fórmula 14: acordes de séptima y color</h3>
+                <p class="text-sm sm:text-base text-slate-200">No todos los acordes deben ser tríadas.</p>
+                <ul class="space-y-1.5 text-sm sm:text-base text-slate-200 list-disc list-inside marker:text-amber-400">
+                    <li><span class="chord-pill">Cmaj7</span>: C–E–G–B. Color suave, abierto.</li>
+                    <li><span class="chord-pill">C7</span>: C–E–G–Bb. Dominante; tiende a resolver en F.</li>
+                    <li><span class="chord-pill">Cm7</span>: C–Eb–G–Bb. Color menor con séptima.</li>
+                    <li><span class="chord-pill">Dm7</span>: D–F–A–C.</li>
+                    <li><span class="chord-pill">G7</span>: G–B–D–F. Dominante de C.</li>
+                </ul>
+                <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-sm sm:text-base text-slate-100">
+                    <strong class="text-amber-400">Práctica:</strong> toca <span class="chord-pill">Cmaj7 – Am7 – Dm7 – G7</span>. Luego simplifica a tríadas y escucha qué información se pierde y qué claridad se gana.
+                </div>
+            </div>
+
+            <!-- 19. Fórmula 15 -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <h3 class="text-lg sm:text-xl font-bold text-amber-300">19. Fórmula 15: ritmo armónico y síncopa</h3>
+                <p class="text-sm sm:text-base text-slate-200">El ritmo armónico es la frecuencia con la que cambian los acordes. La síncopa desplaza acentos hacia partes débiles del pulso o prolonga sonidos sobre pulsos fuertes.</p>
+                <p class="text-sm sm:text-base text-slate-200">Prueba la misma progresión <span class="chord-pill">C – Am – F – G</span> de tres formas:</p>
+                <ol class="list-decimal list-inside space-y-1 text-sm sm:text-base text-slate-200 marker:text-amber-400">
+                    <li>Un acorde por compás.</li>
+                    <li>Dos acordes por compás.</li>
+                    <li>Mantén un acorde y anticipa el siguiente en el último contratiempo.</li>
+                </ol>
+                <p class="text-sm sm:text-base text-slate-200">En piano, coordina un bajo regular con acordes sincopados en la mano derecha. Empieza despacio y usa metrónomo.</p>
+            </div>
+
+            <!-- 20. Fórmula 16 -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <h3 class="text-lg sm:text-xl font-bold text-amber-300">20. Fórmula 16: la melodía como gancho</h3>
+                <p class="text-sm sm:text-base text-slate-200">Un gancho es un elemento breve que el oyente recuerda. Puede ser:</p>
+                <ul class="list-disc list-inside space-y-1 text-sm sm:text-base text-slate-200 marker:text-amber-400">
+                    <li>una célula rítmica;</li>
+                    <li>una nota repetida;</li>
+                    <li>un salto melódico;</li>
+                    <li>una frase que responde a la voz;</li>
+                    <li>una figura instrumental.</li>
+                </ul>
+                <div class="space-y-1 text-sm sm:text-base text-slate-200">
+                    <p class="font-bold text-sky-300">Método:</p>
+                    <ol class="list-decimal list-inside space-y-1 marker:text-sky-400">
+                        <li>Limita el motivo a tres o cinco notas.</li>
+                        <li>Dale un ritmo reconocible.</li>
+                        <li>Repítelo.</li>
+                        <li>Cambia solo el final.</li>
+                        <li>Deja espacio alrededor para que destaque.</li>
+                    </ol>
+                </div>
+                <p class="text-sm sm:text-base text-amber-200 bg-amber-500/10 p-3 rounded-xl border border-amber-500/25">
+                    No confundas complejidad con memorabilidad. Una idea sencilla y bien colocada puede ser mucho más eficaz.
+                </p>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             PESTAÑA 3: COMPONER DESDE CERO (PARTE III)
+        =========================================== -->
+        <section id="tab-3" class="tab-panel hidden space-y-5">
+            <div class="rounded-2xl bg-gradient-to-r from-amber-500/20 via-studio-800 to-studio-900 p-5 border border-amber-500/30">
+                <span class="text-xs font-mono uppercase tracking-widest text-amber-400">PARTE III</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">PARTE III. Componer una canción desde cero</h2>
+            </div>
+
+            <!-- 21. Paso 1 -->
+            <div class="glass-card rounded-2xl p-5 space-y-2.5">
+                <h3 class="text-lg font-bold text-amber-300">21. Paso 1: decide qué quieres expresar</h3>
+                <p class="text-sm sm:text-base text-slate-200">Antes de tocar, escribe una frase que resuma la idea de la canción. Por ejemplo: “alguien recuerda un lugar al que no puede volver”.</p>
+                <p class="text-sm sm:text-base text-slate-200">Elige tres palabras de carácter: nostálgica, luminosa, inquieta. Estas palabras te ayudarán a evaluar acordes, tempo y melodía.</p>
+            </div>
+
+            <!-- 22. Paso 2 -->
+            <div class="glass-card rounded-2xl p-5 space-y-2.5">
+                <h3 class="text-lg font-bold text-amber-300">22. Paso 2: elige tonalidad y registro</h3>
+                <p class="text-sm sm:text-base text-slate-200">Do mayor es cómodo para aprender, pero no es obligatorio. Elige una tonalidad que permita cantar la melodía sin forzar la voz. Si no vas a cantar, escoge un registro cómodo para el teclado.</p>
+            </div>
+
+            <!-- 23. Paso 3 -->
+            <div class="glass-card rounded-2xl p-5 space-y-2.5">
+                <h3 class="text-lg font-bold text-amber-300">23. Paso 3: crea una progresión de cuatro acordes</h3>
+                <p class="text-sm sm:text-base text-slate-200">Elige una ruta sencilla:</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-sm">
+                    <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 text-amber-300">C – Am – F – G</div>
+                    <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 text-amber-300">C – Dm – F – G</div>
+                    <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 text-amber-300">C – F – Fm – C</div>
+                    <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 text-amber-300">C – Bb – F – C</div>
+                    <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 text-amber-300 sm:col-span-2">C – A7 – Dm – G7</div>
+                </div>
+                <p class="text-sm sm:text-base text-slate-200 pt-1">Toca cada acorde durante un compás. No cambies de progresión cada minuto: deja que el oído se familiarice con ella.</p>
+            </div>
+
+            <!-- 24. Paso 4 -->
+            <div class="glass-card rounded-2xl p-5 space-y-2.5">
+                <h3 class="text-lg font-bold text-amber-300">24. Paso 4: inventa un motivo melódico</h3>
+                <p class="text-sm sm:text-base text-slate-200">Tararea antes de buscar las notas en el piano. Graba la voz si puedes. Después encuentra las notas en el teclado.</p>
+                <p class="text-sm sm:text-base text-slate-200">Una buena práctica es limitarte inicialmente a cinco notas de la escala. Trabaja el ritmo, la repetición y la dirección antes de añadir notas cromáticas.</p>
+            </div>
+
+            <!-- 25. Paso 5 -->
+            <div class="glass-card rounded-2xl p-5 space-y-2.5">
+                <h3 class="text-lg font-bold text-amber-300">25. Paso 5: desarrolla la frase</h3>
+                <p class="text-sm sm:text-base text-slate-200">Usa SRDC:</p>
+                <ul class="list-disc list-inside space-y-1 text-sm sm:text-base text-slate-200 marker:text-amber-400">
+                    <li>presenta el motivo;</li>
+                    <li>repítelo con una variación;</li>
+                    <li>aléjate con una idea contrastante;</li>
+                    <li>concluye.</li>
+                </ul>
+                <p class="text-sm sm:text-base text-slate-200">Comprueba que la última frase se siente como respuesta, no como una idea desconectada.</p>
+            </div>
+
+            <!-- 26. Paso 6 -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <h3 class="text-lg font-bold text-amber-300">26. Paso 6: diseña estrofa, estribillo y puente</h3>
+                <p class="text-sm sm:text-base text-slate-200">Una forma posible:</p>
+                <div class="overflow-x-auto rounded-xl border border-white/10">
+                    <table class="w-full text-left text-xs sm:text-sm">
+                        <thead class="bg-white/10 text-amber-300 font-mono uppercase">
+                            <tr>
+                                <th class="py-2.5 px-3">Sección</th>
+                                <th class="py-2.5 px-3">Longitud orientativa</th>
+                                <th class="py-2.5 px-3">Función</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/10 text-slate-200">
+                            <tr class="bg-white/[0.02]"><td class="py-2 px-3 font-semibold text-white">Intro</td><td class="py-2 px-3 font-mono text-amber-300">4 compases</td><td class="py-2 px-3">Presentar ambiente o motivo</td></tr>
+                            <tr><td class="py-2 px-3 font-semibold text-white">Estrofa 1</td><td class="py-2 px-3 font-mono text-amber-300">8 compases</td><td class="py-2 px-3">Contar o plantear</td></tr>
+                            <tr class="bg-white/[0.02]"><td class="py-2 px-3 font-semibold text-white">Estrofa 2</td><td class="py-2 px-3 font-mono text-amber-300">8 compases</td><td class="py-2 px-3">Ampliar la historia</td></tr>
+                            <tr><td class="py-2 px-3 font-semibold text-white">Estribillo</td><td class="py-2 px-3 font-mono text-amber-300">8 compases</td><td class="py-2 px-3">Idea principal y mayor recuerdo</td></tr>
+                            <tr class="bg-white/[0.02]"><td class="py-2 px-3 font-semibold text-white">Estrofa 3</td><td class="py-2 px-3 font-mono text-amber-300">8 compases</td><td class="py-2 px-3">Nueva información</td></tr>
+                            <tr><td class="py-2 px-3 font-semibold text-white">Estribillo</td><td class="py-2 px-3 font-mono text-amber-300">8 compases</td><td class="py-2 px-3">Reafirmar</td></tr>
+                            <tr class="bg-white/[0.02]"><td class="py-2 px-3 font-semibold text-white">Puente</td><td class="py-2 px-3 font-mono text-amber-300">4 u 8 compases</td><td class="py-2 px-3">Contraste</td></tr>
+                            <tr><td class="py-2 px-3 font-semibold text-white">Estribillo final</td><td class="py-2 px-3 font-mono text-amber-300">8 o 16 compases</td><td class="py-2 px-3">Cierre emocional</td></tr>
+                            <tr class="bg-white/[0.02]"><td class="py-2 px-3 font-semibold text-white">Coda</td><td class="py-2 px-3 font-mono text-amber-300">2 a 8 compases</td><td class="py-2 px-3">Despedida</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-sm sm:text-base text-slate-300">Es una plantilla, no una ley. Las canciones pueden tener otras formas y longitudes.</p>
+            </div>
+
+            <!-- 27. Paso 7 -->
+            <div class="glass-card rounded-2xl p-5 space-y-2.5">
+                <h3 class="text-lg font-bold text-amber-300">27. Paso 7: crea movimiento con el bajo</h3>
+                <p class="text-sm sm:text-base text-slate-200">Toca primero las fundamentales. Luego prueba:</p>
+                <ul class="list-disc list-inside space-y-1 text-sm sm:text-base text-slate-200 marker:text-amber-400">
+                    <li>notas de paso;</li>
+                    <li>inversiones;</li>
+                    <li>bajo descendente;</li>
+                    <li>pedal;</li>
+                    <li>anticipaciones rítmicas.</li>
+                </ul>
+                <p class="text-sm sm:text-base text-slate-200">Evita que la mano izquierda toque siempre la fundamental en posición cerrada si eso produce saltos innecesarios. Las inversiones permiten conectar acordes.</p>
+            </div>
+
+            <!-- 28. Paso 8 -->
+            <div class="glass-card rounded-2xl p-5 space-y-2.5">
+                <h3 class="text-lg font-bold text-amber-300">28. Paso 8: añade color con criterio</h3>
+                <p class="text-sm sm:text-base text-slate-200">Cuando la canción ya funcione, prueba un solo recurso:</p>
+                <ul class="list-disc list-inside space-y-1 text-sm sm:text-base text-slate-200 marker:text-amber-400">
+                    <li>dominante secundario;</li>
+                    <li>acorde prestado;</li>
+                    <li>bVII;</li>
+                    <li>subdominante menor;</li>
+                    <li>séptimas;</li>
+                    <li>pedal.</li>
+                </ul>
+                <p class="text-sm sm:text-base text-amber-200 bg-amber-500/10 p-3 rounded-xl border border-amber-500/20">Compara con la versión sencilla. Si el recurso no mejora la emoción, claridad o dirección, quítalo.</p>
+            </div>
+
+            <!-- 29. Paso 9 -->
+            <div class="glass-card rounded-2xl p-5 space-y-2.5">
+                <h3 class="text-lg font-bold text-amber-300">29. Paso 9: crea un arreglo para piano solo</h3>
+                <p class="text-sm sm:text-base text-slate-200">Al tocar solo, el piano puede sugerir bajo, armonía, ritmo y melodía al mismo tiempo. No hace falta tocar todo continuamente.</p>
+                <p class="text-sm sm:text-base font-semibold text-sky-300">Una distribución práctica:</p>
+                <ul class="list-disc list-inside space-y-1 text-sm sm:text-base text-slate-200 marker:text-sky-400">
+                    <li>Mano izquierda: bajo en tiempos 1 y 3, o patrón de octavas si resulta cómodo.</li>
+                    <li>Mano derecha: acordes en contratiempos o arpegios.</li>
+                    <li>Melodía: en la parte superior de la mano derecha, cuando puedas integrarla sin perder el pulso.</li>
+                </ul>
+                <p class="text-sm sm:text-base font-semibold text-amber-300 pt-1">Alterna texturas:</p>
+                <ol class="list-decimal list-inside space-y-1 text-sm sm:text-base text-slate-200 marker:text-amber-400">
+                    <li>estrofa ligera;</li>
+                    <li>estribillo con acordes más llenos;</li>
+                    <li>puente con arpegios o pedal;</li>
+                    <li>estribillo final con mayor registro y dinámica.</li>
+                </ol>
+                <p class="text-sm sm:text-base text-slate-300 italic">Deja silencios. El espacio también forma parte del arreglo.</p>
+            </div>
+
+            <!-- 30. Paso 10 -->
+            <div class="glass-card rounded-2xl p-5 space-y-2.5">
+                <h3 class="text-lg font-bold text-amber-300">30. Paso 10: revisa y termina</h3>
+                <p class="text-sm sm:text-base text-slate-200">Haz una grabación completa, aunque sea una maqueta sencilla. Escucha y responde:</p>
+                <ul class="list-disc list-inside space-y-1 text-sm sm:text-base text-slate-200 marker:text-amber-400">
+                    <li>¿Se reconoce un motivo?</li>
+                    <li>¿La melodía se recuerda después de escucharla?</li>
+                    <li>¿Las secciones se distinguen?</li>
+                    <li>¿El puente aporta algo?</li>
+                    <li>¿Hay acordes que parecen puestos solo para demostrar teoría?</li>
+                    <li>¿El final parece intencionado?</li>
+                </ul>
+                <p class="text-sm sm:text-base text-amber-300 font-semibold pt-1">Terminar una canción exige elegir. No sigas añadiendo recursos indefinidamente.</p>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             PESTAÑA 4: LABORATORIO DE 12 EJERCICIOS (PARTE IV)
+        =========================================== -->
+        <section id="tab-4" class="tab-panel hidden space-y-5">
+            <div class="rounded-2xl bg-gradient-to-r from-amber-500/20 via-studio-800 to-studio-900 p-5 border border-amber-500/30">
+                <span class="text-xs font-mono uppercase tracking-widest text-amber-400">PARTE IV</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">PARTE IV. Laboratorio de piano: 12 ejercicios</h2>
+                <p class="text-sm sm:text-base text-slate-300 mt-2">Cada ejercicio puede ocupar entre 5 y 15 minutos. Trabaja con metrónomo a un tempo cómodo.</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4">
+                <div class="glass-card rounded-2xl p-4 space-y-1.5 border-l-4 border-l-amber-400">
+                    <h3 class="text-base sm:text-lg font-bold text-amber-300">Ejercicio 1: mapa de grados</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Toca los siete acordes diatónicos de Do mayor en orden ascendente y descendente. Di el grado en voz alta.</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-4 space-y-1.5 border-l-4 border-l-amber-400">
+                    <h3 class="text-base sm:text-lg font-bold text-amber-300">Ejercicio 2: tres inversiones</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Toca C–Am–F–G usando las inversiones más cercanas posibles. Mantén la mano derecha en una zona reducida del teclado.</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-4 space-y-1.5 border-l-4 border-l-amber-400">
+                    <h3 class="text-base sm:text-lg font-bold text-amber-300">Ejercicio 3: bajo descendente</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Toca C–C/B–Am–Am/G–F. Primero solo el bajo; después añade acordes.</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-4 space-y-1.5 border-l-4 border-l-amber-400">
+                    <h3 class="text-base sm:text-lg font-bold text-amber-300">Ejercicio 4: dominante secundario</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Toca C–A7–Dm–G7–C. Canta la nota C♯ que resuelve a D.</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-4 space-y-1.5 border-l-4 border-l-amber-400">
+                    <h3 class="text-base sm:text-lg font-bold text-amber-300">Ejercicio 5: acorde prestado</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Toca C–F–Fm–C. Mantén las notas comunes y escucha el cambio A–Ab.</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-4 space-y-1.5 border-l-4 border-l-amber-400">
+                    <h3 class="text-base sm:text-lg font-bold text-amber-300">Ejercicio 6: bVII</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Toca C–Bb–F–C. Inventa una melodía que incluya Bb y A para sentir el color modal.</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-4 space-y-1.5 border-l-4 border-l-amber-400">
+                    <h3 class="text-base sm:text-lg font-bold text-amber-300">Ejercicio 7: pedal</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Mantén C grave y cambia C, F, Am y G en la mano derecha. Repite con G grave.</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-4 space-y-1.5 border-l-4 border-l-amber-400">
+                    <h3 class="text-base sm:text-lg font-bold text-amber-300">Ejercicio 8: motivo</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Inventa una frase de dos compases con tres a cinco notas. Repítela tres veces cambiando solo un detalle en cada repetición.</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-4 space-y-1.5 border-l-4 border-l-amber-400">
+                    <h3 class="text-base sm:text-lg font-bold text-amber-300">Ejercicio 9: SRDC</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Escribe cuatro frases: presentación, repetición, alejamiento y conclusión. Toca cada frase durante dos compases.</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-4 space-y-1.5 border-l-4 border-l-amber-400">
+                    <h3 class="text-base sm:text-lg font-bold text-amber-300">Ejercicio 10: puente</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Escribe cuatro compases que empiecen en F y terminen en G7. Regresa a C en la sección siguiente.</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-4 space-y-1.5 border-l-4 border-l-amber-400">
+                    <h3 class="text-base sm:text-lg font-bold text-amber-300">Ejercicio 11: modulación</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Compón cuatro compases en C, introduce D7 y establece G como nueva tonalidad durante al menos cuatro compases.</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-5 space-y-2.5 gold-border-glow">
+                    <h3 class="text-base sm:text-lg font-bold text-amber-300">Ejercicio 12: canción de 16 compases</h3>
+                    <ul class="list-disc list-inside space-y-1 text-sm sm:text-base text-slate-200 marker:text-amber-400">
+                        <li>Compases 1–4: progresión de estrofa.</li>
+                        <li>Compases 5–8: repetición con variación.</li>
+                        <li>Compases 9–12: contraste.</li>
+                        <li>Compases 13–16: conclusión que vuelva a C.</li>
+                    </ul>
+                    <p class="text-sm sm:text-base text-amber-200 font-medium pt-1">Graba el resultado. Ponle título, aunque sea provisional.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             PESTAÑA 5: ERRORES HABITUALES (PARTE V)
+        =========================================== -->
+        <section id="tab-5" class="tab-panel hidden space-y-5">
+            <div class="rounded-2xl bg-gradient-to-r from-rose-500/20 via-studio-800 to-studio-900 p-5 border border-rose-500/30">
+                <span class="text-xs font-mono uppercase tracking-widest text-rose-400">PARTE V</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">PARTE V. Errores habituales</h2>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5">
+                <ol class="space-y-3 text-sm sm:text-base text-slate-200 list-decimal list-inside marker:text-rose-400 marker:font-bold">
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong>Usar acordes sorprendentes sin dirección.</strong> Una sorpresa debe tener una función expresiva o conducir a algún lugar.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong>Confundir acorde prestado con modulación.</strong> Un acorde ajeno puede ser un color momentáneo; modular implica establecer otro centro tonal.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong>Cambiar de acorde demasiado a menudo.</strong> El movimiento armónico necesita espacio para ser percibido.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong>Olvidar la melodía.</strong> Una progresión atractiva no garantiza una canción memorable.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong>Hacer que todas las secciones suenen iguales.</strong> Cambia registro, ritmo, densidad, melodía o armonía.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong>Tocar siempre las posiciones fundamentales.</strong> Las inversiones mejoran la conducción de voces.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong>Confundir virtuosismo con composición.</strong> La claridad de una idea puede ser más poderosa que la cantidad de notas.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong>Copiar una canción de referencia.</strong> Extrae el procedimiento, pero crea melodías, letras y combinaciones propias.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong>No grabarse.</strong> La memoria auditiva engaña; una grabación permite comparar.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong>No terminar.</strong> Una canción terminada enseña más que veinte comienzos abandonados.</li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             PESTAÑA 6: 33 PREGUNTAS Y RESPUESTAS (PARTE VI)
+        =========================================== -->
+        <section id="tab-6" class="tab-panel hidden space-y-5">
+            <div class="rounded-2xl bg-gradient-to-r from-amber-500/20 via-studio-800 to-studio-900 p-5 border border-amber-500/30">
+                <span class="text-xs font-mono uppercase tracking-widest text-amber-400">PARTE VI</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">PARTE VI. 33 preguntas y respuestas por nivel</h2>
+            </div>
+
+            <!-- Nivel 1 — Inicial -->
+            <div class="space-y-3">
+                <div class="px-4 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold text-base">
+                    Nivel 1 — Inicial
+                </div>
+
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">1. ¿Necesito saber leer partituras para usar estas fórmulas?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">No. Puedes empezar con nombres de notas, acordes y grados. La lectura musical ayuda, pero no es un requisito para los ejercicios de este tutorial.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">2. ¿Qué significa I–IV–V–I?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Son acordes construidos sobre el primer, cuarto y quinto grados de una tonalidad, que regresan al primero. En Do mayor: C–F–G–C.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">3. ¿Cuál es la diferencia entre C y Cm?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">C mayor contiene C–E–G; C menor contiene C–Eb–G. La tercera determina si la tríada es mayor o menor.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">4. ¿Qué es una inversión?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Es una disposición del mismo acorde en la que una nota distinta de la fundamental queda en el bajo. C, E–G–C y G–C–E son posiciones de C mayor.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">5. ¿Por qué debo practicar en Do mayor?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Porque facilita visualizar las notas naturales. No significa que todas las canciones deban estar en Do.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">6. ¿Qué toca cada mano en un acompañamiento sencillo?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">La izquierda puede tocar el bajo o las fundamentales; la derecha, los acordes. Más adelante puedes integrar la melodía en la parte superior de la mano derecha.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">7. ¿Qué es un motivo?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Una idea musical breve y reconocible, rítmica, melódica o ambas cosas.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">8. ¿Qué es un estribillo?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Una sección que suele contener la idea principal o el gancho de la canción y que normalmente vuelve a aparecer.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">9. ¿Tengo que tocar rápido para sonar bien?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">No. El pulso estable, el buen fraseo, la dinámica y la claridad son más importantes que la velocidad.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">10. ¿Cuánto debo practicar?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Es preferible practicar 15 minutos concentrados con un objetivo concreto que tocar durante una hora sin escuchar ni evaluar lo que haces.</p>
+                </div>
+            </div>
+
+            <!-- Nivel 2 — Intermedio -->
+            <div class="space-y-3 pt-2">
+                <div class="px-4 py-2.5 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-300 font-bold text-base">
+                    Nivel 2 — Intermedio
+                </div>
+
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">11. ¿Qué es un dominante secundario?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Un acorde dominante que crea tensión hacia un acorde distinto de la tónica. En Do, A7 puede conducir a Dm.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">12. ¿Qué significa V/V?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Es el dominante del dominante. En Do mayor, V es G; su dominante es D7. Por eso D7 se analiza como V/V.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">13. ¿Qué es un acorde prestado?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Un acorde tomado de una tonalidad paralela o de otro modo con la misma tónica. En Do mayor, Fm puede tomarse de Do menor.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">14. ¿Qué significa bVII?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Un acorde mayor construido sobre el séptimo grado rebajado. En Do mayor es Bb mayor.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">15. ¿Qué es el subdominante menor?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">El acorde menor construido sobre el cuarto grado, tomado habitualmente del modo menor paralelo. En Do: Fm. Una secuencia típica es C–F–Fm–C.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">16. ¿Qué es un pedal armónico?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Una nota mantenida o repetida mientras cambian los acordes por encima o alrededor de ella.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">17. ¿Qué es la conducción de voces?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">La manera en que cada nota de un acorde se desplaza hacia las notas del siguiente. Los movimientos pequeños suelen producir enlaces suaves.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">18. ¿Por qué funciona un bajo descendente?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Porque crea una línea melódica independiente que da dirección y continuidad a la armonía. No depende de que todos los acordes sean nuevos.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">19. ¿Qué es el ritmo armónico?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">La velocidad o frecuencia con la que cambian los acordes. Puede haber un acorde por compás, dos por compás o cambios más lentos.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">20. ¿Qué es una síncopa?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Un acento o una duración que desplaza la sensación habitual de acentuación, por ejemplo al atacar en una parte débil del pulso o prolongar una nota sobre el pulso fuerte.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">21. ¿Qué significa SRDC?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Statement, Restatement, Departure, Conclusion: presentar una idea, repetirla, alejarse de ella y concluirla.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">22. ¿Cómo hago que un estribillo contraste con la estrofa?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Puedes cambiar registro, longitud de notas, ritmo, dinámica, densidad del acompañamiento, progresión o contorno melódico. No es obligatorio cambiar la tonalidad.</p>
+                </div>
+            </div>
+
+            <!-- Nivel 3 — Avanzado -->
+            <div class="space-y-3 pt-2">
+                <div class="px-4 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold text-base">
+                    Nivel 3 — Avanzado
+                </div>
+
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">23. ¿Cuál es la diferencia entre mezcla modal y modulación?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">La mezcla modal toma acordes de otro modo con la misma tónica, sin necesariamente cambiar de tonalidad. La modulación establece un nuevo centro tonal.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">24. ¿Cómo sé si realmente he modulado?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">El nuevo centro debe sentirse como una nueva casa: la armonía, la melodía y las frases posteriores lo confirman. Un acorde aislado no basta.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">25. ¿Qué es un acorde pivote?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Un acorde que pertenece a dos tonalidades y puede reinterpretarse para facilitar una modulación entre ellas.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">26. ¿Puedo modular directamente sin acorde pivote?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Sí. Puedes terminar una sección en una tonalidad y comenzar la siguiente en otra. La melodía, el ritmo y la preparación hacen que el cambio resulte convincente.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">27. ¿Por qué A7 resuelve a Dm en Do mayor?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Porque A7 es el dominante de Dm. Su tercera, C♯, tiende a subir a D, mientras otras voces pueden moverse hacia notas del acorde de Dm.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">28. ¿Por qué Fm funciona después de F en Do mayor?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Porque el cambio de A a Ab crea un movimiento cromático expresivo, mientras F y C pueden permanecer como notas comunes. Fm es el iv prestado de Do menor.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">29. ¿Cómo puedo armonizar una misma melodía de varias maneras?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Identifica las notas importantes y busca acordes que las contengan. Después compara las funciones y el movimiento del bajo. Una nota melódica puede pertenecer a más de un acorde.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">30. ¿Cómo evito que una progresión compleja suene arbitraria?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Asegura una dirección clara: prepara las dominantes, resuelve las tensiones, cuida la conducción de voces y comprueba que la melodía apoye los cambios.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">31. ¿Qué hace que una melodía sea memorable?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">La combinación de contorno reconocible, ritmo distintivo, repetición, variación, una buena relación con la letra y espacio para que el oyente la retenga. No existe una fórmula infalible.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">32. ¿Cómo puedo componer para piano solo sin que suene vacío?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Alterna bajo, acordes, arpegios, melodía y silencios. Cambia la textura entre secciones. No intentes llenar cada pulso: el contraste de densidad también crea interés.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 space-y-1.5 gold-border-glow">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">33. ¿Cómo convierto la influencia de The Beatles en un lenguaje propio?</h3>
+                    <p class="text-sm sm:text-base text-slate-200">Estudia el procedimiento, no copies el resultado. Toma un recurso —por ejemplo, acorde prestado, bajo descendente o motivo con variación— y aplícalo a una melodía, letra, ritmo y estructura originales. Después cambia la tonalidad, el tempo y el arreglo hasta que la idea tenga identidad propia.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             PESTAÑA 7: PLAN DE 4 SEMANAS (PARTE VII)
+        =========================================== -->
+        <section id="tab-7" class="tab-panel hidden space-y-5">
+            <div class="rounded-2xl bg-gradient-to-r from-amber-500/20 via-studio-800 to-studio-900 p-5 border border-amber-500/30">
+                <span class="text-xs font-mono uppercase tracking-widest text-amber-400">PARTE VII</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">PARTE VII. Plan autodidacta de cuatro semanas</h2>
+            </div>
+
+            <!-- Semana 1 -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <h3 class="text-lg font-bold text-amber-300">Semana 1 — Acordes y conducción de voces</h3>
+                <ul class="space-y-1.5 text-sm sm:text-base text-slate-200 list-disc list-inside marker:text-amber-400">
+                    <li>Día 1: escala de Do y acordes diatónicos.</li>
+                    <li>Día 2: tríadas e inversiones.</li>
+                    <li>Día 3: progresiones I–IV–V–I y I–vi–IV–V.</li>
+                    <li>Día 4: bajo descendente.</li>
+                    <li>Día 5: grabar una progresión de ocho compases.</li>
+                </ul>
+                <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-sm sm:text-base text-slate-100">
+                    <strong class="text-amber-400">Resultado:</strong> tocar progresiones sencillas con inversiones cercanas.
+                </div>
+            </div>
+
+            <!-- Semana 2 -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <h3 class="text-lg font-bold text-amber-300">Semana 2 — Color armónico</h3>
+                <ul class="space-y-1.5 text-sm sm:text-base text-slate-200 list-disc list-inside marker:text-amber-400">
+                    <li>Día 1: dominantes secundarios.</li>
+                    <li>Día 2: bVII.</li>
+                    <li>Día 3: subdominante menor y mezcla modal.</li>
+                    <li>Día 4: pedal armónico.</li>
+                    <li>Día 5: combinar dos recursos en una progresión propia.</li>
+                </ul>
+                <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-sm sm:text-base text-slate-100">
+                    <strong class="text-amber-400">Resultado:</strong> crear tensión y color sin perder el centro tonal.
+                </div>
+            </div>
+
+            <!-- Semana 3 -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <h3 class="text-lg font-bold text-amber-300">Semana 3 — Melodía y forma</h3>
+                <ul class="space-y-1.5 text-sm sm:text-base text-slate-200 list-disc list-inside marker:text-amber-400">
+                    <li>Día 1: inventar motivos de dos compases.</li>
+                    <li>Día 2: repetición con variación.</li>
+                    <li>Día 3: SRDC.</li>
+                    <li>Día 4: estrofa y estribillo contrastantes.</li>
+                    <li>Día 5: escribir un puente.</li>
+                </ul>
+                <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-sm sm:text-base text-slate-100">
+                    <strong class="text-amber-400">Resultado:</strong> una estructura de canción reconocible.
+                </div>
+            </div>
+
+            <!-- Semana 4 -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <h3 class="text-lg font-bold text-amber-300">Semana 4 — Composición completa</h3>
+                <ul class="space-y-1.5 text-sm sm:text-base text-slate-200 list-disc list-inside marker:text-amber-400">
+                    <li>Día 1: elegir tema, tonalidad y progresión.</li>
+                    <li>Día 2: crear melodía y motivo.</li>
+                    <li>Día 3: diseñar estrofa y estribillo.</li>
+                    <li>Día 4: añadir puente y arreglo para piano.</li>
+                    <li>Día 5: grabar una maqueta y revisar.</li>
+                </ul>
+                <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-sm sm:text-base text-slate-100">
+                    <strong class="text-amber-400">Resultado:</strong> una canción breve completa, aunque sea una primera versión.
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             PESTAÑA 8: GLOSARIO MUSICAL (PARTE VIII)
+        =========================================== -->
+        <section id="tab-8" class="tab-panel hidden space-y-5">
+            <div class="rounded-2xl bg-gradient-to-r from-amber-500/20 via-studio-800 to-studio-900 p-5 border border-amber-500/30">
+                <span class="text-xs font-mono uppercase tracking-widest text-amber-400">PARTE VIII</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">PARTE VIII. Glosario</h2>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5">
+                <ul class="space-y-3 text-sm sm:text-base text-slate-200">
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong class="text-amber-300">Acorde:</strong> conjunto de notas que suenan simultáneamente o se perciben como una unidad armónica.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong class="text-amber-300">Acorde prestado:</strong> acorde tomado de otra escala o modo con la misma tónica.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong class="text-amber-300">Armonía:</strong> relación entre acordes y su movimiento.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong class="text-amber-300">Bajo:</strong> línea grave que sostiene y puede dar dirección melódica a la música.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong class="text-amber-300">Cadencia:</strong> sucesión armónica que articula una pausa o resolución.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong class="text-amber-300">Conducción de voces:</strong> movimiento de las notas individuales entre acordes.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong class="text-amber-300">Dominante:</strong> función armónica que genera tensión y suele resolver en la tónica.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong class="text-amber-300">Dominante secundario:</strong> dominante dirigido a un acorde que no es la tónica principal.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong class="text-amber-300">Grado:</strong> posición de una nota o acorde dentro de una escala.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong class="text-amber-300">Inversión:</strong> disposición de un acorde con una nota distinta de la fundamental en el bajo.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong class="text-amber-300">Mezcla modal:</strong> uso de acordes de modos paralelos.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong class="text-amber-300">Modulación:</strong> cambio de centro tonal.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong class="text-amber-300">Motivo:</strong> idea musical breve que puede repetirse y desarrollarse.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong class="text-amber-300">Pedal:</strong> nota sostenida o repetida mientras cambia la armonía.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong class="text-amber-300">Ritmo armónico:</strong> frecuencia de cambio de los acordes.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong class="text-amber-300">Síncopa:</strong> desplazamiento de acentos o prolongación de sonidos que altera la acentuación esperada.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong class="text-amber-300">Tónica:</strong> centro de reposo o referencia tonal.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong class="text-amber-300">Tríada:</strong> acorde de tres notas organizadas habitualmente por terceras.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             PESTAÑA 9: FUENTES Y LECTURAS (PARTE IX)
+        =========================================== -->
+        <section id="tab-9" class="tab-panel hidden space-y-5">
+            <div class="rounded-2xl bg-gradient-to-r from-amber-500/20 via-studio-800 to-studio-900 p-5 border border-amber-500/30">
+                <span class="text-xs font-mono uppercase tracking-widest text-amber-400">PARTE IX</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">PARTE IX. Fuentes y lecturas</h2>
+                <p class="text-sm sm:text-base text-slate-200 mt-2 leading-relaxed">
+                    Estas referencias sirven para profundizar y contrastar el contenido. Los libros de análisis de The Beatles son especialmente útiles para estudiar canciones concretas; los manuales abiertos explican los conceptos generales de armonía. Las canciones mencionadas en el tutorial son ejemplos de escucha, no afirmaciones de que las progresiones didácticas sean transcripciones exactas.
+                </p>
+            </div>
+
+            <!-- Lista de las 14 fuentes con botón obligatorio "Abrir en otra Ventana" -->
+            <div class="space-y-3.5">
+                <!-- 1 -->
+                <div class="glass-card rounded-2xl p-4 space-y-2.5">
+                    <p class="text-sm sm:text-base text-slate-200">
+                        <strong class="text-amber-300">1. Walter Everett — <em>The Beatles as Musicians: The Quarry Men through Rubber Soul</em>.</strong> Estudio musicológico de la evolución musical del grupo en sus primeros años.
+                    </p>
+                    <p class="text-xs font-mono text-sky-400 break-all">https://books.google.com/books?id=0JZs9_9R2IoC</p>
+                    <a href="https://books.google.com/books?id=0JZs9_9R2IoC" target="_blank" rel="noopener noreferrer" onclick="window.open(this.href, '_blank', 'noopener,noreferrer'); return false;" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/20 active:scale-95 transition">
+                        <span>Abrir en otra Ventana</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    </a>
+                </div>
+
+                <!-- 2 -->
+                <div class="glass-card rounded-2xl p-4 space-y-2.5">
+                    <p class="text-sm sm:text-base text-slate-200">
+                        <strong class="text-amber-300">2. Walter Everett — <em>The Beatles as Musicians: Revolver through the Anthology</em>.</strong> Análisis detallado de composición, interpretación, grabación, armonía, ritmo, forma y textura en la etapa posterior.
+                    </p>
+                    <p class="text-xs font-mono text-sky-400 break-all">https://books.google.com/books?id=1CAvwZPKTkoC</p>
+                    <a href="https://books.google.com/books?id=1CAvwZPKTkoC" target="_blank" rel="noopener noreferrer" onclick="window.open(this.href, '_blank', 'noopener,noreferrer'); return false;" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/20 active:scale-95 transition">
+                        <span>Abrir en otra Ventana</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    </a>
+                </div>
+
+                <!-- 3 -->
+                <div class="glass-card rounded-2xl p-4 space-y-2.5">
+                    <p class="text-sm sm:text-base text-slate-200">
+                        <strong class="text-amber-300">3. Dominic Pedler — <em>The Songwriting Secrets of The Beatles</em>.</strong> Estudio de secuencias de acordes, melodías, armonías, ritmos y estructuras de las canciones del grupo.
+                    </p>
+                    <p class="text-xs font-mono text-sky-400 break-all">https://books.google.com/books/about/Songwriting_Secrets_of_the_Beatles.html?id=5iNkPwAACAAJ</p>
+                    <a href="https://books.google.com/books/about/Songwriting_Secrets_of_the_Beatles.html?id=5iNkPwAACAAJ" target="_blank" rel="noopener noreferrer" onclick="window.open(this.href, '_blank', 'noopener,noreferrer'); return false;" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/20 active:scale-95 transition">
+                        <span>Abrir en otra Ventana</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    </a>
+                </div>
+
+                <!-- 4 -->
+                <div class="glass-card rounded-2xl p-4 space-y-2.5">
+                    <p class="text-sm sm:text-base text-slate-200">
+                        <strong class="text-amber-300">4. Ian MacDonald — <em>Revolution in the Head: The Beatles' Records and the Sixties</em>.</strong> Análisis crítico y contextual de las grabaciones del grupo.
+                    </p>
+                    <p class="text-xs font-mono text-sky-400 break-all">https://www.penguin.co.uk/books/103/1034568/revolution-in-the-head/9780099526797.html</p>
+                    <a href="https://www.penguin.co.uk/books/103/1034568/revolution-in-the-head/9780099526797.html" target="_blank" rel="noopener noreferrer" onclick="window.open(this.href, '_blank', 'noopener,noreferrer'); return false;" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/20 active:scale-95 transition">
+                        <span>Abrir en otra Ventana</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    </a>
+                </div>
+
+                <!-- 5 -->
+                <div class="glass-card rounded-2xl p-4 space-y-2.5">
+                    <p class="text-sm sm:text-base text-slate-200">
+                        <strong class="text-amber-300">5. Open Music Theory — Modal Mixture.</strong> Explica los acordes prestados y la diferencia entre mezcla modal y modulación.
+                    </p>
+                    <p class="text-xs font-mono text-sky-400 break-all">https://openmusictheory.github.io/modalMixture.html</p>
+                    <a href="https://openmusictheory.github.io/modalMixture.html" target="_blank" rel="noopener noreferrer" onclick="window.open(this.href, '_blank', 'noopener,noreferrer'); return false;" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/20 active:scale-95 transition">
+                        <span>Abrir en otra Ventana</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    </a>
+                </div>
+
+                <!-- 6 -->
+                <div class="glass-card rounded-2xl p-4 space-y-2.5">
+                    <p class="text-sm sm:text-base text-slate-200">
+                        <strong class="text-amber-300">6. Open Music Theory — Applied Chords.</strong> Explica la tonicización y los dominantes secundarios.
+                    </p>
+                    <p class="text-xs font-mono text-sky-400 break-all">https://openmusictheory.github.io/appliedChords.html</p>
+                    <a href="https://openmusictheory.github.io/appliedChords.html" target="_blank" rel="noopener noreferrer" onclick="window.open(this.href, '_blank', 'noopener,noreferrer'); return false;" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/20 active:scale-95 transition">
+                        <span>Abrir en otra Ventana</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    </a>
+                </div>
+
+                <!-- 7 -->
+                <div class="glass-card rounded-2xl p-4 space-y-2.5">
+                    <p class="text-sm sm:text-base text-slate-200">
+                        <strong class="text-amber-300">7. Open Music Theory — Modulation.</strong> Explica la modulación directa y mediante acorde pivote, y distingue la tonicización de un cambio real de tonalidad.
+                    </p>
+                    <p class="text-xs font-mono text-sky-400 break-all">https://openmusictheory.github.io/Modulation.html</p>
+                    <a href="https://openmusictheory.github.io/Modulation.html" target="_blank" rel="noopener noreferrer" onclick="window.open(this.href, '_blank', 'noopener,noreferrer'); return false;" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/20 active:scale-95 transition">
+                        <span>Abrir en otra Ventana</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    </a>
+                </div>
+
+                <!-- 8 -->
+                <div class="glass-card rounded-2xl p-4 space-y-2.5">
+                    <p class="text-sm sm:text-base text-slate-200">
+                        <strong class="text-amber-300">8. Music Theory for the 21st-Century Classroom — Voice Leading Borrowed Chords, Robert Hutchinson.</strong> Referencia para conducción de voces con acordes prestados.
+                    </p>
+                    <p class="text-xs font-mono text-sky-400 break-all">https://musictheory.pugetsound.edu/mt21c/VoiceLeadingBorrowedChords.html</p>
+                    <a href="https://musictheory.pugetsound.edu/mt21c/VoiceLeadingBorrowedChords.html" target="_blank" rel="noopener noreferrer" onclick="window.open(this.href, '_blank', 'noopener,noreferrer'); return false;" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/20 active:scale-95 transition">
+                        <span>Abrir en otra Ventana</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    </a>
+                </div>
+
+                <!-- 9 -->
+                <div class="glass-card rounded-2xl p-4 space-y-2.5">
+                    <p class="text-sm sm:text-base text-slate-200">
+                        <strong class="text-amber-300">9. The Beatles — sitio oficial.</strong> Discografía, información del grupo y referencias para localizar grabaciones originales.
+                    </p>
+                    <p class="text-xs font-mono text-sky-400 break-all">https://www.thebeatles.com/</p>
+                    <a href="https://www.thebeatles.com/" target="_blank" rel="noopener noreferrer" onclick="window.open(this.href, '_blank', 'noopener,noreferrer'); return false;" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/20 active:scale-95 transition">
+                        <span>Abrir en otra Ventana</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    </a>
+                </div>
+
+                <!-- 10 -->
+                <div class="glass-card rounded-2xl p-4 space-y-2.5">
+                    <p class="text-sm sm:text-base text-slate-200">
+                        <strong class="text-amber-300">10. The Beatles Bible.</strong> Archivo documental y guía de canciones, sesiones y contexto histórico. Es una fuente secundaria de consulta, no una autoridad académica.
+                    </p>
+                    <p class="text-xs font-mono text-sky-400 break-all">https://www.beatlesbible.com/</p>
+                    <a href="https://www.beatlesbible.com/" target="_blank" rel="noopener noreferrer" onclick="window.open(this.href, '_blank', 'noopener,noreferrer'); return false;" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/20 active:scale-95 transition">
+                        <span>Abrir en otra Ventana</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    </a>
+                </div>
+
+                <!-- 11 -->
+                <div class="glass-card rounded-2xl p-4 space-y-2.5">
+                    <p class="text-sm sm:text-base text-slate-200">
+                        <strong class="text-amber-300">11. Hooktheory — TheoryTab.</strong> Recurso comunitario para explorar progresiones y análisis armónicos de canciones. Los análisis de usuarios pueden contener errores; conviene contrastarlos.
+                    </p>
+                    <p class="text-xs font-mono text-sky-400 break-all">https://www.hooktheory.com/theorytab</p>
+                    <a href="https://www.hooktheory.com/theorytab" target="_blank" rel="noopener noreferrer" onclick="window.open(this.href, '_blank', 'noopener,noreferrer'); return false;" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/20 active:scale-95 transition">
+                        <span>Abrir en otra Ventana</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    </a>
+                </div>
+
+                <!-- 12 -->
+                <div class="glass-card rounded-2xl p-4 space-y-2.5">
+                    <p class="text-sm sm:text-base text-slate-200">
+                        <strong class="text-amber-300">12. Musictheory.net.</strong> Lecciones y ejercicios interactivos sobre fundamentos de teoría musical.
+                    </p>
+                    <p class="text-xs font-mono text-sky-400 break-all">https://www.musictheory.net/lessons</p>
+                    <a href="https://www.musictheory.net/lessons" target="_blank" rel="noopener noreferrer" onclick="window.open(this.href, '_blank', 'noopener,noreferrer'); return false;" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/20 active:scale-95 transition">
+                        <span>Abrir en otra Ventana</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    </a>
+                </div>
+
+                <!-- 13 -->
+                <div class="glass-card rounded-2xl p-4 space-y-2.5">
+                    <p class="text-sm sm:text-base text-slate-200">
+                        <strong class="text-amber-300">13. OpenStax — <em>Understanding Music</em>.</strong> Texto introductorio abierto sobre elementos, formas y contextos musicales.
+                    </p>
+                    <p class="text-xs font-mono text-sky-400 break-all">https://openstax.org/details/books/understanding-music</p>
+                    <a href="https://openstax.org/details/books/understanding-music" target="_blank" rel="noopener noreferrer" onclick="window.open(this.href, '_blank', 'noopener,noreferrer'); return false;" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/20 active:scale-95 transition">
+                        <span>Abrir en otra Ventana</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    </a>
+                </div>
+
+                <!-- 14 -->
+                <div class="glass-card rounded-2xl p-4 space-y-2.5">
+                    <p class="text-sm sm:text-base text-slate-200">
+                        <strong class="text-amber-300">14. The Beatles — canal oficial de YouTube.</strong> Grabaciones y vídeos oficiales para realizar escucha comparada.
+                    </p>
+                    <p class="text-xs font-mono text-sky-400 break-all">https://www.youtube.com/@TheBeatles</p>
+                    <a href="https://www.youtube.com/@TheBeatles" target="_blank" rel="noopener noreferrer" onclick="window.open(this.href, '_blank', 'noopener,noreferrer'); return false;" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/20 active:scale-95 transition">
+                        <span>Abrir en otra Ventana</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Cómo usar las fuentes con criterio -->
+            <div class="glass-card rounded-2xl p-5 space-y-3 border-l-4 border-l-amber-400">
+                <h3 class="text-lg font-bold text-amber-300">Cómo usar las fuentes con criterio</h3>
+                <ul class="space-y-2 text-sm sm:text-base text-slate-200 list-disc list-inside marker:text-amber-400">
+                    <li>Para la historia y el análisis musical específico de The Beatles, prioriza los libros de Walter Everett y Dominic Pedler.</li>
+                    <li>Para aprender los conceptos generales de armonía, consulta Open Music Theory y el manual de Hutchinson.</li>
+                    <li>Para escuchar las canciones, utiliza las grabaciones oficiales y toma notas de lo que percibes.</li>
+                    <li>Los análisis de acordes publicados por usuarios son hipótesis útiles, no necesariamente transcripciones verificadas.</li>
+                    <li>Las fórmulas de este manual son ejercicios pedagógicos. Antes de atribuir una progresión exacta a una canción, verifica la grabación o una partitura fiable.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             PESTAÑA 10: PROYECTO FINAL 32 COMPASES
+        =========================================== -->
+        <section id="tab-10" class="tab-panel hidden space-y-5">
+            <div class="rounded-2xl bg-gradient-to-r from-amber-500/20 via-studio-800 to-studio-900 p-5 border border-amber-500/30">
+                <span class="text-xs font-mono uppercase tracking-widest text-amber-400">PROYECTO PRÁCTICO</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">Proyecto final: compón tu canción de 32 compases</h2>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 space-y-4">
+                <p class="text-sm sm:text-base font-semibold text-amber-300">Entrega personal de aprendizaje:</p>
+                <ol class="space-y-2.5 text-sm sm:text-base text-slate-200 list-decimal list-inside marker:text-amber-400 marker:font-bold">
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong>Título provisional:</strong> una frase que resuma el tema.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong>Tonalidad:</strong> la que resulte cómoda para tu voz o registro.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong>Progresión de estrofa:</strong> cuatro u ocho compases.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong>Progresión de estribillo:</strong> cuatro u ocho compases con contraste.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong>Motivo:</strong> una frase melódica breve que reaparezca.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong>Recurso Beatles estudiado:</strong> elige uno o dos, por ejemplo, bajo descendente y subdominante menor.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong>Puente:</strong> una sección que contraste y prepare el regreso.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong>Arreglo de piano:</strong> define qué hacen la mano izquierda y la derecha.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong>Grabación:</strong> registra una interpretación completa.</li>
+                    <li class="p-3 rounded-xl bg-white/[0.03] border border-white/5"><strong>Revisión:</strong> elimina lo que no aporte y conserva lo que haga reconocible la canción.</li>
+                </ol>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 space-y-3 gold-border-glow">
+                <p class="text-sm sm:text-base text-slate-100 leading-relaxed">
+                    <strong class="text-amber-400">Criterio de éxito:</strong> no es que la canción suene como The Beatles. Es que puedas explicar qué decisiones tomaste, por qué funcionan y cómo podrías transformarlas en otra canción diferente.
+                </p>
+                <p class="text-center font-serif italic text-amber-300 text-lg pt-2">
+                    Fin del tutorial.
+                </p>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             PESTAÑA 11: CRÉDITOS (ÚLTIMA PESTAÑA OBLIGATORIA)
+        =========================================== -->
+        <section id="tab-11" class="tab-panel hidden space-y-5">
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-studio-800 via-studio-900 to-studio-950 p-6 sm:p-8 gold-border-glow text-center space-y-5">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 mx-auto flex items-center justify-center shadow-xl shadow-amber-500/25">
+                    <svg class="w-9 h-9 text-slate-950" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+                    </svg>
+                </div>
+
+                <div>
+                    <span class="text-xs font-mono uppercase tracking-widest text-amber-400 block">Edición Digital Interactiva</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">CRÉDITOS</h2>
+                </div>
+
+                <div class="max-w-md mx-auto space-y-3 text-left">
+                    <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-between">
+                        <span class="text-xs font-mono uppercase text-slate-400">Autor / Dirección</span>
+                        <span class="text-base sm:text-lg font-extrabold text-amber-400">Rubén Sbarsky</span>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-between">
+                        <span class="text-xs font-mono uppercase text-slate-400">Fecha 📆</span>
+                        <span class="text-base font-mono font-bold text-white">13/11/2026</span>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-between">
+                        <span class="text-xs font-mono uppercase text-slate-400">Hora 🕰</span>
+                        <span class="text-base font-mono font-bold text-sky-300">08:40:51</span>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-white/10 text-xs text-slate-400 space-y-1">
+                    <p class="font-semibold text-slate-200">CRÉDITOS: Rubén Sbarsky, Fecha 📆: 13/11/2026, Hora 🕰: 08:40:51</p>
+                    <p>Diseño optimizado para Samsung Galaxy A02s • Agencia Digital Premium</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             NAVEGACIÓN DE PIE DE PESTAÑA (ANTERIOR / PRÓXIMA)
+        =========================================== -->
+        <div id="bottomTabNavigation" class="mt-8 pt-5 border-t border-white/10 flex items-center justify-between gap-3">
+            <!-- Renderizado dinámicamente según pestaña activa -->
+        </div>
+    </main>
+
+    <!-- ==========================================
+         BOTONES FLOTANTES MOVIBLES (DRAGGABLE FABs)
+    =========================================== -->
+    <!-- Botón Flotante Movible: INICIO -->
+    <button id="fabInicio" title="Arrastra para mover o toca para ir a INICIO" class="draggable-fab left-3 bottom-20 flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold text-xs shadow-xl shadow-amber-500/30 border border-amber-300/60">
+        <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
+        </svg>
+        <span>INICIO</span>
+    </button>
+
+    <!-- Botón Flotante Movible: ARRIBA (Comienzo de la pestaña actual) -->
+    <button id="fabArriba" title="Arrastra para mover o toca para ir al comienzo de la pestaña actual" class="draggable-fab right-3 bottom-20 flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-extrabold text-xs shadow-xl shadow-sky-500/30 border border-sky-300/50">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"/>
+        </svg>
+        <span>ARRIBA</span>
+    </button>
+
+    <script>
+        // Definición de las pestañas con nombres semánticos relacionados con el contenido
+        const TABS_DATA = [
+            { id: 0, title: "INICIO", subtitle: "Objetivo, Método y Convenciones" },
+            { id: 1, title: "Preparar Piano y Oído", subtitle: "Herramientas, Do Mayor y Tríadas" },
+            { id: 2, title: "Vocabulario Armónico", subtitle: "Las 16 Fórmulas de Composición" },
+            { id: 3, title: "Componer desde Cero", subtitle: "Los 10 Pasos de Creación" },
+            { id: 4, title: "Laboratorio 12 Ejercicios", subtitle: "Práctica Guiada al Piano" },
+            { id: 5, title: "Errores Habituales", subtitle: "10 Trampas a Evitar" },
+            { id: 6, title: "33 Preguntas y Respuestas", subtitle: "Niveles Inicial, Intermedio y Avanzado" },
+            { id: 7, title: "Plan de 4 Semanas", subtitle: "Ruta Autodidacta Día por Día" },
+            { id: 8, title: "Glosario Musical", subtitle: "Conceptos Clave de Armonía" },
+            { id: 9, title: "Fuentes y Lecturas", subtitle: "Bibliografía y Enlaces Oficiales" },
+            { id: 10, title: "Proyecto 32 Compases", subtitle: "Entrega Personal y Criterio de Éxito" },
+            { id: 11, title: "CRÉDITOS", subtitle: "Rubén Sbarsky • 13/11/2026" }
+        ];
+
+        let currentTabIndex = 0;
+
+        // Renderizar barra superior de pestañas y lista vertical en el menú sándwich
+        function renderNavigationStructures() {
+            const topContainer = document.getElementById('topTabsContainer');
+            const drawerList = document.getElementById('drawerIndexList');
+
+            topContainer.innerHTML = '';
+            drawerList.innerHTML = '';
+
+            TABS_DATA.forEach((tab, idx) => {
+                const isActive = idx === currentTabIndex;
+
+                // 1. Botón en barra horizontal superior
+                const topBtn = document.createElement('button');
+                topBtn.id = `top-tab-btn-${idx}`;
+                topBtn.type = 'button';
+                topBtn.onclick = () => selectTab(idx);
+                topBtn.className = isActive
+                    ? 'px-3.5 py-2 rounded-xl font-bold text-xs whitespace-nowrap transition-all bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 shadow-md shadow-amber-500/25 shrink-0'
+                    : 'px-3.5 py-2 rounded-xl font-medium text-xs whitespace-nowrap transition-all bg-white/[0.04] hover:bg-white/[0.1] text-slate-300 border border-white/5 shrink-0';
+                topBtn.textContent = tab.title;
+                topContainer.appendChild(topBtn);
+
+                // 2. Item en el menú sándwich vertical (ÍNDICE)
+                const drawerBtn = document.createElement('button');
+                drawerBtn.type = 'button';
+                drawerBtn.onclick = () => {
+                    selectTab(idx);
+                    toggleIndexDrawer(false);
+                };
+                drawerBtn.className = isActive
+                    ? 'w-full text-left p-3 rounded-xl bg-amber-500/20 border border-amber-500/50 flex items-center justify-between gap-2 transition'
+                    : 'w-full text-left p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/5 flex items-center justify-between gap-2 transition';
+
+                drawerBtn.innerHTML = `
+                    <div class="min-w-0">
+                        <p class="text-xs sm:text-sm font-bold ${isActive ? 'text-amber-300' : 'text-white'} truncate">${tab.title}</p>
+                        <p class="text-[11px] text-slate-400 truncate">${tab.subtitle}</p>
+                    </div>
+                    <span class="text-xs font-mono px-2 py-0.5 rounded-md ${isActive ? 'bg-amber-400 text-slate-950 font-bold' : 'bg-white/5 text-slate-400'}">Ir</span>
+                `;
+                drawerList.appendChild(drawerBtn);
+            });
+
+            renderBottomNavigation();
+            centerActiveTopTab();
+        }
+
+        // Centrar automáticamente la pestaña activa en la barra horizontal
+        function centerActiveTopTab() {
+            const container = document.getElementById('topTabsContainer');
+            const activeBtn = document.getElementById(`top-tab-btn-${currentTabIndex}`);
+            if (!container || !activeBtn) return;
+
+            const containerWidth = container.offsetWidth;
+            const btnLeft = activeBtn.offsetLeft;
+            const btnWidth = activeBtn.offsetWidth;
+            const scrollTarget = btnLeft - (containerWidth / 2) + (btnWidth / 2);
+
+            container.scrollTo({
+                left: Math.max(0, scrollTarget),
+                behavior: 'smooth'
+            });
+        }
+
+        // Renderizar botones fijos al final de cada pestaña (Anterior / Próxima)
+        function renderBottomNavigation() {
+            const bottomNav = document.getElementById('bottomTabNavigation');
+            const prevTab = currentTabIndex > 0 ? TABS_DATA[currentTabIndex - 1] : null;
+            const nextTab = currentTabIndex < TABS_DATA.length - 1 ? TABS_DATA[currentTabIndex + 1] : null;
+
+            let html = '';
+
+            if (prevTab) {
+                html += `
+                    <button type="button" onclick="selectTab(${prevTab.id})" class="flex-1 p-3.5 rounded-2xl bg-studio-800 hover:bg-studio-700 border border-white/10 text-left transition active:scale-98 flex items-center gap-2.5 min-w-0">
+                        <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                        <div class="min-w-0">
+                            <span class="block text-[10px] font-mono uppercase tracking-wider text-slate-400">Pestaña Anterior</span>
+                            <span class="block text-xs sm:text-sm font-bold text-white truncate">${prevTab.title}</span>
+                        </div>
+                    </button>
+                `;
+            } else {
+                html += `<div class="flex-1"></div>`;
+            }
+
+            if (nextTab) {
+                html += `
+                    <button type="button" onclick="selectTab(${nextTab.id})" class="flex-1 p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/20 to-amber-500/10 hover:from-amber-500/30 hover:to-amber-500/20 border border-amber-500/40 text-right transition active:scale-98 flex items-center justify-end gap-2.5 min-w-0">
+                        <div class="min-w-0">
+                            <span class="block text-[10px] font-mono uppercase tracking-wider text-amber-300">Próxima Pestaña</span>
+                            <span class="block text-xs sm:text-sm font-bold text-white truncate">${nextTab.title}</span>
+                        </div>
+                        <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                `;
+            } else {
+                html += `<div class="flex-1"></div>`;
+            }
+
+            bottomNav.innerHTML = html;
+        }
+
+        // Cambiar de pestaña
+        function selectTab(index) {
+            if (index < 0 || index >= TABS_DATA.length) return;
+            currentTabIndex = index;
+
+            document.querySelectorAll('.tab-panel').forEach((panel, idx) => {
+                if (idx === index) {
+                    panel.classList.remove('hidden');
+                    panel.classList.remove('tab-animate');
+                    void panel.offsetWidth; // Reflow para reiniciar animación
+                    panel.classList.add('tab-animate');
+                } else {
+                    panel.classList.add('hidden');
+                }
+            });
+
+            renderNavigationStructures();
+            scrollToCurrentTabTop();
+        }
+
+        // Ir al comienzo de la pestaña actual
+        function scrollToCurrentTabTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        // Abrir / cerrar el menú sándwich ÍNDICE
+        function toggleIndexDrawer(open) {
+            const drawer = document.getElementById('indexDrawer');
+            const backdrop = document.getElementById('indexDrawerBackdrop');
+
+            if (open) {
+                backdrop.classList.remove('hidden');
+                setTimeout(() => {
+                    backdrop.classList.remove('opacity-0');
+                    drawer.classList.remove('translate-x-full');
+                }, 10);
+            } else {
+                backdrop.classList.add('opacity-0');
+                drawer.classList.add('translate-x-full');
+                setTimeout(() => {
+                    backdrop.classList.add('hidden');
+                }, 280);
+            }
+        }
+
+        // Hacer arrastrables (movibles) los botones flotantes tanto en pantalla táctil (móvil) como con ratón
+        function makeFabDraggable(element, onClickCallback) {
+            let isDragging = false;
+            let hasMoved = false;
+            let startX = 0;
+            let startY = 0;
+            let initialLeft = 0;
+            let initialTop = 0;
+
+            function onPointerDown(e) {
+                isDragging = true;
+                hasMoved = false;
+
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+                const rect = element.getBoundingClientRect();
+                startX = clientX;
+                startY = clientY;
+                initialLeft = rect.left;
+                initialTop = rect.top;
+
+                element.style.bottom = 'auto';
+                element.style.right = 'auto';
+                element.style.left = `${initialLeft}px`;
+                element.style.top = `${initialTop}px`;
+            }
+
+            function onPointerMove(e) {
+                if (!isDragging) return;
+
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+                const dx = clientX - startX;
+                const dy = clientY - startY;
+
+                if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+                    hasMoved = true;
+                }
+
+                if (hasMoved) {
+                    if (e.cancelable) e.preventDefault();
+                    const maxX = window.innerWidth - element.offsetWidth - 6;
+                    const maxY = window.innerHeight - element.offsetHeight - 6;
+
+                    const newLeft = Math.min(Math.max(6, initialLeft + dx), maxX);
+                    const newTop = Math.min(Math.max(6, initialTop + dy), maxY);
+
+                    element.style.left = `${newLeft}px`;
+                    element.style.top = `${newTop}px`;
+                }
+            }
+
+            function onPointerUp() {
+                if (!isDragging) return;
+                isDragging = false;
+
+                if (!hasMoved && typeof onClickCallback === 'function') {
+                    onClickCallback();
+                }
+            }
+
+            element.addEventListener('touchstart', onPointerDown, { passive: true });
+            window.addEventListener('touchmove', onPointerMove, { passive: false });
+            window.addEventListener('touchend', onPointerUp);
+
+            element.addEventListener('mousedown', onPointerDown);
+            window.addEventListener('mousemove', onPointerMove);
+            window.addEventListener('mouseup', onPointerUp);
+        }
+
+        // Inicialización al cargar la página
+        window.addEventListener('DOMContentLoaded', () => {
+            renderNavigationStructures();
+
+            // Configurar botón flotante movible INICIO
+            const fabInicio = document.getElementById('fabInicio');
+            makeFabDraggable(fabInicio, () => {
+                selectTab(0);
+            });
+
+            // Configurar botón flotante movible ARRIBA
+            const fabArriba = document.getElementById('fabArriba');
+            makeFabDraggable(fabArriba, () => {
+                scrollToCurrentTabTop();
+            });
+
+            // Re-centrar pestaña activa al rotar pantalla en el móvil
+            window.addEventListener('resize', centerActiveTopTab);
+        });
+    </script>
+</body>
+</html>
