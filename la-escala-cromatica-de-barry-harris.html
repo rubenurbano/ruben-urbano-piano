@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tutorial Escala Cromática de Barry Harris by Rubén Sbarsky</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display para toque Jazz/Agencia -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        jazz: {
+                            950: '#07090e',
+                            900: '#0f131d',
+                            800: '#1a2030',
+                            gold: '#f59e0b',
+                            amber: '#fbbf24',
+                            cyan: '#06b6d4',
+                            accent: '#6366f1'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Optimización de rendimiento y pantalla para Samsung A02s (720x1600px, ratio 20:9) */
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #07090e;
+            color: #f3f4f6;
+            overflow-x: hidden;
+            overscroll-behavior-y: contain;
+        }
+
+        /* Animaciones intensas para el SVG de Inicio y Créditos */
+        @keyframes spinSlow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes spinReverse {
+            0% { transform: rotate(360deg); }
+            100% { transform: rotate(0deg); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(0.95); opacity: 0.75; }
+            50% { transform: scale(1.06); opacity: 1; }
+        }
+        @keyframes eqBar1 {
+            0%, 100% { transform: scaleY(0.3); }
+            50% { transform: scaleY(1); }
+        }
+        @keyframes eqBar2 {
+            0%, 100% { transform: scaleY(0.9); }
+            33% { transform: scaleY(0.2); }
+            66% { transform: scaleY(0.75); }
+        }
+        @keyframes eqBar3 {
+            0%, 100% { transform: scaleY(0.4); }
+            40% { transform: scaleY(0.95); }
+            80% { transform: scaleY(0.25); }
+        }
+        @keyframes floatNote {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(6deg); }
+        }
+        @keyframes dashFlow {
+            to { stroke-dashoffset: -120; }
+        }
+        @keyframes orbitDot {
+            0% { transform: rotate(0deg) translateX(82px) rotate(0deg); }
+            100% { transform: rotate(360deg) translateX(82px) rotate(-360deg); }
+        }
+
+        .svg-spin-slow {
+            animation: spinSlow 18s linear infinite;
+            transform-origin: 150px 150px;
+        }
+        .svg-spin-rev {
+            animation: spinReverse 14s linear infinite;
+            transform-origin: 150px 150px;
+        }
+        .svg-pulse {
+            animation: pulseGlow 3.2s ease-in-out infinite;
+            transform-origin: 150px 150px;
+        }
+        .svg-eq-1 { animation: eqBar1 0.9s ease-in-out infinite; transform-origin: 150px 150px; }
+        .svg-eq-2 { animation: eqBar2 1.2s ease-in-out infinite; transform-origin: 150px 150px; }
+        .svg-eq-3 { animation: eqBar3 0.75s ease-in-out infinite; transform-origin: 150px 150px; }
+        .svg-float { animation: floatNote 3.5s ease-in-out infinite; }
+        .svg-dash { animation: dashFlow 4s linear infinite; }
+        .svg-orbit {
+            animation: orbitDot 7s linear infinite;
+            transform-origin: 150px 150px;
+        }
+
+        /* Ocultar barra de scroll horizontal en las pestañas */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Estilo de notación musical tipo agencia */
+        .music-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.1rem 0.5rem;
+            border-radius: 0.375rem;
+            font-weight: 700;
+            font-family: 'Inter', monospace;
+            font-size: 0.88em;
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            margin: 0 0.1rem;
+        }
+        .chord-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.1rem 0.55rem;
+            border-radius: 0.375rem;
+            font-weight: 700;
+            font-size: 0.88em;
+            background: rgba(6, 182, 212, 0.15);
+            color: #22d3ee;
+            border: 1px solid rgba(6, 182, 212, 0.35);
+            margin: 0 0.1rem;
+        }
+
+        /* Botones flotantes arrastrables */
+        .draggable-fab {
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: grab;
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+        }
+        .draggable-fab:active {
+            cursor: grabbing;
+            transform: scale(1.08);
+        }
+
+        /* Transición suave de entrada de pestañas */
+        .tab-panel {
+            animation: fadeInTab 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeInTab {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-jazz-950 text-slate-100 selection:bg-amber-500 selection:text-slate-950">
+
+    <!-- Fondo ambiental sutil -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-amber-500/10 blur-3xl"></div>
+        <div class="absolute top-1/3 -right-24 w-80 h-80 rounded-full bg-cyan-500/10 blur-3xl"></div>
+        <div class="absolute -bottom-24 left-1/4 w-72 h-72 rounded-full bg-indigo-500/10 blur-3xl"></div>
+    </div>
+
+    <!-- HEADER FIJO CON TÍTULO Y MENÚ SÁNDWICH -->
+    <header class="sticky top-0 z-40 bg-jazz-950/90 backdrop-blur-md border-b border-slate-800/80 shadow-lg">
+        <div class="max-w-xl mx-auto px-3.5 py-3 flex items-center justify-between gap-2">
+            <!-- Marca y Título requerido -->
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 flex items-center justify-center shadow-md shadow-amber-500/20 shrink-0">
+                    <span class="font-serif font-bold text-slate-950 text-lg leading-none">BH</span>
+                </div>
+                <div class="truncate">
+                    <span class="block text-[10px] uppercase tracking-widest text-amber-400 font-semibold">Jazz Masterclass Series</span>
+                    <h1 class="text-xs sm:text-sm font-bold text-white truncate">
+                        Tutorial Escala Cromática de Barry Harris <span class="text-amber-400 font-normal">by Rubén Sbarsky</span>
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Botón Menú Sándwich (Índice) -->
+            <button id="menuToggleBtn" onclick="toggleDrawer(true)" aria-label="Abrir Índice"
+                class="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 border border-slate-700/80 text-amber-400 font-semibold text-xs transition shadow-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h12"/>
+                </svg>
+                <span>ÍNDICE</span>
+            </button>
+        </div>
+
+        <!-- Barra de Pestañas Horizontal Deslizable -->
+        <nav aria-label="Pestañas del tutorial" class="max-w-xl mx-auto px-2 pb-2 overflow-x-auto no-scrollbar flex items-center gap-1.5">
+            <button onclick="switchTab(0)" id="topTab-0" class="tab-pill shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"></button>
+            <button onclick="switchTab(1)" id="topTab-1" class="tab-pill shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"></button>
+            <button onclick="switchTab(2)" id="topTab-2" class="tab-pill shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"></button>
+            <button onclick="switchTab(3)" id="topTab-3" class="tab-pill shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"></button>
+            <button onclick="switchTab(4)" id="topTab-4" class="tab-pill shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"></button>
+        </nav>
+    </header>
+
+    <!-- MENÚ SÁNDWICH LATERAL (DRAWER DE ÍNDICE) -->
+    <div id="drawerOverlay" onclick="toggleDrawer(false)" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-300"></div>
+    <aside id="drawerPanel" class="fixed top-0 right-0 bottom-0 w-72 max-w-[85vw] bg-jazz-900 border-l border-slate-800 z-50 transform translate-x-full transition-transform duration-300 ease-out flex flex-col justify-between shadow-2xl">
+        <div>
+            <!-- Cabecera del Índice -->
+            <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400 block">Navegación Directa</span>
+                    <h2 class="text-base font-bold text-white">Índice del Tutorial</h2>
+                </div>
+                <button onclick="toggleDrawer(false)" aria-label="Cerrar Índice" class="p-2 rounded-xl bg-slate-800/90 text-slate-300 hover:text-white active:scale-95">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Lista de Pestañas en el Menú Sándwich -->
+            <div class="p-3 space-y-2" id="drawerLinksContainer">
+                <!-- Se puebla dinámicamente por JS -->
+            </div>
+        </div>
+
+        <!-- Pie del Menú Sándwich -->
+        <div class="p-4 border-t border-slate-800/80 bg-jazz-950/60">
+            <p class="text-xs font-medium text-slate-300">Tutorial Escala Cromática de Barry Harris</p>
+            <p class="text-[11px] text-amber-400 font-semibold mt-0.5">by Rubén Sbarsky</p>
+            <p class="text-[10px] text-slate-400 mt-2">Tip: Puedes arrastrar los botones flotantes <span class="text-amber-300">INICIO</span> y <span class="text-cyan-300">ARRIBA</span> a cualquier parte de tu pantalla.</p>
+        </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL DIVIDIDO EN PESTAÑAS -->
+    <main id="mainContainer" class="relative z-10 flex-1 max-w-xl w-full mx-auto px-3.5 pt-4 pb-20">
+
+        <!-- ==========================================
+             PESTAÑA 0: INICIO
+        =========================================== -->
+        <section id="tab-0" class="tab-panel space-y-5">
+            <!-- Hero Card con SVG super animado -->
+            <div class="relative rounded-3xl bg-gradient-to-b from-slate-900/95 via-jazz-900 to-slate-950 border border-slate-800/90 p-5 shadow-2xl overflow-hidden">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+                        BEBOP &amp; SWING SYSTEM
+                    </span>
+                    <span class="text-[11px] text-slate-400 font-mono">PESTAÑA 1 / 5</span>
+                </div>
+
+                <!-- Contenedor donde se inyecta el mismo SVG con muchísima animación -->
+                <div class="svg-hero-slot my-2 flex justify-center"></div>
+
+                <div class="text-center space-y-2 mt-3">
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white tracking-tight leading-snug">
+                        La Escala Cromática de <span class="bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400 bg-clip-text text-transparent">Barry Harris</span>
+                    </h2>
+                    <p class="text-xs font-semibold uppercase tracking-widest text-cyan-400">
+                        Tutorial Escala Cromática de Barry Harris by Rubén Sbarsky
+                    </p>
+                </div>
+
+                <!-- Concepto Fundacional del Markdown -->
+                <div class="mt-5 p-4 rounded-2xl bg-slate-950/80 border border-slate-800/90 text-sm leading-relaxed text-slate-200 shadow-inner">
+                    La <strong class="text-amber-300 font-semibold">Escala Cromática de Barry Harris</strong> se organiza a través de un sistema de reglas diseñado para que las <strong class="text-cyan-300 font-semibold">notas del acorde (Chord Tones)</strong> caigan automáticamente en <strong class="text-amber-300 font-semibold">tiempos fuertes (downbeats)</strong> y las <strong class="text-indigo-300 font-semibold">notas cromáticas</strong> en <strong class="text-indigo-300 font-semibold">tiempos débiles (upbeats)</strong>, generando el fraseo rítmico bop y swing.
+                </div>
+
+                <!-- Tarjetas resumen visual -->
+                <div class="grid grid-cols-2 gap-2.5 mt-4">
+                    <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400 block">Downbeats (Fuertes)</span>
+                        <p class="text-xs font-bold text-white mt-1">Notas del Acorde</p>
+                        <p class="text-[11px] text-slate-300 mt-0.5">Fijan la armonía estructural en los pulsos 1, 2, 3 y 4.</p>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-cyan-500/10 border border-cyan-500/25">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-400 block">Upbeats (Débiles)</span>
+                        <p class="text-xs font-bold text-white mt-1">Notas Cromáticas</p>
+                        <p class="text-[11px] text-slate-300 mt-0.5">Aportan tensión y propulsión rítmica hacia el acorde.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mapa interactivo de las secciones del tutorial -->
+            <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Estructura del Tutorial</h3>
+                <div class="space-y-2">
+                    <button onclick="switchTab(1)" class="w-full text-left p-3 rounded-xl bg-slate-950/80 hover:bg-slate-800/80 border border-slate-800 flex items-center justify-between transition">
+                        <div>
+                            <span class="text-xs font-bold text-amber-400">1. Reglas básicas de movimiento</span>
+                            <p class="text-[11px] text-slate-400">Tono entero, semitono y movimiento descendente paso a paso.</p>
+                        </div>
+                        <span class="text-amber-400 text-sm font-bold">&rarr;</span>
+                    </button>
+                    <button onclick="switchTab(2)" class="w-full text-left p-3 rounded-xl bg-slate-950/80 hover:bg-slate-800/80 border border-slate-800 flex items-center justify-between transition">
+                        <div>
+                            <span class="text-xs font-bold text-cyan-400">2. Control del ritmo</span>
+                            <p class="text-[11px] text-slate-400">Tiempos fuertes, débiles y ajustes al empezar en upbeat.</p>
+                        </div>
+                        <span class="text-cyan-400 text-sm font-bold">&rarr;</span>
+                    </button>
+                    <button onclick="switchTab(3)" class="w-full text-left p-3 rounded-xl bg-slate-950/80 hover:bg-slate-800/80 border border-slate-800 flex items-center justify-between transition">
+                        <div>
+                            <span class="text-xs font-bold text-indigo-400">3. Aplicación práctica para improvisar</span>
+                            <p class="text-[11px] text-slate-400">Los 4 métodos de conexión, arpegios, familia de dominantes y II-V.</p>
+                        </div>
+                        <span class="text-indigo-400 text-sm font-bold">&rarr;</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navegación fija al final de la pestaña -->
+            <div class="pt-3 border-t border-slate-800/90 flex items-center justify-between gap-3">
+                <div class="w-1/2">
+                    <!-- En INICIO no hay pestaña anterior -->
+                    <span class="inline-flex items-center px-3 py-2.5 rounded-xl bg-slate-900/40 border border-slate-800/50 text-slate-600 text-xs font-medium select-none w-full justify-center">
+                        Inicio del Tutorial
+                    </span>
+                </div>
+                <button onclick="switchTab(1)" class="w-1/2 flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 active:scale-95 transition">
+                    <span>Próxima: 1. Reglas</span>
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             PESTAÑA 1: 1. REGLAS BÁSICAS DE MOVIMIENTO
+        =========================================== -->
+        <section id="tab-1" class="tab-panel hidden space-y-5">
+            <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-5 shadow-xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                        CAPÍTULO 1
+                    </span>
+                    <span class="text-[11px] text-slate-400 font-mono">PESTAÑA 2 / 5</span>
+                </div>
+
+                <h2 class="font-serif text-xl sm:text-2xl font-bold text-white">
+                    1. Reglas básicas de movimiento paso a paso
+                </h2>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    Para saber cómo moverte nota a nota según el intervalo existente en la escala:
+                </p>
+
+                <!-- Regla 1: Tono entero -->
+                <div class="p-4 rounded-2xl bg-slate-950/90 border border-amber-500/30 space-y-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 font-bold text-xs flex items-center justify-center shrink-0">1T</span>
+                        <h3 class="text-sm font-bold text-amber-300">Entre un tono entero (Whole Step)</h3>
+                    </div>
+                    <p class="text-sm text-slate-200 leading-relaxed">
+                        Si la distancia entre dos notas consecutivas de la escala es de un tono entero, debes tocar la <strong class="text-white font-semibold">nota cromática intermedia</strong> entre ellas.
+                    </p>
+                    <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-400 block mb-1.5">
+                            Ejemplo en Do (<span class="music-badge">C</span>):
+                        </span>
+                        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                            Para pasar de <span class="music-badge">C</span> a <span class="music-badge">D</span> (intervalo de un tono), la secuencia cromática exacta es:
+                        </p>
+                        <div class="mt-2.5 flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-jazz-950 border border-slate-800/80 font-mono text-sm">
+                            <span class="px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 font-bold border border-amber-500/40">C</span>
+                            <span class="text-slate-500">&rarr;</span>
+                            <span class="px-2.5 py-1 rounded bg-indigo-500/20 text-indigo-300 font-bold border border-indigo-500/40">C&sharp;</span>
+                            <span class="text-slate-500">&rarr;</span>
+                            <span class="px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 font-bold border border-amber-500/40">D</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Regla 2: Semitono -->
+                <div class="p-4 rounded-2xl bg-slate-950/90 border border-cyan-500/30 space-y-2.5">
+                    <div class="flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-bold text-xs flex items-center justify-center shrink-0">&frac12;T</span>
+                        <h3 class="text-sm font-bold text-cyan-300">Entre un semitono (Half Step)</h3>
+                    </div>
+                    <p class="text-sm text-slate-200 leading-relaxed">
+                        Si las dos notas están a distancia de un semitono, se toca la primera nota de la escala, se sube a la <strong class="text-cyan-300 font-semibold">nota diatónica inmediatamente superior</strong>, y luego se resuelve hacia la siguiente nota de la escala.
+                    </p>
+                    <!-- Esquema visual de semitono (E -> F -> E -> F o B -> C) -->
+                    <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300 flex items-center justify-between">
+                        <span>Fórmula en ½ tono:</span>
+                        <span class="font-mono text-cyan-300 font-semibold">Nota 1 &rarr; Diatónica Superior &rarr; Nota 2</span>
+                    </div>
+                </div>
+
+                <!-- Regla 3: Movimiento descendente -->
+                <div class="p-4 rounded-2xl bg-slate-950/90 border border-indigo-500/30 space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 font-bold text-xs flex items-center justify-center shrink-0">&darr;</span>
+                        <h3 class="text-sm font-bold text-indigo-300">Movimiento descendente</h3>
+                    </div>
+                    <p class="text-sm text-slate-200 leading-relaxed">
+                        Para descender a lo largo de la escala se aplican exactamente estas mismas dos reglas pero en <strong class="text-white font-semibold">sentido inverso</strong>.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Botones fijos de navegación al final de la pestaña -->
+            <div class="pt-3 border-t border-slate-800/90 flex items-center justify-between gap-3">
+                <button onclick="switchTab(0)" class="w-1/2 flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs active:scale-95 transition">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                    <span>Anterior: Inicio</span>
+                </button>
+                <button onclick="switchTab(2)" class="w-1/2 flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 active:scale-95 transition">
+                    <span>Próxima: 2. Ritmo</span>
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             PESTAÑA 2: 2. CONTROL DEL RITMO
+        =========================================== -->
+        <section id="tab-2" class="tab-panel hidden space-y-5">
+            <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-5 shadow-xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                        CAPÍTULO 2
+                    </span>
+                    <span class="text-[11px] text-slate-400 font-mono">PESTAÑA 3 / 5</span>
+                </div>
+
+                <h2 class="font-serif text-xl sm:text-2xl font-bold text-white">
+                    2. Control del ritmo (Tiempos fuertes y débiles)
+                </h2>
+
+                <!-- Alineación natural -->
+                <div class="p-4 rounded-2xl bg-slate-950/90 border border-amber-500/30 space-y-2.5">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                        <h3 class="text-sm font-bold text-amber-300">Alineación natural</h3>
+                    </div>
+                    <p class="text-sm text-slate-200 leading-relaxed">
+                        La fórmula rítmica garantiza que las <strong class="text-white">notas estructurales del acorde</strong> caigan en los <strong class="text-amber-300">tiempos fuertes</strong> y las <strong class="text-cyan-300">notas cromáticas de paso</strong> en los <strong class="text-cyan-300">tiempos débiles</strong>.
+                    </p>
+
+                    <!-- Visualizador de Pulso Bebop -->
+                    <div class="grid grid-cols-4 gap-1.5 pt-2 text-center font-mono text-xs">
+                        <div class="p-2 rounded-lg bg-amber-500/15 border border-amber-500/40">
+                            <span class="block text-[10px] text-amber-300">TIEMPO 1</span>
+                            <strong class="text-white">Acorde</strong>
+                        </div>
+                        <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+                            <span class="block text-[10px] text-slate-400">&amp; (Upbeat)</span>
+                            <span class="text-cyan-300">Paso</span>
+                        </div>
+                        <div class="p-2 rounded-lg bg-amber-500/15 border border-amber-500/40">
+                            <span class="block text-[10px] text-amber-300">TIEMPO 2</span>
+                            <strong class="text-white">Acorde</strong>
+                        </div>
+                        <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+                            <span class="block text-[10px] text-slate-400">&amp; (Upbeat)</span>
+                            <span class="text-cyan-300">Paso</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ajuste al empezar en tiempo débil -->
+                <div class="p-4 rounded-2xl bg-slate-950/90 border border-cyan-500/30 space-y-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+                        <h3 class="text-sm font-bold text-cyan-300">Ajuste al empezar en tiempo débil (Upbeat)</h3>
+                    </div>
+                    <p class="text-sm text-slate-200 leading-relaxed">
+                        Si inicias tu línea en un tiempo débil, debes asegurar que la siguiente nota del acorde caiga en tiempo fuerte mediante una de estas dos opciones:
+                    </p>
+
+                    <div class="space-y-2.5 pt-1">
+                        <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex items-start gap-3">
+                            <span class="w-6 h-6 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                                Tocar una <strong class="text-cyan-300">nota cromática directo</strong> hacia la nota del acorde en el tiempo fuerte.
+                            </p>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex items-start gap-3">
+                            <span class="w-6 h-6 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                                Tocar una <strong class="text-amber-300">nota diatónica</strong> moviéndote a la siguiente nota de la escala antes de continuar con la escala cromática.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones fijos de navegación al final de la pestaña -->
+            <div class="pt-3 border-t border-slate-800/90 flex items-center justify-between gap-3">
+                <button onclick="switchTab(1)" class="w-1/2 flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs active:scale-95 transition">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                    <span>Anterior: 1. Reglas</span>
+                </button>
+                <button onclick="switchTab(3)" class="w-1/2 flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 active:scale-95 transition">
+                    <span>Próxima: 3. Práctica</span>
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             PESTAÑA 3: 3. APLICACIÓN PRÁCTICA PARA IMPROVISAR
+        =========================================== -->
+        <section id="tab-3" class="tab-panel hidden space-y-5">
+            <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-5 shadow-xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                        CAPÍTULO 3
+                    </span>
+                    <span class="text-[11px] text-slate-400 font-mono">PESTAÑA 4 / 5</span>
+                </div>
+
+                <h2 class="font-serif text-xl sm:text-2xl font-bold text-white">
+                    3. Aplicación práctica para improvisar
+                </h2>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    Una vez dominadas las reglas rítmicas y de movimiento, puedes aplicar cuatro métodos de conexión sobre cualquier acorde (sea dominante como <span class="chord-badge">C7</span> o mayor como <span class="chord-badge">Cmaj7</span>):
+                </p>
+
+                <!-- Método 1 -->
+                <div class="p-4 rounded-2xl bg-slate-950/90 border border-amber-500/30 space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-amber-500 text-slate-950 font-extrabold text-xs flex items-center justify-center shrink-0">1</span>
+                        <h3 class="text-sm font-bold text-amber-300">Conexión de nota de acorde a nota de acorde</h3>
+                    </div>
+                    <p class="text-sm text-slate-200 leading-relaxed">
+                        Consiste en dividir la escala en fragmentos cortos conectando notas consecutivas del acorde con la escala cromática. Por ejemplo, en <span class="chord-badge">C7</span> (notas del acorde: <span class="music-badge">C</span>, <span class="music-badge">E</span>, <span class="music-badge">G</span>, <span class="music-badge">B&flat;</span>), conectas de <span class="music-badge">C</span> a <span class="music-badge">E</span>, de <span class="music-badge">E</span> a <span class="music-badge">G</span>, y de <span class="music-badge">G</span> a <span class="music-badge">B&flat;</span>.
+                    </p>
+                </div>
+
+                <!-- Método 2 -->
+                <div class="p-4 rounded-2xl bg-slate-950/90 border border-cyan-500/30 space-y-2.5">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-cyan-400 text-slate-950 font-extrabold text-xs flex items-center justify-center shrink-0">2</span>
+                        <h3 class="text-sm font-bold text-cyan-300">Enlace de escala cromática con arpegios</h3>
+                    </div>
+                    <p class="text-sm text-slate-200 leading-relaxed">
+                        Al conectar dos notas de acorde cromáticamente hacia arriba, continúas la frase subiendo en arpegio por terceras desde la nota a la que llegaste y concluyes descendiendo con la escala cromática.
+                    </p>
+                    <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-400 block">
+                            Ejemplos en <span class="chord-badge">C7</span>:
+                        </span>
+                        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                            &bull; Ascender de <span class="music-badge">C</span> a <span class="music-badge">E</span> cromáticamente &rarr; subir el arpegio de <span class="chord-badge">E&oslash;7</span> (<span class="music-badge">E</span> - <span class="music-badge">G</span> - <span class="music-badge">B&flat;</span> - <span class="music-badge">D</span>) &rarr; descender con la escala cromática.
+                        </p>
+                        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                            &bull; O bien, ascender de <span class="music-badge">E</span> a <span class="music-badge">G</span> cromáticamente &rarr; subir el arpegio de <span class="chord-badge">Gm7</span> (<span class="music-badge">G</span> - <span class="music-badge">B&flat;</span> - <span class="music-badge">D</span> - <span class="music-badge">F</span>) &rarr; descender cromáticamente.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Método 3 -->
+                <div class="p-4 rounded-2xl bg-slate-950/90 border border-indigo-500/30 space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-indigo-400 text-slate-950 font-extrabold text-xs flex items-center justify-center shrink-0">3</span>
+                        <h3 class="text-sm font-bold text-indigo-300">Conexión mediante la Familia de Dominantes</h3>
+                    </div>
+                    <p class="text-sm text-slate-200 leading-relaxed">
+                        Los acordes dominantes separados por terceras menores (<span class="chord-badge">C7</span>, <span class="chord-badge">E&flat;7</span>, <span class="chord-badge">G&flat;7</span>, <span class="chord-badge">A7</span>) se conectan armónicamente mediante el acorde disminuido. Puedes iniciar la fórmula cromática en un acorde y transicionar a otro de la misma familia. Por ejemplo, empezar en <span class="chord-badge">C7</span> desde la fundamental <span class="music-badge">C</span> y pasar a <span class="chord-badge">G&flat;7</span> (sustitución de tritono), o terminar una frase en <span class="music-badge">D</span>, bajar un semitono a <span class="music-badge">D&flat;</span> y aplicar la fórmula desde <span class="music-badge">D&flat;</span> (que funciona como la 5ª de <span class="chord-badge">G&flat;7</span>).
+                    </p>
+                </div>
+
+                <!-- Método 4 -->
+                <div class="p-4 rounded-2xl bg-slate-950/90 border border-emerald-500/30 space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-emerald-400 text-slate-950 font-extrabold text-xs flex items-center justify-center shrink-0">4</span>
+                        <h3 class="text-sm font-bold text-emerald-300">Integración con fragmentos II-V y V-I</h3>
+                    </div>
+                    <p class="text-sm text-slate-200 leading-relaxed">
+                        Se combina la escala cromática conectándola con frases <strong class="text-white">V-I</strong> o <strong class="text-white">II-V</strong> sobre la tónica. Por ejemplo, en Do (<span class="music-badge">C</span>), subir la escala cromática desde <span class="music-badge">A</span>, enlazar con una línea <strong class="text-white">II-V</strong> descendiendo por el arpegio de <span class="chord-badge">Dm7</span> desde su séptima (<span class="music-badge">C</span>), y bajar la escala de <span class="music-badge">C</span> hasta resolver en la tercera (<span class="music-badge">E</span>).
+                    </p>
+                </div>
+            </div>
+
+            <!-- Botones fijos de navegación al final de la pestaña -->
+            <div class="pt-3 border-t border-slate-800/90 flex items-center justify-between gap-3">
+                <button onclick="switchTab(2)" class="w-1/2 flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs active:scale-95 transition">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                    <span>Anterior: 2. Ritmo</span>
+                </button>
+                <button onclick="switchTab(4)" class="w-1/2 flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 active:scale-95 transition">
+                    <span>Próxima: Créditos</span>
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             PESTAÑA 4: CRÉDITOS
+        =========================================== -->
+        <section id="tab-4" class="tab-panel hidden space-y-5">
+            <div class="relative rounded-3xl bg-gradient-to-b from-slate-900 via-jazz-900 to-slate-950 border border-amber-500/30 p-5 shadow-2xl overflow-hidden text-center">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                        CRÉDITOS OFICIALES
+                    </span>
+                    <span class="text-[11px] text-slate-400 font-mono">PESTAÑA 5 / 5</span>
+                </div>
+
+                <!-- Mismo SVG super animado que en INICIO -->
+                <div class="svg-hero-slot my-2 flex justify-center"></div>
+
+                <span class="text-[11px] font-bold uppercase tracking-widest text-amber-400 block mt-2">
+                    Edición &amp; Dirección Pedagógica
+                </span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">
+                    Rubén Sbarsky
+                </h2>
+                <p class="text-xs text-cyan-300 font-medium mt-1">
+                    Tutorial Escala Cromática de Barry Harris by Rubén Sbarsky
+                </p>
+
+                <!-- Datos exactos solicitados: Nombre, Fecha y Hora -->
+                <div class="mt-5 grid grid-cols-1 gap-2.5 text-left">
+                    <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-slate-800 flex items-center justify-between">
+                        <span class="text-xs text-slate-400 font-medium">Autor / Creador</span>
+                        <span class="text-sm font-bold text-amber-300">Rubén Sbarsky</span>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-slate-800 flex items-center justify-between">
+                        <span class="text-xs text-slate-400 font-medium">Fecha de Publicación</span>
+                        <span class="text-sm font-mono font-bold text-white">04/11/2026</span>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-slate-800 flex items-center justify-between">
+                        <span class="text-xs text-slate-400 font-medium">Hora de Registro</span>
+                        <span class="text-sm font-mono font-bold text-cyan-300">14:39:11</span>
+                    </div>
+                </div>
+
+                <div class="mt-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-slate-300">
+                    Diseño interactivo de alta gama optimizado para dispositivos móviles (Samsung Galaxy A02s viewport ready).
+                </div>
+            </div>
+
+            <!-- Botones fijos de navegación al final de la pestaña -->
+            <div class="pt-3 border-t border-slate-800/90 flex items-center justify-between gap-3">
+                <button onclick="switchTab(3)" class="w-1/2 flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs active:scale-95 transition">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                    <span>Anterior: 3. Práctica</span>
+                </button>
+                <div class="w-1/2">
+                    <button onclick="switchTab(0)" class="w-full flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-amber-500/40 text-amber-300 font-bold text-xs active:scale-95 transition">
+                        <span>Volver a Inicio</span>
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3"/></svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =====================================================
+         BOTONES FLOTANTES MÓVILES (ARRASTRABLES / DRAGGABLE)
+         1) Botón Flotante INICIO
+         2) Botón Flotante ARRIBA
+    ====================================================== -->
+    <button id="fabInicio" title="Ir a INICIO (Arrastrable)"
+        class="draggable-fab fixed z-40 left-3 bottom-20 flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold text-xs shadow-xl shadow-amber-500/30 border border-amber-300">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3"/>
+        </svg>
+        <span>INICIO</span>
+    </button>
+
+    <button id="fabArriba" title="Subir al comienzo de esta pestaña (Arrastrable)"
+        class="draggable-fab fixed z-40 right-3 bottom-20 flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-gradient-to-r from-cyan-500 to-indigo-600 text-white font-extrabold text-xs shadow-xl shadow-cyan-500/30 border border-cyan-300/60">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
+        </svg>
+        <span>ARRIBA</span>
+    </button>
+
+    <!-- PLANTILLA DEL SVG CON MUCHÍSIMA ANIMACIÓN (IDÉNTICO PARA INICIO Y CRÉDITOS) -->
+    <template id="animatedSvgTemplate">
+        <svg viewBox="0 0 300 300" class="w-56 h-56 sm:w-64 sm:h-64 select-none drop-shadow-[0_0_25px_rgba(245,158,11,0.25)]" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#fde68a" />
+                    <stop offset="50%" stop-color="#f59e0b" />
+                    <stop offset="100%" stop-color="#ea580c" />
+                </linearGradient>
+                <linearGradient id="cyanGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#06b6d4" />
+                    <stop offset="100%" stop-color="#6366f1" />
+                </linearGradient>
+                <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.45" />
+                    <stop offset="70%" stop-color="#06b6d4" stop-opacity="0.12" />
+                    <stop offset="100%" stop-color="#07090e" stop-opacity="0" />
+                </radialGradient>
+            </defs>
+
+            <!-- Halo central pulsante -->
+            <circle cx="150" cy="150" r="130" fill="url(#coreGlow)" class="svg-pulse" />
+
+            <!-- Anillo exterior cromático de 12 notas girando lentamente -->
+            <g class="svg-spin-slow">
+                <circle cx="150" cy="150" r="122" fill="none" stroke="url(#goldGrad)" stroke-width="1.5" stroke-dasharray="6 8" opacity="0.7" />
+                <!-- 12 marcadores de la escala cromática -->
+                <circle cx="150" cy="28" r="5" fill="#fbbf24" />
+                <circle cx="211" cy="44" r="3.5" fill="#38bdf8" />
+                <circle cx="255" cy="89" r="5" fill="#fbbf24" />
+                <circle cx="272" cy="150" r="3.5" fill="#38bdf8" />
+                <circle cx="255" cy="211" r="5" fill="#fbbf24" />
+                <circle cx="211" cy="255" r="3.5" fill="#38bdf8" />
+                <circle cx="150" cy="272" r="5" fill="#fbbf24" />
+                <circle cx="89" cy="255" r="3.5" fill="#38bdf8" />
+                <circle cx="44" cy="211" r="5" fill="#fbbf24" />
+                <circle cx="28" cy="150" r="3.5" fill="#38bdf8" />
+                <circle cx="44" cy="89" r="5" fill="#fbbf24" />
+                <circle cx="89" cy="44" r="3.5" fill="#38bdf8" />
+            </g>
+
+            <!-- Segundo anillo geométrico (Familia de Dominantes / Disminuido) girando en reversa -->
+            <g class="svg-spin-rev">
+                <circle cx="150" cy="150" r="96" fill="none" stroke="url(#cyanGrad)" stroke-width="2" stroke-dasharray="18 10" />
+                <polygon points="150,54 246,150 150,246 54,150" fill="none" stroke="#22d3ee" stroke-width="1.4" opacity="0.65" />
+                <polygon points="82,82 218,82 218,218 82,218" fill="none" stroke="#f59e0b" stroke-width="1.4" opacity="0.55" />
+            </g>
+
+            <!-- Onda de fraseo Bebop con flujo continuo -->
+            <path d="M 45 150 Q 95 90, 150 150 T 255 150" fill="none" stroke="url(#goldGrad)" stroke-width="3" stroke-dasharray="10 6" class="svg-dash" />
+            <path d="M 45 150 Q 95 210, 150 150 T 255 150" fill="none" stroke="url(#cyanGrad)" stroke-width="2.5" stroke-dasharray="8 8" class="svg-dash" />
+
+            <!-- Ecualizador rítmico central (Downbeats & Upbeats) -->
+            <g>
+                <rect x="112" y="115" width="8" height="70" rx="4" fill="url(#goldGrad)" class="svg-eq-1" />
+                <rect x="126" y="100" width="8" height="100" rx="4" fill="url(#cyanGrad)" class="svg-eq-2" />
+                <rect x="140" y="92" width="9" height="116" rx="4.5" fill="url(#goldGrad)" class="svg-eq-3" />
+                <rect x="155" y="102" width="8" height="96" rx="4" fill="url(#cyanGrad)" class="svg-eq-1" />
+                <rect x="169" y="112" width="8" height="76" rx="4" fill="url(#goldGrad)" class="svg-eq-2" />
+                <rect x="183" y="122" width="8" height="56" rx="4" fill="url(#cyanGrad)" class="svg-eq-3" />
+            </g>
+
+            <!-- Partícula satelital en órbita rápida -->
+            <g class="svg-orbit">
+                <circle cx="150" cy="150" r="6" fill="#fde047" />
+                <circle cx="150" cy="150" r="12" fill="none" stroke="#fde047" stroke-width="1.5" opacity="0.6" />
+            </g>
+
+            <!-- Notas musicales flotantes -->
+            <g class="svg-float">
+                <text x="68" y="105" fill="#fbbf24" font-size="22" font-weight="bold">&#9835;</text>
+                <text x="214" y="112" fill="#22d3ee" font-size="20" font-weight="bold">&#9834;</text>
+                <text x="142" y="52" fill="#f59e0b" font-size="16" font-weight="bold">C7</text>
+                <text x="138" y="260" fill="#38bdf8" font-size="15" font-weight="bold">G&#9837;7</text>
+            </g>
+
+            <!-- Círculo central con sello BH -->
+            <circle cx="150" cy="150" r="24" fill="#07090e" stroke="url(#goldGrad)" stroke-width="2.5" />
+            <text x="150" y="155" text-anchor="middle" fill="#fbbf24" font-family="Playfair Display, serif" font-weight="bold" font-size="15">BH</text>
+        </svg>
+    </template>
+
+    <script>
+        // Definición de las pestañas del tutorial
+        const TABS = [
+            { id: 0, shortTitle: "INICIO", fullTitle: "Inicio: Sistema Barry Harris", badge: "Intro" },
+            { id: 1, shortTitle: "1. Reglas", fullTitle: "1. Reglas básicas de movimiento paso a paso", badge: "Paso 1" },
+            { id: 2, shortTitle: "2. Ritmo", fullTitle: "2. Control del ritmo (Tiempos fuertes y débiles)", badge: "Paso 2" },
+            { id: 3, shortTitle: "3. Improvisar", fullTitle: "3. Aplicación práctica para improvisar", badge: "Paso 3" },
+            { id: 4, shortTitle: "CRÉDITOS", fullTitle: "Créditos Oficiales by Rubén Sbarsky", badge: "Autor" }
+        ];
+
+        let currentTab = 0;
+
+        // Clonar el mismo SVG animado en la pestaña INICIO y en la pestaña CRÉDITOS
+        function injectAnimatedSVGs() {
+            const template = document.getElementById('animatedSvgTemplate');
+            const slots = document.querySelectorAll('.svg-hero-slot');
+            slots.forEach((slot, n) => {
+                // ids únicos por copia para que el SVG de CRÉDITOS pinte sus degradados
+                slot.innerHTML = template.innerHTML
+                    .replace(/\bid="([^"]+)"/g, 'id="$1-' + n + '"')
+                    .replace(/url\(#([^)]+)\)/g, 'url(#$1-' + n + ')')
+                    .replace(/href="#([^"]+)"/g, 'href="#$1-' + n + '"');
+            });
+        }
+
+        // Construir el menú sándwich (Índice) y barra superior
+        function renderNavigation() {
+            const drawerContainer = document.getElementById('drawerLinksContainer');
+            drawerContainer.innerHTML = '';
+
+            TABS.forEach((tab, index) => {
+                // Actualizar píldoras superiores
+                const pill = document.getElementById(`topTab-${index}`);
+                if (pill) {
+                    pill.textContent = tab.shortTitle;
+                    if (index === currentTab) {
+                        pill.className = "tab-pill shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow-md shadow-amber-500/20 transition-all";
+                    } else {
+                        pill.className = "tab-pill shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/90 text-slate-300 hover:text-white border border-slate-800 transition-all";
+                    }
+                }
+
+                // Crear elemento en el Índice (Menú Sándwich)
+                const itemBtn = document.createElement('button');
+                const isActive = index === currentTab;
+                itemBtn.onclick = () => {
+                    switchTab(index);
+                    toggleDrawer(false);
+                };
+                itemBtn.className = `w-full text-left p-3 rounded-xl border transition flex items-center justify-between gap-2 ${
+                    isActive
+                        ? 'bg-amber-500/15 border-amber-500/50 text-amber-300 font-bold'
+                        : 'bg-slate-950/60 hover:bg-slate-800/80 border-slate-800/90 text-slate-200 font-medium'
+                }`;
+                itemBtn.innerHTML = `
+                    <div class="min-w-0">
+                        <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-slate-800 text-slate-300">${tab.badge}</span>
+                        <p class="text-xs mt-1 truncate">${tab.fullTitle}</p>
+                    </div>
+                    <span class="text-sm shrink-0">${isActive ? '●' : '&rarr;'}</span>
+                `;
+                drawerContainer.appendChild(itemBtn);
+            });
+        }
+
+        // Cambiar de pestaña y llevar al comienzo de la misma
+        function switchTab(index) {
+            if (index < 0 || index >= TABS.length) return;
+            currentTab = index;
+
+            TABS.forEach((_, i) => {
+                const section = document.getElementById(`tab-${i}`);
+                if (section) {
+                    if (i === currentTab) {
+                        section.classList.remove('hidden');
+                    } else {
+                        section.classList.add('hidden');
+                    }
+                }
+            });
+
+            renderNavigation();
+
+            // Asegurar que la píldora activa sea visible en la barra horizontal
+            const activePill = document.getElementById(`topTab-${currentTab}`);
+            if (activePill && activePill.scrollIntoView) {
+                activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
+
+            // Subir al comienzo de la pestaña recién abierta
+            scrollToCurrentTabTop();
+        }
+
+        // Llevar siempre al comienzo de la pestaña actual
+        function scrollToCurrentTabTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            document.documentElement.scrollTo({ top: 0, behavior: 'smooth' });
+            document.body.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Abrir / cerrar menú sándwich
+        function toggleDrawer(open) {
+            const overlay = document.getElementById('drawerOverlay');
+            const panel = document.getElementById('drawerPanel');
+            if (open) {
+                overlay.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    overlay.classList.remove('opacity-0');
+                    panel.classList.remove('translate-x-full');
+                });
+            } else {
+                overlay.classList.add('opacity-0');
+                panel.classList.add('translate-x-full');
+                setTimeout(() => {
+                    overlay.classList.add('hidden');
+                }, 300);
+            }
+        }
+
+        // Hacer que un botón flotante sea arrastrable (Touch y Mouse) y distinga entre clic y arrastre
+        function makeDraggable(buttonEl, onClickAction) {
+            let isDragging = false;
+            let hasMoved = false;
+            let startX = 0;
+            let startY = 0;
+            let initialLeft = 0;
+            let initialTop = 0;
+
+            const startDrag = (clientX, clientY) => {
+                isDragging = true;
+                hasMoved = false;
+                const rect = buttonEl.getBoundingClientRect();
+                startX = clientX;
+                startY = clientY;
+                initialLeft = rect.left;
+                initialTop = rect.top;
+
+                // Fijar coordenadas left/top explícitas para permitir movimiento libre
+                buttonEl.style.left = `${initialLeft}px`;
+                buttonEl.style.top = `${initialTop}px`;
+                buttonEl.style.right = 'auto';
+                buttonEl.style.bottom = 'auto';
+            };
+
+            const moveDrag = (clientX, clientY) => {
+                if (!isDragging) return;
+                const dx = clientX - startX;
+                const dy = clientY - startY;
+
+                if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+                    hasMoved = true;
+                }
+
+                const maxX = window.innerWidth - buttonEl.offsetWidth - 6;
+                const maxY = window.innerHeight - buttonEl.offsetHeight - 6;
+
+                const newLeft = Math.max(6, Math.min(maxX, initialLeft + dx));
+                const newTop = Math.max(6, Math.min(maxY, initialTop + dy));
+
+                buttonEl.style.left = `${newLeft}px`;
+                buttonEl.style.top = `${newTop}px`;
+            };
+
+            const endDrag = () => {
+                if (!isDragging) return;
+                isDragging = false;
+                if (!hasMoved) {
+                    onClickAction();
+                }
+            };
+
+            // Eventos Touch (optimizado para móvil Samsung A02s)
+            buttonEl.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    startDrag(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+
+            window.addEventListener('touchmove', (e) => {
+                if (!isDragging || e.touches.length !== 1) return;
+                moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+
+            window.addEventListener('touchend', () => {
+                endDrag();
+            });
+
+            // Eventos Mouse (para escritorio)
+            buttonEl.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                startDrag(e.clientX, e.clientY);
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                moveDrag(e.clientX, e.clientY);
+            });
+
+            window.addEventListener('mouseup', () => {
+                endDrag();
+            });
+        }
+
+        // Inicialización al cargar la página
+        window.addEventListener('DOMContentLoaded', () => {
+            injectAnimatedSVGs();
+            renderNavigation();
+
+            // Configurar botón flotante arrastrable INICIO
+            const fabInicio = document.getElementById('fabInicio');
+            makeDraggable(fabInicio, () => {
+                switchTab(0);
+            });
+
+            // Configurar botón flotante arrastrable ARRIBA
+            const fabArriba = document.getElementById('fabArriba');
+            makeDraggable(fabArriba, () => {
+                scrollToCurrentTabTop();
+            });
+        });
+    </script>
+<a href="https://rubenurbano.github.io/" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(5rem + env(safe-area-inset-bottom,0px));z-index:39;padding:9px 14px;border-radius:999px;background:#0f131d;border:1px solid #f59e0b;color:#fbbf24;font:700 12px system-ui,sans-serif;text-decoration:none;white-space:nowrap">← Portal</a>
+</body>
+</html>
